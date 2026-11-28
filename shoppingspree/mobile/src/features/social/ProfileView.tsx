@@ -6,32 +6,16 @@ import { useCallback, useState } from 'react';
 import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { FONTS } from '@/constants/theme';
+import { COLORS, FONTS, SCREEN } from '@/constants/theme';
 import { mediaUrl } from '@/lib/api';
 import { social, type Profile, type Wardrobe } from '@/lib/social';
 
 import { Avatar } from './Avatar';
 import { FollowButton } from './FollowButton';
 
-// Violet profile (from the design/dark branch): the rest of the app stays black and white.
-const V = {
-  bg: '#0E0716',
-  screen: 'linear-gradient(180deg, #2B1048 0%, #170A26 30%, #0E0716 60%, #0E0716 100%)',
-  card: '#1C1029',
-  border: 'rgba(255,255,255,0.12)',
-  text: '#FFFFFF',
-  muted: 'rgba(255,255,255,0.6)',
-  purple: '#8B5CF6',
-  pink: '#EC4899',
-  yellow: '#FDE047',
-  danger: '#FF8A96',
-  gradient: 'linear-gradient(135deg, #8B5CF6, #EC4899)',
-  ring: 'linear-gradient(135deg, #FDE047, #EC4899, #8B5CF6)',
-};
-const COLORS = { text: V.text, textMuted: V.muted, surface: V.card, border: V.border, danger: V.danger };
 const MEDALS = ['🥇', '🥈', '🥉'];
 
-/** "Ton vestiaire": the headline, style bars, top 3 brands and colours, Deezer-recap style. */
+/** "Ton vestiaire": the headline, style bars and top 3 brands, Deezer-recap style. */
 function WardrobeCard({ wardrobe, isMe }: { wardrobe: Wardrobe; isMe: boolean }) {
   if (!wardrobe.styles.length) {
     return (
@@ -72,16 +56,6 @@ function WardrobeCard({ wardrobe, isMe }: { wardrobe: Wardrobe; isMe: boolean })
           ))}
         </View>
       )}
-      {wardrobe.colors.length > 0 && (
-        <View style={styles.block}>
-          <Text style={styles.blockTitle}>Couleurs préférées</Text>
-          <View style={styles.chips}>
-            {wardrobe.colors.map((c) => (
-              <Text key={c.label} style={styles.chip}>{`${c.label} · ${c.percentage} %`}</Text>
-            ))}
-          </View>
-        </View>
-      )}
     </View>
   );
 }
@@ -114,7 +88,7 @@ export function ProfileView({ username }: { username?: string }) {
     }, [username]),
   );
 
-  if (!profile) return <ActivityIndicator style={styles.loader} color={V.yellow} />;
+  if (!profile) return <ActivityIndicator style={styles.loader} color={COLORS.text} />;
 
   const startEdit = () => {
     setName(profile.display_name);
@@ -155,9 +129,7 @@ export function ProfileView({ username }: { username?: string }) {
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.head}>
           <Pressable onPress={profile.is_me ? changeAvatar : undefined} disabled={!profile.is_me} accessibilityLabel="Changer la photo de profil">
-            <View style={styles.ring}>
-              <Avatar person={profile} size={80} />
-            </View>
+            <Avatar person={profile} size={86} />
           </Pressable>
           <Count value={profile.likes_count} label="Likes" />
           <Count value={profile.followers} label="Abonnés" />
@@ -218,15 +190,14 @@ export function ProfileView({ username }: { username?: string }) {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: V.bg, experimental_backgroundImage: V.screen },
+  screen: SCREEN,
   flex: { flex: 1 },
-  loader: { flex: 1, backgroundColor: V.bg },
+  loader: { flex: 1, backgroundColor: COLORS.background },
   topBar: { height: 48, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12 },
   topIcon: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   username: { flex: 1, color: COLORS.text, fontFamily: FONTS.extrabold, fontSize: 20, paddingHorizontal: 6 },
   content: { paddingBottom: 30 },
   head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 6 },
-  ring: { padding: 3, borderRadius: 46, experimental_backgroundImage: V.ring },
   count: { alignItems: 'center', minWidth: 62 },
   countValue: { color: COLORS.text, fontFamily: FONTS.bold, fontSize: 18 },
   countLabel: { color: COLORS.textMuted, fontFamily: FONTS.regular, fontSize: 13 },
@@ -245,7 +216,7 @@ const styles = StyleSheet.create({
   },
   bioInput: { minHeight: 70, paddingTop: 10, textAlignVertical: 'top' },
   actions: { flexDirection: 'row', gap: 8, paddingHorizontal: 20, paddingVertical: 14 },
-  secondary: { flex: 1, height: 40, borderRadius: 999, alignItems: 'center', justifyContent: 'center', experimental_backgroundImage: V.gradient },
+  secondary: { flex: 1, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.surface },
   secondaryText: { color: COLORS.text, fontFamily: FONTS.bold, fontSize: 14 },
   wardrobe: {
     marginHorizontal: 16,
@@ -254,37 +225,26 @@ const styles = StyleSheet.create({
     gap: 14,
     borderRadius: 24,
     borderWidth: 1,
-    borderColor: V.border,
-    backgroundColor: V.card,
+    borderColor: COLORS.border,
+    backgroundColor: COLORS.surface,
   },
-  wardrobeKicker: { color: V.yellow, fontFamily: FONTS.bold, fontSize: 11, letterSpacing: 1.6 },
-  wardrobeEmpty: { color: V.muted, fontFamily: FONTS.medium, fontSize: 14, lineHeight: 20 },
-  headline: { color: V.text, fontFamily: FONTS.extrabold, fontSize: 24, lineHeight: 29, letterSpacing: -0.5 },
+  wardrobeKicker: { color: COLORS.textMuted, fontFamily: FONTS.bold, fontSize: 11, letterSpacing: 1.6 },
+  wardrobeEmpty: { color: COLORS.textMuted, fontFamily: FONTS.medium, fontSize: 14, lineHeight: 20 },
+  headline: { color: COLORS.text, fontFamily: FONTS.extrabold, fontSize: 24, lineHeight: 29, letterSpacing: -0.5 },
   bars: { gap: 10 },
   barRow: { gap: 5 },
   barLabels: { flexDirection: 'row', justifyContent: 'space-between' },
-  barName: { color: V.text, fontFamily: FONTS.semibold, fontSize: 14, textTransform: 'capitalize' },
-  barValue: { color: V.muted, fontFamily: FONTS.medium, fontSize: 13 },
+  barName: { color: COLORS.text, fontFamily: FONTS.semibold, fontSize: 14, textTransform: 'capitalize' },
+  barValue: { color: COLORS.textMuted, fontFamily: FONTS.medium, fontSize: 13 },
   track: { height: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.1)', overflow: 'hidden' },
-  fill: { height: '100%', borderRadius: 4, experimental_backgroundImage: V.gradient },
+  fill: { height: '100%', borderRadius: 4, backgroundColor: COLORS.text },
   block: { gap: 8, paddingTop: 4 },
-  blockTitle: { color: V.muted, fontFamily: FONTS.semibold, fontSize: 12, letterSpacing: 0.4 },
+  blockTitle: { color: COLORS.textMuted, fontFamily: FONTS.semibold, fontSize: 12, letterSpacing: 0.4 },
   brandRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   medal: { fontSize: 20 },
-  brandName: { flex: 1, color: V.text, fontFamily: FONTS.bold, fontSize: 16 },
-  brandLikes: { color: V.pink, fontFamily: FONTS.semibold, fontSize: 13 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: {
-    color: V.text,
-    fontFamily: FONTS.medium,
-    fontSize: 13,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 999,
-    backgroundColor: 'rgba(255,255,255,0.08)',
-    overflow: 'hidden',
-  },
-  gridTitle: { color: V.text, fontFamily: FONTS.bold, fontSize: 16, paddingHorizontal: 20, paddingBottom: 10 },
+  brandName: { flex: 1, color: COLORS.text, fontFamily: FONTS.bold, fontSize: 16 },
+  brandLikes: { color: COLORS.textMuted, fontFamily: FONTS.semibold, fontSize: 13 },
+  gridTitle: { color: COLORS.text, fontFamily: FONTS.bold, fontSize: 16, paddingHorizontal: 20, paddingBottom: 10 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 2 },
   cell: { aspectRatio: 3 / 4, backgroundColor: COLORS.surface },
   cellImage: { width: '100%', height: '100%' },
