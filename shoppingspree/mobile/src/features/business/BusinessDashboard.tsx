@@ -6,7 +6,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { COLORS, FONTS, PAGE_TITLE, RADIUS, SCREEN } from '@/constants/theme';
-import { api, type BusinessStats } from '@/lib/api';
+import { api, mediaUrl, type BusinessStats } from '@/lib/api';
 import { formatPrice } from '@/lib/format';
 
 const clamp = (value: number) => Math.min(0.2, Math.max(0, Number(value.toFixed(2))));
@@ -114,7 +114,7 @@ export function BusinessDashboard() {
               </View>
               {stats.top_clicked.length ? stats.top_clicked.map((item) => (
                 <View key={item.product_id} style={styles.productRow}>
-                  <Image source={item.image_url} style={styles.productImage} contentFit="cover" contentPosition="top" />
+                  <Image source={mediaUrl(item.image_url)} style={styles.productImage} contentFit="cover" contentPosition="top" />
                   <View style={styles.productCopy}>
                     <Text style={styles.brand}>{item.brand}</Text>
                     <Text style={styles.productTitle} numberOfLines={2}>{item.title}</Text>

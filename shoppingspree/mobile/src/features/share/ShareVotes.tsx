@@ -6,7 +6,7 @@ import { FlatList, Pressable, Share, StyleSheet, Text, View } from 'react-native
 
 import { STRINGS } from '@/constants/strings';
 import { BUTTON, COLORS, FONTS, RADIUS, SCREEN } from '@/constants/theme';
-import { api, type ShareDetail } from '@/lib/api';
+import { api, mediaUrl, type ShareDetail } from '@/lib/api';
 import { formatPrice } from '@/lib/format';
 
 const REFRESH_MS = 4000;
@@ -51,7 +51,7 @@ export function ShareVotes({ code }: { code: string }) {
         }
         renderItem={({ item }) => (
           <View style={styles.row}>
-            <Image source={item.image_url} style={styles.image} contentFit="cover" contentPosition="top" />
+            <Image source={mediaUrl(item.image_url)} style={styles.image} contentFit="cover" contentPosition="top" />
             <View style={styles.info}>
               <Text style={styles.brand} numberOfLines={1}>
                 {item.brand}

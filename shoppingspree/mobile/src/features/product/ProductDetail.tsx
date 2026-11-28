@@ -19,7 +19,7 @@ import { ProductTile } from '@/components/ProductTile';
 
 import { STRINGS } from '@/constants/strings';
 import { BUTTON, COLORS, FONTS, RADIUS, SCREEN } from '@/constants/theme';
-import { api, type Product } from '@/lib/api';
+import { api, mediaUrl, type Product } from '@/lib/api';
 import { formatPrice, tagLabel } from '@/lib/format';
 
 export function ProductDetail({ id }: { id: number }) {
@@ -56,7 +56,7 @@ export function ProductDetail({ id }: { id: number }) {
     <View style={styles.screen}>
       <ScrollView contentContainerStyle={styles.content}>
         <Image
-          source={product.image_url}
+          source={mediaUrl(product.image_url)}
           style={styles.image}
           contentFit="cover"
           contentPosition="top"

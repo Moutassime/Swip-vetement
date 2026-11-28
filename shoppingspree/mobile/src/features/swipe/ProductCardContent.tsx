@@ -6,13 +6,14 @@ import { Glass } from '@/components/Glass';
 import { COLORS, FONTS, RADIUS } from '@/constants/theme';
 import type { Product } from '@/lib/api';
 import { formatPrice, tagLabel } from '@/lib/format';
+import { mediaUrl } from '@/lib/api';
 
 /** Photo-first card: full-bleed image, product info over a bottom gradient. */
 export function ProductCardContent({ product }: { product: Product }) {
   return (
     <View style={styles.card}>
       <Image
-        source={product.image_url}
+        source={mediaUrl(product.image_url)}
         style={StyleSheet.absoluteFill}
         contentFit="cover"
         contentPosition="top"

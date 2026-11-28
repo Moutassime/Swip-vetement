@@ -17,7 +17,7 @@ import {
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { COLORS, FONTS, GLASS_BUTTON, GRADIENTS, SCREEN } from '@/constants/theme';
-import { api, type Product } from '@/lib/api';
+import { api, mediaUrl, type Product } from '@/lib/api';
 import { formatPrice } from '@/lib/format';
 
 type Message = { id: number; mine: boolean; text: string };
@@ -95,7 +95,7 @@ export default function ConversationScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={`Voir ${product.title}`}>
                 <Image
-                  source={product.image_url}
+                  source={mediaUrl(product.image_url)}
                   style={styles.productImage}
                   contentFit="cover"
                   contentPosition="top"

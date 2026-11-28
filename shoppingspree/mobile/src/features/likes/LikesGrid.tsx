@@ -7,7 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { STRINGS } from '@/constants/strings';
 import { COLORS, FONTS, GRADIENTS, PAGE_TITLE, RADIUS, SCREEN } from '@/constants/theme';
-import { api, type Like, type LikeFilters } from '@/lib/api';
+import { api, mediaUrl, type Like, type LikeFilters } from '@/lib/api';
 import { formatPrice } from '@/lib/format';
 import { notifyPriceDrops } from '@/lib/notifications';
 
@@ -31,7 +31,7 @@ function LikeItem({ like, onRemove }: { like: Like; onRemove: () => void }) {
         accessibilityRole="button"
         accessibilityLabel={`${like.brand} ${like.title}`}>
         <Image
-          source={like.image_url}
+          source={mediaUrl(like.image_url)}
           style={styles.image}
           contentFit="cover"
           contentPosition="top"

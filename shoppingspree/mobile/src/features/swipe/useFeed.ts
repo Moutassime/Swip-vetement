@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { api, type Product, type SwipeAction } from '@/lib/api';
+import { api, mediaUrl, type Product, type SwipeAction } from '@/lib/api';
 
 const REFILL_BELOW = 4;
 
@@ -32,7 +32,7 @@ export function useFeed() {
       const exclude = [...queueRef.current.map((p) => p.id), ...recentlySwiped.current];
       const feed = await api.feed(exclude);
       exhausted.current = feed.products.length === 0;
-      Image.prefetch(feed.products.slice(0, 5).map((p) => p.image_url));
+      Image.prefetch(feed.products.slice(0, 5).map((p) => mediaUrl(p.image_url)));
       setQueueBoth((q) => [...q, ...feed.products.filter((p) => !q.some((x) => x.id === p.id))]);
       setTaste(feed.taste);
       setStatus('ready');

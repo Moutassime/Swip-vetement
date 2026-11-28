@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { COLORS, FONTS, RADIUS } from '@/constants/theme';
 import type { Product } from '@/lib/api';
 import { formatPrice } from '@/lib/format';
+import { mediaUrl } from '@/lib/api';
 
 /** Small product card for horizontal rows (stylist answers, complete the look). */
 export function ProductTile({ product }: { product: Product }) {
@@ -15,7 +16,7 @@ export function ProductTile({ product }: { product: Product }) {
       accessibilityRole="button"
       accessibilityLabel={`${product.brand} ${product.title}`}>
       <Image
-        source={product.image_url}
+        source={mediaUrl(product.image_url)}
         style={styles.image}
         contentFit="cover"
         contentPosition="top"

@@ -107,7 +107,8 @@ export function getUserId(): Promise<string> {
 const TIMEOUT_MS = 4000;
 const UPLOAD_TIMEOUT_MS = 30000;
 
-export const mediaUrl = (path: string) => `${API_URL}${path}`;
+/** Paths like /media/... are served by the API; full URLs (CDN) pass through. */
+export const mediaUrl = (path: string) => (path.startsWith('/') ? `${API_URL}${path}` : path);
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const controller = new AbortController();
