@@ -18,7 +18,7 @@ const PADDING = 20;
 const GAP = 4;
 
 /** Profile in the layout of the former violet branch, with develop's black and white colours:
- * header, identity, "Ton vestiaire" (dominant style + favourite brands), then the liked pieces. */
+ * header, identity, "Your wardrobe" (dominant style + favourite brands), then the liked pieces. */
 export function ProfileView({ username }: { username?: string }) {
   const { width } = useWindowDimensions();
   const cell = (width - PADDING * 2 - GAP * 2) / 3;
@@ -38,7 +38,7 @@ export function ProfileView({ username }: { username?: string }) {
 
   const me = profile.is_me;
   const { headline, top_brands: brands } = profile.wardrobe;
-  const pieces = `${profile.likes_count} pièce${profile.likes_count > 1 ? 's' : ''} gardée${profile.likes_count > 1 ? 's' : ''}`;
+  const pieces = `${profile.likes_count} piece${profile.likes_count > 1 ? 's' : ''} saved`;
 
   const changeAvatar = async () => {
     const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: 'images', allowsEditing: true, aspect: [1, 1], quality: 0.7 });
@@ -46,9 +46,9 @@ export function ProfileView({ username }: { username?: string }) {
     if (uri) setProfile(await social.setAvatar(uri));
   };
   const logout = () =>
-    Alert.alert('Se déconnecter ?', undefined, [
-      { text: 'Annuler', style: 'cancel' },
-      { text: 'Se déconnecter', style: 'destructive', onPress: () => social.logout() },
+    Alert.alert('Sign out?', undefined, [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Sign out', style: 'destructive', onPress: () => social.logout() },
     ]);
 
   return (
@@ -56,24 +56,24 @@ export function ProfileView({ username }: { username?: string }) {
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.header}>
           {!me && (
-            <Pressable style={styles.iconButton} onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Retour">
+            <Pressable style={styles.iconButton} onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Back">
               <ChevronLeft size={24} color={COLORS.text} strokeWidth={2.4} />
             </Pressable>
           )}
-          <Text style={styles.headerTitle} numberOfLines={1}>{me ? 'Profil' : profile.display_name}</Text>
+          <Text style={styles.headerTitle} numberOfLines={1}>{me ? 'Profile' : profile.display_name}</Text>
           {me && (
-            <Pressable style={styles.iconButton} onPress={logout} accessibilityRole="button" accessibilityLabel="Se déconnecter">
+            <Pressable style={styles.iconButton} onPress={logout} accessibilityRole="button" accessibilityLabel="Sign out">
               <LogOut size={20} color={COLORS.text} strokeWidth={2.2} />
             </Pressable>
           )}
         </View>
 
         <View style={styles.identity}>
-          <Pressable style={styles.ring} onPress={me ? changeAvatar : undefined} disabled={!me} accessibilityLabel="Changer la photo de profil">
+          <Pressable style={styles.ring} onPress={me ? changeAvatar : undefined} disabled={!me} accessibilityLabel="Change profile photo">
             <Avatar person={profile} size={70} />
           </Pressable>
           <View style={styles.identityCopy}>
-            <Text style={styles.identityTitle}>{me ? 'Ton vestiaire' : `Le vestiaire de ${profile.display_name}`}</Text>
+            <Text style={styles.identityTitle}>{me ? 'Your wardrobe' : `${profile.display_name}’s wardrobe`}</Text>
             <Text style={styles.identityMeta}>{pieces}</Text>
           </View>
         </View>
@@ -92,15 +92,15 @@ export function ProfileView({ username }: { username?: string }) {
         )}
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>{me ? 'Ton style' : 'Son style'}</Text>
+          <Text style={styles.sectionTitle}>{me ? 'Your style' : 'Their style'}</Text>
           {headline ? (
-            <Text style={styles.headline}>{me ? headline : headline.replace('Tu t’habilles', 'S’habille').replace('Ton style', 'Son style')}</Text>
+            <Text style={styles.headline}>{me ? headline : headline.replace('You mostly wear', 'Mostly wears').replace('Your style', 'Their style')}</Text>
           ) : (
-            <Text style={styles.note}>{me ? 'Like quelques pièces pour révéler ton style.' : 'Pas encore assez de likes pour révéler son style.'}</Text>
+            <Text style={styles.note}>{me ? 'Like a few pieces to reveal your style.' : 'Not enough likes yet to reveal their style.'}</Text>
           )}
           {brands.length > 0 && (
             <View style={styles.brands}>
-              <Text style={styles.sectionNote}>{me ? 'Tes marques préférées' : 'Ses marques préférées'}</Text>
+              <Text style={styles.sectionNote}>{me ? 'Your favorite brands' : 'Their favorite brands'}</Text>
               {brands.map((b, i) => (
                 <View key={b.brand} style={styles.brandRow}>
                   <Text style={styles.medal}>{MEDALS[i]}</Text>
@@ -113,7 +113,7 @@ export function ProfileView({ username }: { username?: string }) {
 
         {profile.reposts.length > 0 && (
           <View style={styles.plainSection}>
-            <Text style={styles.plainTitle}>{me ? 'Tes republications' : 'Ses republications'}</Text>
+            <Text style={styles.plainTitle}>{me ? 'Your reposts' : 'Their reposts'}</Text>
             <View style={styles.grid}>
               {profile.reposts.map((p) => (
                 <Pressable key={p.id} style={[styles.cell, { width: cell }]} onPress={() => router.push(`/product/${p.id}`)} accessibilityRole="button" accessibilityLabel={p.title}>
@@ -125,7 +125,7 @@ export function ProfileView({ username }: { username?: string }) {
         )}
 
         <View style={styles.plainSection}>
-          <Text style={styles.plainTitle}>{me ? 'Tes coups de cœur' : 'Ses coups de cœur'}</Text>
+          <Text style={styles.plainTitle}>{me ? 'Your loves' : 'Their loves'}</Text>
           {profile.likes.length ? (
             <View style={styles.grid}>
               {profile.likes.map((p) => (
@@ -135,7 +135,7 @@ export function ProfileView({ username }: { username?: string }) {
               ))}
             </View>
           ) : (
-            <Text style={styles.note}>Aucun coup de cœur pour l’instant.</Text>
+            <Text style={styles.note}>No loves yet.</Text>
           )}
         </View>
       </ScrollView>

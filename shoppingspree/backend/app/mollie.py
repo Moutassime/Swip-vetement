@@ -20,7 +20,7 @@ def check_key(key: str, allow_live: bool) -> None:
         raise MollieNotConfiguredError("MOLLIE_API_KEY manquante dans backend/.env")
     if not key.startswith("test_") and not allow_live:
         raise MollieNotConfiguredError(
-            "la clé Mollie n'est pas une clé de test (elle doit commencer par test_)"
+            "the Mollie key is not a test key (it must start with test_)"
         )
 
 

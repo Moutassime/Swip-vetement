@@ -14,15 +14,15 @@ const GENDERS: { value: Preferences['gender']; label: string }[] = [
   { value: null, label: STRINGS.genderAll },
 ];
 const CATEGORIES: { value: string; label: string }[] = [
-  { value: 'Topwear', label: 'Hauts' },
-  { value: 'Bottomwear', label: 'Bas' },
-  { value: 'Dress', label: 'Robes' },
-  { value: 'Shoes', label: 'Chaussures' },
-  { value: 'Sandal', label: 'Sandales' },
-  { value: 'Bags', label: 'Sacs' },
-  { value: 'Watches', label: 'Montres' },
-  { value: 'Eyewear', label: 'Lunettes' },
-  { value: 'Headwear', label: 'Casquettes' },
+  { value: 'Topwear', label: 'Tops' },
+  { value: 'Bottomwear', label: 'Bottoms' },
+  { value: 'Dress', label: 'Dresses' },
+  { value: 'Shoes', label: 'Shoes' },
+  { value: 'Sandal', label: 'Sandals' },
+  { value: 'Bags', label: 'Bags' },
+  { value: 'Watches', label: 'Watches' },
+  { value: 'Eyewear', label: 'Eyewear' },
+  { value: 'Headwear', label: 'Caps' },
 ];
 const BUDGETS: { value: number | null; label: string }[] = [
   { value: 50, label: '50 €' },
@@ -57,7 +57,7 @@ export function Onboarding() {
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.brandBlock}>
           <Text style={styles.brand}>Shopping{'\n'}Spree</Text>
-          <Text style={styles.brandSubtitle}>Toutes les boutiques. Un seul swipe.</Text>
+          <Text style={styles.brandSubtitle}>Every store. One swipe.</Text>
         </View>
         <Text style={styles.title}>{STRINGS.onboardingTitle}</Text>
         <Text style={styles.subtitle}>{STRINGS.onboardingSubtitle}</Text>

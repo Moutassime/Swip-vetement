@@ -21,7 +21,7 @@ export function CartScreen() {
       setCart(await api.cart());
     } catch (e) {
       setCart({ items: [], item_count: 0, subtotal: 0, currency: 'EUR' });
-      Alert.alert('Panier indisponible', e instanceof Error ? e.message : 'Réessaie dans un instant.');
+      Alert.alert('Cart unavailable', e instanceof Error ? e.message : 'Try again in a moment.');
     }
   }, []);
 
@@ -37,7 +37,7 @@ export function CartScreen() {
         setCart(await api.setCartQuantity(productId, quantity));
       }
     } catch (e) {
-      Alert.alert('Panier non modifié', e instanceof Error ? e.message : undefined);
+      Alert.alert('Cart not updated', e instanceof Error ? e.message : undefined);
     } finally {
       setBusy(false);
     }
@@ -54,7 +54,7 @@ export function CartScreen() {
         router.push({ pathname: '/checkout', params: { cart_order_id: String(cart_order_id) } });
       }
     } catch (e) {
-      Alert.alert('Paiement indisponible', e instanceof Error ? e.message : undefined);
+      Alert.alert('Payment unavailable', e instanceof Error ? e.message : undefined);
     } finally {
       setBusy(false);
     }
@@ -66,12 +66,12 @@ export function CartScreen() {
     <SafeAreaView style={styles.screen} edges={['top']}>
       <StatusBar style="dark" />
       <View style={styles.header}>
-        <Pressable onPress={() => router.navigate('/(tabs)/shop')} style={styles.back} accessibilityLabel="Retour à la boutique">
+        <Pressable onPress={() => router.navigate('/(tabs)/shop')} style={styles.back} accessibilityLabel="Back to shop">
           <ArrowLeft size={20} color={COLORS.onSheet} strokeWidth={1.8} />
         </Pressable>
         <View style={styles.headingBlock}>
           <Text style={styles.kicker}>SHOPPINGSPREE</Text>
-          <Text style={styles.title}>VOTRE PANIER</Text>
+          <Text style={styles.title}>YOUR CART</Text>
         </View>
         <Text style={styles.count}>{cart?.item_count ?? '—'}</Text>
       </View>
@@ -81,10 +81,10 @@ export function CartScreen() {
       ) : empty ? (
         <View style={styles.empty}>
           <ShoppingBag size={30} color={COLORS.onSheetMuted} strokeWidth={1.3} />
-          <Text style={styles.emptyTitle}>Il est encore vide.</Text>
-          <Text style={styles.emptyText}>Les pièces que tu ajoutes à ton panier apparaîtront ici.</Text>
+          <Text style={styles.emptyTitle}>It’s still empty.</Text>
+          <Text style={styles.emptyText}>Pieces you add to your cart will show up here.</Text>
           <Pressable onPress={() => router.navigate('/(tabs)/shop')} style={styles.continueButton}>
-            <Text style={styles.continueText}>DÉCOUVRIR LA BOUTIQUE</Text>
+            <Text style={styles.continueText}>EXPLORE THE SHOP</Text>
           </Pressable>
         </View>
       ) : (
@@ -105,11 +105,11 @@ export function CartScreen() {
                   <Text style={styles.price}>{formatPrice(item.product.price, item.product.currency)}</Text>
                   <View style={styles.lineBottom}>
                     <View style={styles.quantity}>
-                      <Pressable onPress={() => changeQuantity(item.product.id, item.quantity - 1)} style={styles.quantityButton} accessibilityLabel="Enlever un article">
+                      <Pressable onPress={() => changeQuantity(item.product.id, item.quantity - 1)} style={styles.quantityButton} accessibilityLabel="Remove one">
                         {item.quantity === 1 ? <Trash2 size={13} color={COLORS.onSheet} /> : <Minus size={13} color={COLORS.onSheet} />}
                       </Pressable>
                       <Text style={styles.quantityValue}>{item.quantity}</Text>
-                      <Pressable onPress={() => changeQuantity(item.product.id, item.quantity + 1)} style={styles.quantityButton} accessibilityLabel="Ajouter un article">
+                      <Pressable onPress={() => changeQuantity(item.product.id, item.quantity + 1)} style={styles.quantityButton} accessibilityLabel="Add one">
                         <Plus size={13} color={COLORS.onSheet} />
                       </Pressable>
                     </View>
@@ -122,12 +122,12 @@ export function CartScreen() {
           />
           <View style={styles.summary}>
             <View style={styles.subtotalRow}>
-              <Text style={styles.subtotalLabel}>SOUS-TOTAL</Text>
+              <Text style={styles.subtotalLabel}>SUBTOTAL</Text>
               <Text style={styles.subtotal}>{formatPrice(cart.subtotal, cart.currency)}</Text>
             </View>
-            <Text style={styles.shipping}>Prix indicatifs. Livraison non calculée dans cette démo.</Text>
+            <Text style={styles.shipping}>Indicative prices. Shipping not included in this demo.</Text>
             <Pressable onPress={checkout} disabled={busy} style={({ pressed }) => [styles.checkout, pressed && styles.pressed, busy && styles.disabled]}>
-              {busy ? <ActivityIndicator color={COLORS.sheet} /> : <Text style={styles.checkoutText}>PASSER À LA CAISSE</Text>}
+              {busy ? <ActivityIndicator color={COLORS.sheet} /> : <Text style={styles.checkoutText}>CHECKOUT</Text>}
             </Pressable>
           </View>
         </>

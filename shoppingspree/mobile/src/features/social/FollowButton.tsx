@@ -5,9 +5,9 @@ import { BUTTON, COLORS, FONTS } from '@/constants/theme';
 import { social, type Person } from '@/lib/social';
 
 function label(p: Person): string {
-  if (p.is_following && p.follows_me) return 'Amis';
-  if (p.is_following) return 'Suivi';
-  return p.follows_me ? 'Suivre en retour' : 'Suivre';
+  if (p.is_following && p.follows_me) return 'Friends';
+  if (p.is_following) return 'Following';
+  return p.follows_me ? 'Follow back' : 'Follow';
 }
 
 /** Follow / unfollow. Following someone who follows you makes you friends (chat opens). */

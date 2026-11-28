@@ -42,28 +42,28 @@ export function ProductDetail({ id }: { id: number }) {
     setAdding(true);
     try {
       await api.addCartItem(product.id);
-      Alert.alert('Ajouté au panier', product.title, [
-        { text: 'Continuer mes achats', style: 'cancel' },
-        { text: 'Voir le panier', onPress: () => router.navigate('/(tabs)/cart') },
+      Alert.alert('Added to cart', product.title, [
+        { text: 'Keep shopping', style: 'cancel' },
+        { text: 'View cart', onPress: () => router.navigate('/(tabs)/cart') },
       ]);
     } catch (e) {
-      Alert.alert('Ajout impossible', e instanceof Error ? e.message : undefined);
+      Alert.alert('Couldn’t add', e instanceof Error ? e.message : undefined);
     } finally {
       setAdding(false);
     }
   };
   const seeAtMerchant = async () => WebBrowser.openBrowserAsync(await api.outUrl(product.id));
   const share = () =>
-    Alert.alert('Partager', product.title, [
-      { text: 'Envoyer à un ami', onPress: () => router.push(`/send/${product.id}`) },
+    Alert.alert('Share', product.title, [
+      { text: 'Send to a friend', onPress: () => router.push(`/send/${product.id}`) },
       {
-        text: 'Partager ailleurs',
+        text: 'Share elsewhere',
         onPress: () =>
           Share.share({
-            message: `${product.brand} · ${product.title} · ${formatPrice(product.price, product.currency)}, trouvé sur Shopping Spree`,
+            message: `${product.brand} · ${product.title} · ${formatPrice(product.price, product.currency)}, found on Shopping Spree`,
           }),
       },
-      { text: 'Annuler', style: 'cancel' },
+      { text: 'Cancel', style: 'cancel' },
     ]);
 
   return (
@@ -84,14 +84,14 @@ export function ProductDetail({ id }: { id: number }) {
           style={({ pressed }) => [styles.share, pressed && styles.pressed]}
           onPress={share}
           accessibilityRole="button"
-          accessibilityLabel="Partager cet article">
+          accessibilityLabel="Share this item">
           <Share2 size={20} color={COLORS.text} strokeWidth={2.2} />
         </Pressable>
         <Pressable
           style={({ pressed }) => [styles.share, styles.repost, pressed && styles.pressed]}
           onPress={repost}
           accessibilityRole="button"
-          accessibilityLabel="Republier cet article">
+          accessibilityLabel="Repost this item">
           <Repeat2 size={20} color={COLORS.text} strokeWidth={2.2} />
         </Pressable>
         {/* White sheet rising over the photo. */}

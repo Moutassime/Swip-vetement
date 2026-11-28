@@ -51,7 +51,7 @@ export function Auth() {
       if (signup) await social.signup({ username: login, email, password, display_name: name });
       else await social.login(login, password);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Erreur');
+      setError(e instanceof Error ? e.message : 'Error');
       setBusy(false);
     }
   };
@@ -61,26 +61,26 @@ export function Auth() {
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <Text style={styles.logo}>{STRINGS.appName}</Text>
-          <Text style={styles.tagline}>Trouve tes fringues. Envoie-les à tes potes.</Text>
+          <Text style={styles.tagline}>Find your fits. Send them to your friends.</Text>
 
           <Field
-            label={signup ? 'Pseudo' : 'Pseudo ou e-mail'}
+            label={signup ? 'Username' : 'Username or email'}
             value={login}
             onChangeText={setLogin}
-            placeholder={signup ? 'ton.pseudo' : 'ton.pseudo'}
+            placeholder={signup ? 'your.username' : 'your.username'}
           />
           {signup && (
             <>
               <Field label="E-mail" value={email} onChangeText={setEmail} keyboardType="email-address" placeholder="toi@mail.com" />
-              <Field label="Nom affiché" value={name} onChangeText={setName} autoCapitalize="words" placeholder="Prénom" />
+              <Field label="Display name" value={name} onChangeText={setName} autoCapitalize="words" placeholder="First name" />
             </>
           )}
           <Field
-            label="Mot de passe"
+            label="Password"
             value={password}
             onChangeText={setPassword}
             secureTextEntry
-            placeholder="6 caractères minimum"
+            placeholder="At least 6 characters"
             onSubmitEditing={submit}
           />
           {error && <Text style={styles.error}>{error}</Text>}
@@ -93,7 +93,7 @@ export function Auth() {
             {busy ? (
               <ActivityIndicator color={COLORS.onButton} />
             ) : (
-              <Text style={styles.buttonText}>{signup ? 'Créer mon compte' : 'Se connecter'}</Text>
+              <Text style={styles.buttonText}>{signup ? 'Create my account' : 'Sign in'}</Text>
             )}
           </Pressable>
           <Pressable
@@ -104,7 +104,7 @@ export function Auth() {
             style={styles.switch}
             accessibilityRole="button">
             <Text style={styles.switchText}>
-              {signup ? 'Déjà un compte ? Se connecter' : 'Pas de compte ? Créer un compte'}
+              {signup ? 'Already have an account? Sign in' : 'No account? Create one'}
             </Text>
           </Pressable>
         </ScrollView>

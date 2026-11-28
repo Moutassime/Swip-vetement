@@ -35,7 +35,7 @@ function Bubble({ message }: { message: ChatMessage }) {
           style={[styles.productCard, side]}
           onPress={() => router.push(`/product/${message.product!.id}`)}
           accessibilityRole="button"
-          accessibilityLabel={`Voir ${message.product.title}`}>
+          accessibilityLabel={`View ${message.product.title}`}>
           <Image source={mediaUrl(message.product.image_url)} style={styles.productImage} contentFit="cover" contentPosition="top" />
           <View style={styles.productInfo}>
             <Text style={styles.productBrand} numberOfLines={1}>{message.product.brand}</Text>
@@ -76,7 +76,7 @@ export function Chat() {
         }
         setError(null);
       } catch (e) {
-        setError(e instanceof Error ? e.message : 'Erreur');
+        setError(e instanceof Error ? e.message : 'Error');
       }
     };
     poll();
@@ -97,7 +97,7 @@ export function Chat() {
       append(await social.send(username, { text }));
     } catch (e) {
       setDraft(text);
-      Alert.alert('Message non envoyé', e instanceof Error ? e.message : undefined);
+      Alert.alert('Message not sent', e instanceof Error ? e.message : undefined);
     }
   };
 
@@ -108,7 +108,7 @@ export function Chat() {
     try {
       append(await social.sendPhoto(username, uri));
     } catch (e) {
-      Alert.alert('Photo non envoyée', e instanceof Error ? e.message : undefined);
+      Alert.alert('Photo not sent', e instanceof Error ? e.message : undefined);
     }
   };
 
@@ -116,7 +116,7 @@ export function Chat() {
     <SafeAreaView style={styles.screen} edges={['top', 'bottom']}>
       <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={styles.header}>
-          <Pressable onPress={() => router.back()} style={styles.back} accessibilityRole="button" accessibilityLabel="Retour">
+          <Pressable onPress={() => router.back()} style={styles.back} accessibilityRole="button" accessibilityLabel="Back">
             <ChevronLeft size={26} color={COLORS.text} strokeWidth={2.4} />
           </Pressable>
           <Pressable style={styles.headerPerson} onPress={() => router.push(`/people/${username}`)} accessibilityRole="button">
@@ -132,12 +132,12 @@ export function Chat() {
           renderItem={({ item }) => <Bubble message={item} />}
           contentContainerStyle={styles.messages}
           ListFooterComponent={
-            error ? <Text style={styles.notice}>{error}</Text> : messages.length === 0 ? <Text style={styles.notice}>Envoie un premier message 👋</Text> : undefined
+            error ? <Text style={styles.notice}>{error}</Text> : messages.length === 0 ? <Text style={styles.notice}>Send a first message 👋</Text> : undefined
           }
         />
 
         <View style={styles.composer}>
-          <Pressable onPress={sendPhoto} style={styles.iconButton} accessibilityRole="button" accessibilityLabel="Envoyer une photo">
+          <Pressable onPress={sendPhoto} style={styles.iconButton} accessibilityRole="button" accessibilityLabel="Send a photo">
             <ImagePlus size={22} color={COLORS.text} strokeWidth={2.1} />
           </Pressable>
           <TextInput
@@ -155,7 +155,7 @@ export function Chat() {
             disabled={!draft.trim()}
             style={[styles.iconButton, styles.sendButton, !draft.trim() && styles.disabled]}
             accessibilityRole="button"
-            accessibilityLabel="Envoyer">
+            accessibilityLabel="Send">
             <Send size={18} color={COLORS.onButton} strokeWidth={2.4} />
           </Pressable>
         </View>

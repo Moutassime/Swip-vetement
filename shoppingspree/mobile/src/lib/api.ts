@@ -114,7 +114,7 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
       },
     });
   } catch {
-    throw new Error('Impossible de joindre l’API. Vérifie son adresse et le Wi-Fi.');
+    throw new Error('Can’t reach the API. Check its address and your Wi-Fi.');
   } finally {
     clearTimeout(timer);
   }

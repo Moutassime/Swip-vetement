@@ -18,11 +18,8 @@ CHIC_WORDS = ("Tailoring", "Premium", "Smart", "Edition")
 ROMANTIC_PATTERNS = {"Lace", "Embroidery", "Dot", "Sequin", "Glittering/Metallic"}
 
 COLOR_NAMES = {
-    "Black": "Noir", "White": "Blanc", "Blue": "Bleu", "Grey": "Gris", "Pink": "Rose",
-    "Red": "Rouge", "Beige": "Beige", "Brown": "Marron", "Green": "Vert", "Khaki green": "Kaki",
-    "Yellow": "Jaune", "Orange": "Orange", "Lilac Purple": "Lilas", "Turquoise": "Turquoise",
-    "Mole": "Taupe", "Metal": "Métal", "Yellowish Green": "Vert anis", "Bluish Green": "Vert d’eau",
-    "Lilac": "Lilas", "Navy Blue": "Bleu marine",
+    "Mole": "Taupe", "Khaki green": "Khaki", "Lilac Purple": "Lilac",
+    "Yellowish Green": "Lime", "Bluish Green": "Teal", "Navy Blue": "Navy",
 }  # fmt: skip
 
 
@@ -37,7 +34,7 @@ class BrandLikes(BaseModel):
 
 
 class Wardrobe(BaseModel):
-    headline: str | None  # "Tu t’habilles beaucoup en streetwear"
+    headline: str | None  # "You mostly wear streetwear"
     styles: list[Share]
     top_brands: list[BrandLikes]
     colors: list[Share]
@@ -57,9 +54,9 @@ def style_of(tags: Sequence[str]) -> str:
     if kind in CHIC_TYPES or any(word in section for word in CHIC_WORDS):
         return "chic"
     if pattern in ROMANTIC_PATTERNS:
-        return "romantique"
+        return "romantic"
     if "Basic" in section:
-        return "basiques"
+        return "basics"
     return "casual"
 
 
@@ -79,9 +76,9 @@ def wardrobe(liked: Sequence[Product]) -> Wardrobe:
     if total >= MIN_LIKES:
         top = shares[0]
         if top.percentage >= 40 or len(shares) == 1:
-            headline = f"Tu t’habilles beaucoup en {top.label}"
+            headline = f"You mostly wear {top.label}"
         else:
-            headline = f"Ton style mélange {top.label} et {shares[1].label}"
+            headline = f"Your style mixes {top.label} and {shares[1].label}"
     return Wardrobe(
         headline=headline,
         styles=shares,

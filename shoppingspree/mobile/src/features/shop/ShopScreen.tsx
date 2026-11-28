@@ -12,13 +12,13 @@ import { formatPrice } from '@/lib/format';
 
 const PAGE_SIZE = 48;
 const CATEGORIES = [
-  { value: '', label: 'TOUT' },
-  { value: 'Topwear', label: 'HAUTS' },
-  { value: 'Bottomwear', label: 'BAS' },
-  { value: 'Dress', label: 'ROBES' },
-  { value: 'Shoes', label: 'CHAUSSURES' },
-  { value: 'Bags', label: 'SACS' },
-  { value: 'Watches', label: 'ACCESSOIRES' },
+  { value: '', label: 'ALL' },
+  { value: 'Topwear', label: 'TOPS' },
+  { value: 'Bottomwear', label: 'BOTTOMS' },
+  { value: 'Dress', label: 'DRESSES' },
+  { value: 'Shoes', label: 'SHOES' },
+  { value: 'Bags', label: 'BAGS' },
+  { value: 'Watches', label: 'ACCESSORIES' },
 ];
 
 function ShopProduct({ product, onAdd }: { product: Product; onAdd: (product: Product) => void }) {
@@ -35,7 +35,7 @@ function ShopProduct({ product, onAdd }: { product: Product; onAdd: (product: Pr
       </Pressable>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`Ajouter ${product.title} au panier`}
+        accessibilityLabel={`Add ${product.title} to cart`}
         onPress={() => onAdd(product)}
         style={({ pressed }) => [styles.addButton, pressed && styles.pressed]}>
         <Plus size={19} color={COLORS.onSheet} strokeWidth={1.8} />
@@ -78,7 +78,7 @@ export function ShopScreen() {
       setHasMore(result.length === PAGE_SIZE);
     } catch (e) {
       setProducts([]);
-      setError(e instanceof Error ? e.message : 'Catalogue indisponible.');
+      setError(e instanceof Error ? e.message : 'Catalog unavailable.');
     } finally {
       fetching.current = false;
       setLoading(false);
@@ -118,7 +118,7 @@ export function ShopScreen() {
       const cart = await api.addCartItem(product.id);
       setCartCount(cart.item_count);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Ajout au panier impossible.');
+      setError(e instanceof Error ? e.message : 'Couldn’t add to cart.');
     }
   };
 
@@ -126,25 +126,25 @@ export function ShopScreen() {
     <View>
       <View style={styles.topline}>
         <Text style={styles.wordmark}>SHOPPINGSPREE</Text>
-          <Pressable onPress={() => router.navigate('/(tabs)/cart')} style={styles.bagButton} accessibilityLabel="Ouvrir le panier">
+          <Pressable onPress={() => router.navigate('/(tabs)/cart')} style={styles.bagButton} accessibilityLabel="Open cart">
           <ShoppingBag size={21} color={COLORS.onSheet} strokeWidth={1.6} />
           {cartCount > 0 && <View style={styles.bagBadge}><Text style={styles.bagBadgeText}>{cartCount > 99 ? '99+' : cartCount}</Text></View>}
         </Pressable>
       </View>
       <View style={styles.intro}>
-        <Text style={styles.kicker}>LA SÉLECTION DU MOMENT</Text>
-        <Text style={styles.heading}>À porter{ '\n' }maintenant.</Text>
+        <Text style={styles.kicker}>TRENDING NOW</Text>
+        <Text style={styles.heading}>Wear it{ '\n' }now.</Text>
       </View>
       <View style={styles.searchBox}>
         <Search size={18} color={COLORS.onSheetMuted} strokeWidth={1.7} />
         <TextInput
           value={search}
           onChangeText={setSearch}
-          placeholder="Chercher une pièce ou une marque"
+          placeholder="Search a piece or a brand"
           placeholderTextColor={COLORS.onSheetMuted}
           style={styles.searchInput}
           returnKeyType="search"
-          accessibilityLabel="Rechercher dans la boutique"
+          accessibilityLabel="Search the shop"
         />
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoryRow}>
@@ -156,8 +156,8 @@ export function ShopScreen() {
         ))}
       </ScrollView>
       <View style={styles.resultsHead}>
-        <Text style={styles.resultsTitle}>{query ? 'RÉSULTATS' : category ? CATEGORIES.find((c) => c.value === category)?.label : 'NOUVEAUTÉS'}</Text>
-        {!loading && <Text style={styles.resultsCount}>{products.length}{hasMore ? '+' : ''} PIÈCES</Text>}
+        <Text style={styles.resultsTitle}>{query ? 'RESULTS' : category ? CATEGORIES.find((c) => c.value === category)?.label : 'NEW IN'}</Text>
+        {!loading && <Text style={styles.resultsCount}>{products.length}{hasMore ? '+' : ''} ITEMS</Text>}
       </View>
       {error && <Text style={styles.error}>{error}</Text>}
     </View>
@@ -180,7 +180,7 @@ export function ShopScreen() {
           onEndReached={loadMore}
           onEndReachedThreshold={0.55}
           ListFooterComponent={loadingMore ? <ActivityIndicator style={styles.footerLoading} color={COLORS.onSheet} /> : undefined}
-          ListEmptyComponent={!loading ? <Text style={styles.empty}>{error ? 'Réessaie quand la connexion au serveur sera rétablie.' : 'Aucune pièce trouvée.'}</Text> : undefined}
+          ListEmptyComponent={!loading ? <Text style={styles.empty}>{error ? 'Try again once the server is reachable.' : 'No pieces found.'}</Text> : undefined}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
         />

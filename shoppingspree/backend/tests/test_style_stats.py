@@ -12,8 +12,8 @@ def test_style_families() -> None:
     assert style_of(["type:Trousers", "pattern:Denim"]) == "streetwear"
     assert style_of(["type:Blazer"]) == "chic"
     assert style_of(["brand:H&M Move", "type:Hoodie"]) == "sportswear"  # sport wins
-    assert style_of(["type:Dress", "pattern:Lace"]) == "romantique"
-    assert style_of(["type:T-shirt", "section:Womens Everyday Basics"]) == "basiques"
+    assert style_of(["type:Dress", "pattern:Lace"]) == "romantic"
+    assert style_of(["type:T-shirt", "section:Womens Everyday Basics"]) == "basics"
     assert style_of(["type:Skirt"]) == "casual"
 
 
@@ -25,10 +25,10 @@ def test_wardrobe_headline_brands_and_colors() -> None:
         item("H&M Man", "type:Blazer", "color:Blue"),
     ]
     w = wardrobe(liked)  # type: ignore[arg-type]
-    assert w.headline == "Tu t’habilles beaucoup en streetwear"
+    assert w.headline == "You mostly wear streetwear"
     assert w.styles[0].label == "streetwear" and w.styles[0].percentage == 75
     assert [b.brand for b in w.top_brands] == ["Divided", "H&M", "H&M Man"]
-    assert w.colors[0].label == "Noir" and w.colors[0].percentage == 50
+    assert w.colors[0].label == "Black" and w.colors[0].percentage == 50
 
 
 def test_wardrobe_needs_a_few_likes() -> None:

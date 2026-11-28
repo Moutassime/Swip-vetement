@@ -65,7 +65,7 @@ def create_share(
         )
     )
     if not ids:
-        raise HTTPException(422, "Rien à partager : like d'abord quelques articles")
+        raise HTTPException(422, "Nothing to share: like a few items first")
     share = Share(code=secrets.token_urlsafe(6), user_id=user_id, product_ids=ids[:MAX_ITEMS])
     db.add(share)
     db.commit()
@@ -101,9 +101,9 @@ def vote(code: str, body: VoteIn, db: DbSession) -> dict[str, int]:
     return {"likes": item.likes, "dislikes": item.dislikes}
 
 
-PAGE = """<!doctype html><html lang="fr"><head><meta charset="utf-8">
+PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ma sélection ShoppingSpree</title>
+<title>My ShoppingSpree picks</title>
 <style>
 body{{margin:0;font-family:system-ui,-apple-system,sans-serif;background:#FAFAF8;color:#111}}
 header{{padding:24px 20px 8px}}h1{{margin:0;font-size:26px;letter-spacing:-.5px}}
@@ -117,7 +117,7 @@ button{{flex:1;border:0;border-radius:999px;padding:9px 0;font-weight:700;cursor
 .yes{{background:#FF3D6E;color:#fff}}.no{{background:#ECEAE6;color:#111}}
 button.on{{outline:3px solid #111}}
 </style></head><body>
-<header><h1>Ma sélection</h1><p class="sub">Aide-moi à choisir : vote pour chaque article.</p></header>
+<header><h1>My picks</h1><p class="sub">Help me choose: vote on each item.</p></header>
 <div class="grid">{cards}</div>
 <script>
 const voter=localStorage.voter||(localStorage.voter=crypto.randomUUID());
@@ -126,16 +126,16 @@ async function vote(btn,id,v){{
     headers:{{"Content-Type":"application/json"}},
     body:JSON.stringify({{product_id:id,vote:v,voter_id:voter}})}});
   if(!r.ok)return;const c=await r.json();const box=btn.parentElement;
-  box.querySelector(".yes").textContent="J'aime · "+c.likes;
-  box.querySelector(".no").textContent="Bof · "+c.dislikes;
+  box.querySelector(".yes").textContent="Like · "+c.likes;
+  box.querySelector(".no").textContent="Meh · "+c.dislikes;
   box.querySelectorAll("button").forEach(b=>b.classList.toggle("on",b===btn));
 }}
 </script></body></html>"""
 
 CARD = """<div class="card"><img src="{img}" alt="{title}" loading="lazy">
 <div class="info"><div class="brand">{brand}</div><div>{title}</div><div class="price">{price}</div></div>
-<div class="votes"><button class="yes" onclick="vote(this,{id},'like')">J'aime · {likes}</button>
-<button class="no" onclick="vote(this,{id},'dislike')">Bof · {dislikes}</button></div></div>"""
+<div class="votes"><button class="yes" onclick="vote(this,{id},'like')">Like · {likes}</button>
+<button class="no" onclick="vote(this,{id},'dislike')">Meh · {dislikes}</button></div></div>"""
 
 
 @page_router.get("/s/{code}", response_class=HTMLResponse, name="share_page")
@@ -147,7 +147,7 @@ def share_page(code: str, db: DbSession) -> str:
             img=html.escape(i.image_url),
             title=html.escape(i.title),
             brand=html.escape(i.brand),
-            price=f"{i.price:.2f} €".replace(".", ","),
+            price=f"€{i.price:.2f}",
             id=i.id,
             likes=i.likes,
             dislikes=i.dislikes,

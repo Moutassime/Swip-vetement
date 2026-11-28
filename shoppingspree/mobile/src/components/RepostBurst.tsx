@@ -4,7 +4,7 @@ import { Animated, StyleSheet, Text } from 'react-native';
 
 import { FONTS } from '@/constants/theme';
 
-/** "Republié" badge that pops in the middle of a photo each time `count` goes up. */
+/** "Reposted" badge that pops in the middle of a photo each time `count` goes up. */
 export function RepostBurst({ count }: { count: number }) {
   const [anim] = useState(() => new Animated.Value(0));
   useEffect(() => {
@@ -23,7 +23,7 @@ export function RepostBurst({ count }: { count: number }) {
   return (
     <Animated.View pointerEvents="none" style={[styles.burst, style]}>
       <Repeat2 size={34} color="#FFFFFF" strokeWidth={2.4} />
-      <Text style={styles.text}>Republié</Text>
+      <Text style={styles.text}>Reposted</Text>
     </Animated.View>
   );
 }

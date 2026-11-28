@@ -38,7 +38,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="likes" options={{ href: null }} />
       <Tabs.Screen name="cart" options={{ title: STRINGS.tabCart, tabBarIcon: (p) => <TabIcon Icon={ShoppingBag} fillable={false} {...p} /> }} />
       <Tabs.Screen name="messages" options={{ title: 'Messages', tabBarIcon: (p) => <TabIcon Icon={MessageCircle} {...p} /> }} />
-      <Tabs.Screen name="profile" options={{ title: 'Profil', tabBarIcon: (p) => <TabIcon Icon={UserRound} {...p} /> }} />
+      <Tabs.Screen name="profile" options={{ title: 'Profile', tabBarIcon: (p) => <TabIcon Icon={UserRound} {...p} /> }} />
     </Tabs>
   );
 }

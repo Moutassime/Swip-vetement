@@ -99,7 +99,7 @@ def create_cart_checkout(
     except httpx.HTTPError as e:
         order.status = "failed"
         db.commit()
-        raise HTTPException(502, "Mollie a refusé la création du paiement") from e
+        raise HTTPException(502, "Mollie refused to create the payment") from e
     order.mollie_id = payment["id"]
     db.commit()
     return CartCheckoutOut(
@@ -140,7 +140,7 @@ def create_checkout(
     except httpx.HTTPError as e:
         order.status = "failed"
         db.commit()
-        raise HTTPException(502, "Mollie a refusé la création du paiement") from e
+        raise HTTPException(502, "Mollie refused to create the payment") from e
     order.mollie_id = payment["id"]
     db.commit()
     return CheckoutOut(order_id=order.id, checkout_url=payment["_links"]["checkout"]["href"])

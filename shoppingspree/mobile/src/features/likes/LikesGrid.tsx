@@ -20,7 +20,7 @@ function LikeItem({ like, onRemove }: { like: Like; onRemove: () => void }) {
       onLongPress={onRemove}
       accessibilityRole="button"
       accessibilityLabel={`${like.brand} ${like.title}`}
-      accessibilityHint="Appui long pour retirer des favoris">
+      accessibilityHint="Long press to remove from favorites">
       <Image source={mediaUrl(like.image_url)} style={styles.image} contentFit="cover" contentPosition="top" cachePolicy="memory-disk" />
       {dropped && like.price_at_like !== null && (
         <Text style={styles.dropBadge}>-{Math.round((1 - like.price / like.price_at_like) * 100)} %</Text>
@@ -30,7 +30,7 @@ function LikeItem({ like, onRemove }: { like: Like; onRemove: () => void }) {
         onPress={() => router.push(`/send/${like.id}`)}
         hitSlop={8}
         accessibilityRole="button"
-        accessibilityLabel={`Envoyer ${like.title} à un ami`}>
+        accessibilityLabel={`Send ${like.title} to a friend`}>
         <Send size={16} color="#FFFFFF" strokeWidth={2.2} />
       </Pressable>
       <View style={styles.info}>
@@ -50,10 +50,10 @@ export function LikesGrid() {
   useFocusEffect(load);
 
   const removeLike = (like: Like) =>
-    Alert.alert('Retirer des favoris ?', like.title, [
-      { text: 'Garder', style: 'cancel' },
+    Alert.alert('Remove from favorites?', like.title, [
+      { text: 'Keep', style: 'cancel' },
       {
-        text: 'Retirer',
+        text: 'Remove',
         style: 'destructive',
         onPress: () => api.removeLike(like.id).then(load, () => undefined),
       },

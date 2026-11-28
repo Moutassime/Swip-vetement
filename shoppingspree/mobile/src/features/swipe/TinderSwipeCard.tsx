@@ -71,7 +71,7 @@ export const TinderSwipeCard = forwardRef<TinderSwipeCardHandle, Omit<Props, 're
 
     return (
       <Animated.View style={[styles.card, animatedCard]} {...responder.panHandlers}>
-        <Pressable style={styles.photoPressable} onPress={onOpen} accessibilityRole="button" accessibilityLabel={`Voir ${product.title}`}>
+        <Pressable style={styles.photoPressable} onPress={onOpen} accessibilityRole="button" accessibilityLabel={`View ${product.title}`}>
           <Image
             source={mediaUrl(product.image_url)}
             style={styles.photo}
@@ -82,14 +82,14 @@ export const TinderSwipeCard = forwardRef<TinderSwipeCardHandle, Omit<Props, 're
           />
           <View style={styles.scrim} />
           <Animated.View style={[styles.stamp, styles.likeStamp, likeStamp]}>
-            <Text style={[styles.stampText, styles.likeText]}>J’AIME</Text>
+            <Text style={[styles.stampText, styles.likeText]}>LIKE</Text>
           </Animated.View>
           <Animated.View style={[styles.stamp, styles.passStamp, passStamp]}>
-            <Text style={[styles.stampText, styles.passText]}>JE PASSE</Text>
+            <Text style={[styles.stampText, styles.passText]}>NOPE</Text>
           </Animated.View>
           <View style={styles.details}>
             {typeof product.compatibility === 'number' && (
-              <Text style={styles.compatibility}>{product.compatibility}% POUR TOI</Text>
+              <Text style={styles.compatibility}>{product.compatibility}% FOR YOU</Text>
             )}
             <Text style={styles.brand} numberOfLines={1}>{product.brand}</Text>
             <Text style={styles.title} numberOfLines={2}>{product.title}</Text>

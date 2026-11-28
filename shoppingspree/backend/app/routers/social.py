@@ -229,14 +229,14 @@ def signup(body: SignupIn, db: DbSession, user_id: CurrentUserId) -> SessionOut:
     """Turns this phone's anonymous user into an account: its swipes and likes are kept."""
     username = body.username.strip().lower()
     if not USERNAME.match(username):
-        raise HTTPException(422, "Pseudo : 3 à 30 caractères, lettres, chiffres, . ou _")
+        raise HTTPException(422, "Username: 3 to 30 characters, letters, digits, . or _")
     if db.get(Account, user_id):
-        raise HTTPException(409, "Ce téléphone a déjà un compte : déconnecte-toi d'abord")
+        raise HTTPException(409, "This phone already has an account: sign out first")
     if db.scalar(select(Account).where(Account.username == username)):
-        raise HTTPException(409, "Ce pseudo est déjà pris")
+        raise HTTPException(409, "This username is already taken")
     email = body.email.strip().lower()
     if db.scalar(select(Account).where(Account.email == email)):
-        raise HTTPException(409, "Cet e-mail a déjà un compte")
+        raise HTTPException(409, "This email already has an account")
     account = Account(
         user_id=user_id,
         username=username,
@@ -310,7 +310,7 @@ def follow(username: str, db: DbSession, user_id: CurrentUserId) -> ProfileOut:
     _me(db, user_id)
     other = _by_username(db, username)
     if other.user_id == user_id:
-        raise HTTPException(422, "Tu ne peux pas te suivre toi-même")
+        raise HTTPException(422, "You can’t follow yourself")
     if not _follows(db, user_id, other.user_id):
         db.add(Follow(follower_id=user_id, followee_id=other.user_id))
         db.commit()

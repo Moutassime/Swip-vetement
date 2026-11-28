@@ -110,8 +110,8 @@ def test_complete_look_pairs_other_categories() -> None:
         assert all(p["gender"] in (top["gender"], "Unisex") for p in look)
 
 
-def test_keyword_stylist_understands_french() -> None:
-    plan = keyword_plan("Une tenue noire pour un mariage, pour homme, moins de 150 euros")
+def test_keyword_stylist_understands_english() -> None:
+    plan = keyword_plan("A black outfit for a wedding, for men, under €150")
     assert plan.styles == ["Formal"]
     assert plan.colors == ["Black"]
     assert plan.gender == "Men"
@@ -121,7 +121,7 @@ def test_keyword_stylist_understands_french() -> None:
 
 def test_stylist_endpoint() -> None:
     with TestClient(app) as c:
-        r = c.post("/api/v1/stylist", json={"message": "des baskets pour le sport"},
+        r = c.post("/api/v1/stylist", json={"message": "sneakers for sports"},
                    headers=headers())  # fmt: skip
         body = r.json()
         assert body["products"]
@@ -138,7 +138,7 @@ def test_share_and_friend_votes() -> None:
         assert share["url"].endswith(f"/s/{share['code']}")
 
         page = c.get(f"/s/{share['code']}")
-        assert page.status_code == 200 and "Ma sélection" in page.text
+        assert page.status_code == 200 and "My picks" in page.text
         vote = {"product_id": pid, "vote": "like", "voter_id": "friend-000001"}
         c.post(f"/api/v1/shares/{share['code']}/votes", json=vote)
         c.post(f"/api/v1/shares/{share['code']}/votes", json=vote)  # same friend: no double count

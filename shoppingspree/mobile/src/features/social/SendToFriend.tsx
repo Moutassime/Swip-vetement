@@ -31,14 +31,14 @@ export function SendToFriend() {
       await social.send(username, { product_id: Number(productId) });
       router.replace(`/chat/${username}`);
     } catch (e) {
-      Alert.alert('Envoi impossible', e instanceof Error ? e.message : undefined);
+      Alert.alert('Couldn’t send', e instanceof Error ? e.message : undefined);
       setSending(null);
     }
   };
 
   return (
     <SafeAreaView style={styles.screen} edges={['bottom']}>
-      <Text style={styles.title}>Partager</Text>
+      <Text style={styles.title}>Share</Text>
       {product && (
         <View style={styles.product}>
           <Image source={mediaUrl(product.image_url)} style={styles.thumb} contentFit="cover" contentPosition="top" />
@@ -54,15 +54,15 @@ export function SendToFriend() {
           onPress={() =>
             product &&
             Share.share({
-              message: `${product.brand} – ${product.title} à ${formatPrice(product.price, product.currency)}, trouvé sur ShoppingSpree\n${Linking.createURL(`product/${product.id}`)}`,
+              message: `${product.brand} – ${product.title} for ${formatPrice(product.price, product.currency)}, found on ShoppingSpree\n${Linking.createURL(`product/${product.id}`)}`,
             })
           }
           accessibilityRole="button">
           <Share2 size={20} color={COLORS.text} strokeWidth={2.1} />
-          <Text style={styles.shareOptionText}>Partager le lien</Text>
+          <Text style={styles.shareOptionText}>Share the link</Text>
         </Pressable>
       </View>
-      <Text style={styles.section}>Envoyer à un ami</Text>
+      <Text style={styles.section}>Send to a friend</Text>
       {friends === null ? (
         <ActivityIndicator color={COLORS.text} style={styles.loader} />
       ) : (
@@ -77,12 +77,12 @@ export function SendToFriend() {
               {sending === item.friend.username ? (
                 <ActivityIndicator color={COLORS.text} />
               ) : (
-                <Text style={styles.sendText}>Envoyer</Text>
+                <Text style={styles.sendText}>Send</Text>
               )}
             </Pressable>
           )}
           ListEmptyComponent={
-            <Text style={styles.empty}>Pas encore d’amis. Cherche-les dans Messages et suivez-vous l’un l’autre.</Text>
+            <Text style={styles.empty}>No friends yet. Find them in Messages and follow each other.</Text>
           }
         />
       )}

@@ -14,10 +14,10 @@ import { FollowButton } from './FollowButton';
 
 function preview(c: Conversation): string {
   const m = c.last_message;
-  if (!m) return 'Vous êtes amis : dis bonjour 👋';
-  const who = m.mine ? 'Toi : ' : '';
+  if (!m) return 'You’re friends: say hi 👋';
+  const who = m.mine ? 'You: ' : '';
   if (m.text) return who + m.text;
-  return who + (m.product ? `a partagé ${m.product.brand}` : 'a envoyé une photo');
+  return who + (m.product ? `shared ${m.product.brand}` : 'sent a photo');
 }
 
 /** Friends' conversations; typing in the search bar finds people to follow instead. */
@@ -51,11 +51,11 @@ export function Messages() {
           style={styles.searchInput}
           value={query}
           onChangeText={setQuery}
-          placeholder="Rechercher un pseudo"
+          placeholder="Search a username"
           placeholderTextColor={COLORS.textMuted}
           autoCapitalize="none"
           autoCorrect={false}
-          accessibilityLabel="Rechercher un pseudo"
+          accessibilityLabel="Search a username"
         />
       </View>
 
@@ -75,7 +75,7 @@ export function Messages() {
               <FollowButton person={item} onChange={(p) => setPeople((list) => list.map((x) => (x.username === p.username ? p : x)))} />
             </Pressable>
           )}
-          ListEmptyComponent={<Text style={styles.empty}>Personne avec ce pseudo.</Text>}
+          ListEmptyComponent={<Text style={styles.empty}>No one with that username.</Text>}
         />
       ) : (
         <FlatList
@@ -85,10 +85,10 @@ export function Messages() {
           ListHeaderComponent={
             reposts.length ? (
               <View style={styles.reposts}>
-                <Text style={styles.repostsTitle}>Les tenues republiées</Text>
+                <Text style={styles.repostsTitle}>Reposted outfits</Text>
                 <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.repostRow}>
                   {reposts.map((r) => (
-                    <Pressable key={`${r.person.username}-${r.product.id}`} style={styles.repost} onPress={() => router.push(`/product/${r.product.id}`)} accessibilityRole="button" accessibilityLabel={`${r.person.username} a republié ${r.product.title}`}>
+                    <Pressable key={`${r.person.username}-${r.product.id}`} style={styles.repost} onPress={() => router.push(`/product/${r.product.id}`)} accessibilityRole="button" accessibilityLabel={`${r.person.username} reposted ${r.product.title}`}>
                       <Image source={mediaUrl(r.product.image_url)} style={styles.repostImage} contentFit="cover" contentPosition="top" />
                       <View style={styles.repostBy}>
                         <Avatar person={r.person} size={22} />
@@ -111,7 +111,7 @@ export function Messages() {
           )}
           ListEmptyComponent={
             <Text style={styles.empty}>
-              Cherche tes potes par pseudo et suivez-vous l’un l’autre pour discuter.
+              Find your friends by username and follow each other to chat.
             </Text>
           }
         />
