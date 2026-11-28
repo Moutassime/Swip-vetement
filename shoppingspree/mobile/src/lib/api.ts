@@ -47,25 +47,6 @@ export type Preferences = {
   categories: string[];
 };
 
-/** A piece the user owns; image_url is a path on the API host (see mediaUrl). */
-export type WardrobeItem = {
-  id: number;
-  image_url: string;
-  category: string;
-  color: string;
-  style: string | null;
-};
-export type WardrobeTags = { category: string; color: string; style: string | null };
-export type Outfit = { items: WardrobeItem[]; reasons: string[] };
-export type MissingPiece = {
-  category: string;
-  color: string;
-  reason: string;
-  new_outfits: number;
-  works_with: WardrobeItem[];
-  products: Product[];
-};
-
 export type StylistAnswer = { reply: string; products: Product[] };
 
 export type SharedItem = Product & { likes: number; dislikes: number };
@@ -169,26 +150,6 @@ const backendApi = {
       json({ product_id: productId, return_url: returnUrl }),
     ),
   order: (id: number) => request<Order>(`/orders/${id}`),
-  wardrobe: () => request<WardrobeItem[]>('/wardrobe'),
-  addWardrobeItem: (photoUri: string, tags: WardrobeTags) => {
-    const form = new FormData();
-    const type = photoUri.toLowerCase().endsWith('.png') ? 'image/png' : 'image/jpeg';
-    // React Native's FormData takes a { uri, name, type } file descriptor.
-    form.append('photo', { uri: photoUri, name: `piece.${type.slice(6)}`, type } as unknown as Blob);
-    form.append('category', tags.category);
-    form.append('color', tags.color);
-    if (tags.style) form.append('style', tags.style);
-    return request<WardrobeItem>('/wardrobe', { method: 'POST', body: form });
-  },
-  updateWardrobeItem: (id: number, tags: WardrobeTags) =>
-    request<WardrobeItem>(`/wardrobe/${id}`, {
-      method: 'PATCH',
-      body: JSON.stringify({ ...tags, style: tags.style ?? '' }),
-    }),
-  deleteWardrobeItem: (id: number) => request<void>(`/wardrobe/${id}`, { method: 'DELETE' }),
-  outfits: (style: string | null, skip: number) =>
-    request<Outfit[]>(`/wardrobe/outfits?limit=1&skip=${skip}${style ? `&style=${style}` : ''}`),
-  missingPieces: () => request<MissingPiece[]>('/wardrobe/missing'),
   /** Tracked redirect: the backend logs the click, then sends the browser to the merchant. */
   outUrl: async (id: number) => `${API_URL}/api/v1/out/${id}?user_id=${await getUserId()}`,
 };

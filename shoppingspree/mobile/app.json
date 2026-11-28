@@ -29,14 +29,7 @@
           "imageWidth": 76
         }
       ],
-      "expo-secure-store",
-      [
-        "expo-image-picker",
-        {
-          "photosPermission": "ShoppingSpree utilise tes photos uniquement pour ajouter des vêtements à ton dressing.",
-          "cameraPermission": "ShoppingSpree utilise l’appareil photo uniquement pour photographier les vêtements de ton dressing."
-        }
-      ]
+      "expo-secure-store"
     ],
     "experiments": {
       "typedRoutes": true,

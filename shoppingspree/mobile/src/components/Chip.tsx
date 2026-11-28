@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text } from 'react-native';
 
 import { COLORS, FONTS, RADIUS } from '@/constants/theme';
 
-/** Selectable pill (onboarding filters, wardrobe tags). */
+/** Selectable pill (onboarding filters). */
 export function Chip({
   label,
   selected,

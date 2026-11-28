@@ -1,11 +1,10 @@
 import { Tabs } from 'expo-router/js-tabs';
-import { Heart, House, Shirt, SquarePlus, type LucideIcon } from 'lucide-react-native';
+import { Heart, House, type LucideIcon } from 'lucide-react-native';
 
 import type { ColorValue } from 'react-native';
 
 import { STRINGS } from '@/constants/strings';
 import { COLORS } from '@/constants/theme';
-import { addPiece } from '@/features/wardrobe/Wardrobe';
 
 const ICON_SIZE = 26;
 
@@ -34,17 +33,6 @@ export default function TabsLayout() {
       }}>
       <Tabs.Screen name="index" options={{ title: STRINGS.tabSwipe, tabBarIcon: (p) => <TabIcon Icon={House} {...p} /> }} />
       <Tabs.Screen name="likes" options={{ title: STRINGS.tabLikes, tabBarIcon: (p) => <TabIcon Icon={Heart} {...p} /> }} />
-      <Tabs.Screen
-        name="add"
-        options={{ title: 'Ajouter un vêtement', tabBarIcon: (p) => <TabIcon Icon={SquarePlus} fillable={false} {...p} /> }}
-        listeners={{
-          tabPress: (e) => {
-            e.preventDefault();
-            addPiece();
-          },
-        }}
-      />
-      <Tabs.Screen name="wardrobe" options={{ title: STRINGS.tabWardrobe, tabBarIcon: (p) => <TabIcon Icon={Shirt} {...p} /> }} />
     </Tabs>
   );
 }
