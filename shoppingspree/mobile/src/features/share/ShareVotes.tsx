@@ -5,7 +5,7 @@ import { useCallback, useState } from 'react';
 import { FlatList, Pressable, Share, StyleSheet, Text, View } from 'react-native';
 
 import { STRINGS } from '@/constants/strings';
-import { COLORS, RADIUS } from '@/constants/theme';
+import { COLORS, FONTS, GRADIENTS, RADIUS, SCREEN } from '@/constants/theme';
 import { api, type ShareDetail } from '@/lib/api';
 import { formatPrice } from '@/lib/format';
 
@@ -79,23 +79,23 @@ export function ShareVotes({ code }: { code: string }) {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: COLORS.background },
+  screen: SCREEN,
   list: { padding: 16, gap: 12 },
   header: { gap: 6, marginBottom: 8 },
-  title: { fontSize: 26, fontWeight: '900', color: COLORS.text, letterSpacing: -0.6 },
-  hint: { fontSize: 14, color: COLORS.textMuted },
+  title: { fontSize: 26, fontFamily: FONTS.black, color: COLORS.text, letterSpacing: -0.6 },
+  hint: { fontSize: 14, fontFamily: FONTS.regular, color: COLORS.textMuted },
   resend: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
     alignSelf: 'flex-start',
     marginTop: 8,
-    backgroundColor: COLORS.text,
+    experimental_backgroundImage: GRADIENTS.button,
     borderRadius: RADIUS.pill,
     paddingHorizontal: 16,
     paddingVertical: 10,
   },
-  resendText: { color: '#FFFFFF', fontWeight: '700' },
+  resendText: { color: '#FFFFFF', fontFamily: FONTS.bold },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -103,13 +103,15 @@ const styles = StyleSheet.create({
     padding: 10,
     borderRadius: RADIUS.tile,
     backgroundColor: COLORS.surface,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.16)',
   },
-  image: { width: 56, height: 72, borderRadius: 10, backgroundColor: COLORS.border },
+  image: { width: 56, height: 72, borderRadius: 10, backgroundColor: '#EDEDED' },
   info: { flex: 1, gap: 1 },
-  brand: { fontSize: 11, fontWeight: '800', letterSpacing: 1, textTransform: 'uppercase', color: COLORS.text },
-  name: { fontSize: 13, color: COLORS.textMuted },
-  price: { fontSize: 14, fontWeight: '700', color: COLORS.text },
+  brand: { fontSize: 11, fontFamily: FONTS.extrabold, letterSpacing: 1, textTransform: 'uppercase', color: COLORS.text },
+  name: { fontSize: 13, fontFamily: FONTS.regular, color: COLORS.textMuted },
+  price: { fontSize: 14, fontFamily: FONTS.bold, color: COLORS.text },
   votes: { gap: 6 },
   vote: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  voteText: { fontSize: 15, fontWeight: '800', color: COLORS.text, minWidth: 16 },
+  voteText: { fontSize: 15, fontFamily: FONTS.extrabold, color: COLORS.text, minWidth: 16 },
 });

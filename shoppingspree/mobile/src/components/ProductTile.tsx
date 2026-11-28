@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { COLORS, RADIUS } from '@/constants/theme';
+import { COLORS, FONTS, RADIUS } from '@/constants/theme';
 import type { Product } from '@/lib/api';
 import { formatPrice } from '@/lib/format';
 
@@ -42,9 +42,9 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   pressed: { opacity: 0.85 },
-  image: { width: '100%', aspectRatio: 3 / 4, backgroundColor: COLORS.border },
+  image: { width: '100%', aspectRatio: 3 / 4, backgroundColor: '#EDEDED' },
   info: { padding: 10, gap: 1 },
-  brand: { fontSize: 11, fontWeight: '800', letterSpacing: 1, textTransform: 'uppercase', color: COLORS.text },
-  type: { fontSize: 12, color: COLORS.textMuted },
-  price: { fontSize: 14, fontWeight: '700', color: COLORS.text, marginTop: 3 },
+  brand: { fontSize: 11, fontFamily: FONTS.extrabold, letterSpacing: 1, textTransform: 'uppercase', color: COLORS.text },
+  type: { fontSize: 12, fontFamily: FONTS.regular, color: COLORS.textMuted },
+  price: { fontSize: 14, fontFamily: FONTS.bold, color: COLORS.text, marginTop: 3 },
 });

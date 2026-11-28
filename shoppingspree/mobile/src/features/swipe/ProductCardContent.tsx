@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { COLORS, RADIUS } from '@/constants/theme';
+import { FONTS, RADIUS } from '@/constants/theme';
 import type { Product } from '@/lib/api';
 import { formatPrice } from '@/lib/format';
 
@@ -38,7 +38,7 @@ const styles = StyleSheet.create({
   card: {
     flex: 1,
     borderRadius: RADIUS.card,
-    backgroundColor: COLORS.surface,
+    backgroundColor: '#EDEDED',
     overflow: 'hidden',
   },
   overlay: {
@@ -55,17 +55,17 @@ const styles = StyleSheet.create({
   },
   brand: {
     fontSize: 13,
-    fontWeight: '700',
+    fontFamily: FONTS.bold,
     letterSpacing: 1.6,
     textTransform: 'uppercase',
     color: 'rgba(255,255,255,0.85)',
   },
-  title: { fontSize: 22, fontWeight: '700', color: '#FFFFFF', letterSpacing: -0.3 },
+  title: { fontSize: 22, fontFamily: FONTS.bold, color: '#FFFFFF', letterSpacing: -0.3 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 6 },
-  price: { fontSize: 20, fontWeight: '800', color: '#FFFFFF' },
+  price: { fontSize: 20, fontFamily: FONTS.extrabold, color: '#FFFFFF' },
   category: {
     fontSize: 12,
-    fontWeight: '600',
+    fontFamily: FONTS.semibold,
     color: '#FFFFFF',
     paddingHorizontal: 10,
     paddingVertical: 4,

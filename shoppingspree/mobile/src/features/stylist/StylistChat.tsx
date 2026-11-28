@@ -16,7 +16,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ProductTile } from '@/components/ProductTile';
 import { STRINGS } from '@/constants/strings';
-import { COLORS, RADIUS } from '@/constants/theme';
+import { COLORS, FONTS, GRADIENTS, RADIUS, SCREEN } from '@/constants/theme';
 import { api, type Product } from '@/lib/api';
 
 type Message =
@@ -123,13 +123,13 @@ export function StylistChat() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: COLORS.background },
+  screen: SCREEN,
   header: { paddingHorizontal: 20, paddingTop: 4, paddingBottom: 8 },
-  title: { fontSize: 28, fontWeight: '900', color: COLORS.text, letterSpacing: -0.8 },
-  subtitle: { fontSize: 14, color: COLORS.textMuted, marginTop: 2 },
+  title: { fontSize: 28, fontFamily: FONTS.black, color: COLORS.text, letterSpacing: -0.8 },
+  subtitle: { fontSize: 14, fontFamily: FONTS.regular, color: COLORS.textMuted, marginTop: 2 },
   list: { padding: 16, gap: 14, flexGrow: 1 },
-  bubble: { fontSize: 15, lineHeight: 21, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 18, overflow: 'hidden' },
-  userBubble: { alignSelf: 'flex-end', maxWidth: '80%', backgroundColor: COLORS.text, color: '#FFFFFF' },
+  bubble: { fontSize: 15, fontFamily: FONTS.regular, lineHeight: 21, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 18, overflow: 'hidden' },
+  userBubble: { alignSelf: 'flex-end', maxWidth: '80%', experimental_backgroundImage: GRADIENTS.icon, color: '#FFFFFF' },
   stylistBlock: { gap: 8 },
   stylistRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
   avatar: {
@@ -152,9 +152,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 10,
     borderRadius: 8,
-    backgroundColor: '#ECEAE2',
+    backgroundColor: COLORS.glass,
   },
-  suggestionText: { fontSize: 14, fontWeight: '600', color: COLORS.text },
+  suggestionText: { fontSize: 14, fontFamily: FONTS.semibold, color: COLORS.text },
   thinking: { marginTop: 8, alignSelf: 'flex-start', marginLeft: 36 },
   inputBar: {
     flexDirection: 'row',
@@ -166,7 +166,7 @@ const styles = StyleSheet.create({
   },
   input: {
     flex: 1,
-    fontSize: 15,
+    fontSize: 15, fontFamily: FONTS.regular,
     color: COLORS.text,
     backgroundColor: COLORS.background,
     borderRadius: RADIUS.pill,

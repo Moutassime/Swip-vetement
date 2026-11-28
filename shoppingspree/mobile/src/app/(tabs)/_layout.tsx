@@ -1,11 +1,11 @@
 import { Tabs } from 'expo-router/js-tabs';
-import { Compass, Heart, Sparkles } from 'lucide-react-native';
+import { Compass, Heart, MessageCircle } from 'lucide-react-native';
 
 import { STRINGS } from '@/constants/strings';
-import { COLORS } from '@/constants/theme';
+import { COLORS, FONTS } from '@/constants/theme';
 
 const ICON_SIZE = 21;
-const ICON_STROKE = 2;
+const ICON_STROKE = 2.2;
 
 export default function TabsLayout() {
   return (
@@ -13,9 +13,14 @@ export default function TabsLayout() {
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: COLORS.accent,
-        tabBarInactiveTintColor: COLORS.textMuted,
-          tabBarStyle: { backgroundColor: COLORS.background, borderTopWidth: 0, elevation: 0 },
-          tabBarLabelStyle: { fontSize: 11, fontWeight: '600', letterSpacing: 0.2 },
+        tabBarInactiveTintColor: 'rgba(255,255,255,0.6)',
+        tabBarStyle: {
+          backgroundColor: COLORS.tabBar,
+          borderTopWidth: 1,
+          borderTopColor: 'rgba(255,255,255,0.12)',
+          elevation: 0,
+        },
+        tabBarLabelStyle: { fontSize: 11, fontFamily: FONTS.semibold, letterSpacing: 0.2 },
       }}>
       <Tabs.Screen
         name="index"
@@ -25,10 +30,10 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
-        name="stylist"
+        name="chat"
         options={{
-          title: STRINGS.tabStylist,
-          tabBarIcon: ({ color }) => <Sparkles size={ICON_SIZE} color={color} strokeWidth={ICON_STROKE} />,
+          title: STRINGS.tabChat,
+          tabBarIcon: ({ color }) => <MessageCircle size={ICON_SIZE} color={color} strokeWidth={ICON_STROKE} />,
         }}
       />
       <Tabs.Screen

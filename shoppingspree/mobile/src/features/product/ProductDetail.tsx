@@ -18,7 +18,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ProductTile } from '@/components/ProductTile';
 
 import { STRINGS } from '@/constants/strings';
-import { COLORS, RADIUS } from '@/constants/theme';
+import { COLORS, FONTS, GRADIENTS, RADIUS, SCREEN } from '@/constants/theme';
 import { api, type Product } from '@/lib/api';
 import { formatPrice, tagLabel } from '@/lib/format';
 
@@ -122,52 +122,53 @@ export function ProductDetail({ id }: { id: number }) {
 
 const styles = StyleSheet.create({
   loader: { flex: 1 },
-  screen: { flex: 1, backgroundColor: COLORS.background },
+  screen: SCREEN,
   content: { paddingBottom: 24 },
-  image: { width: '100%', aspectRatio: 3 / 4, backgroundColor: COLORS.border },
+  image: { width: '100%', aspectRatio: 3 / 4, backgroundColor: '#EDEDED' },
   body: { paddingHorizontal: 20, paddingTop: 18, gap: 6 },
   brand: {
     fontSize: 13,
-    fontWeight: '800',
+    fontFamily: FONTS.extrabold,
     letterSpacing: 1.6,
     textTransform: 'uppercase',
     color: COLORS.accent,
   },
-  title: { fontSize: 24, fontWeight: '800', color: COLORS.text, letterSpacing: -0.4 },
-  price: { fontSize: 22, fontWeight: '700', color: COLORS.text, marginTop: 2 },
+  title: { fontSize: 24, fontFamily: FONTS.extrabold, color: COLORS.text, letterSpacing: -0.4 },
+  price: { fontSize: 22, fontFamily: FONTS.bold, color: COLORS.text, marginTop: 2 },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
   tag: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: 5,
-    backgroundColor: COLORS.surface,
+    borderRadius: RADIUS.pill,
+    backgroundColor: 'rgba(255,255,255,0.18)',
     color: COLORS.text,
-    fontSize: 13,
+    fontSize: 13, fontFamily: FONTS.regular,
     overflow: 'hidden',
   },
   look: { marginTop: 24, gap: 12 },
   lookHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 20 },
-  lookTitle: { fontSize: 18, fontWeight: '800', color: COLORS.text },
+  lookTitle: { fontSize: 18, fontFamily: FONTS.extrabold, color: COLORS.text },
   lookRow: { gap: 12, paddingHorizontal: 20, paddingBottom: 6 },
   footer: {
     paddingHorizontal: 20,
     paddingTop: 14,
     gap: 10,
-    backgroundColor: COLORS.background,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255,255,255,0.12)',
   },
   buy: {
     flexDirection: 'row',
     gap: 8,
-    backgroundColor: COLORS.text,
+    experimental_backgroundImage: GRADIENTS.button,
     borderRadius: RADIUS.pill,
-    paddingVertical: 17,
+    height: 56,
     alignItems: 'center',
     justifyContent: 'center',
   },
   pressed: { opacity: 0.85 },
-  buyText: { color: '#FFFFFF', fontSize: 17, fontWeight: '800' },
+  buyText: { color: '#FFFFFF', fontSize: 17, fontFamily: FONTS.extrabold },
   merchant: { flexDirection: 'row', gap: 4, alignItems: 'center', justifyContent: 'center' },
-  merchantText: { fontSize: 14, fontWeight: '600', color: COLORS.text },
+  merchantText: { fontSize: 14, fontFamily: FONTS.semibold, color: COLORS.text },
   noticeRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5 },
-  notice: { fontSize: 12, color: COLORS.textMuted },
+  notice: { fontSize: 12, fontFamily: FONTS.regular, color: COLORS.textMuted },
 });

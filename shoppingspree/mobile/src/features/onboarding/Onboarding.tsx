@@ -5,7 +5,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { STRINGS } from '@/constants/strings';
-import { COLORS, RADIUS } from '@/constants/theme';
+import { COLORS, FONTS, GRADIENTS, RADIUS, SCREEN } from '@/constants/theme';
 import { api, type Preferences } from '@/lib/api';
 
 const GENDERS: { value: Preferences['gender']; label: string }[] = [
@@ -38,7 +38,7 @@ function Chip({ label, selected, onPress }: { label: string; selected: boolean; 
       onPress={onPress}
       accessibilityRole="button"
       accessibilityState={{ selected }}>
-      {selected && <Check size={14} color="#FFFFFF" strokeWidth={3} />}
+      {selected && <Check size={14} color={COLORS.ink} strokeWidth={3} />}
       <Text style={[styles.chipText, selected && styles.chipTextSelected]}>{label}</Text>
     </Pressable>
   );
@@ -68,6 +68,10 @@ export function Onboarding() {
   return (
     <SafeAreaView style={styles.screen}>
       <ScrollView contentContainerStyle={styles.content}>
+        <View style={styles.brandBlock}>
+          <Text style={styles.brand}>Shopping{'\n'}Spree</Text>
+          <Text style={styles.brandSubtitle}>Toutes les boutiques. Un seul swipe.</Text>
+        </View>
         <Text style={styles.title}>{STRINGS.onboardingTitle}</Text>
         <Text style={styles.subtitle}>{STRINGS.onboardingSubtitle}</Text>
 
@@ -117,11 +121,23 @@ export function Onboarding() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: COLORS.background },
+  screen: SCREEN,
   content: { padding: 24, gap: 10 },
-  title: { fontSize: 28, fontWeight: '900', color: COLORS.text, letterSpacing: -0.8 },
-  subtitle: { fontSize: 15, color: COLORS.textMuted, marginBottom: 8 },
-  section: { fontSize: 15, fontWeight: '800', color: COLORS.text, marginTop: 16 },
+  brandBlock: { alignItems: 'center', gap: 5, marginBottom: 14, paddingVertical: 8 },
+  brand: {
+    fontFamily: FONTS.display,
+    fontSize: 46,
+    lineHeight: 50,
+    color: COLORS.accent,
+    textAlign: 'center',
+    textShadowColor: COLORS.purple,
+    textShadowOffset: { width: 3, height: 3 },
+    textShadowRadius: 0,
+  },
+  brandSubtitle: { color: 'rgba(255,255,255,0.85)', fontSize: 16, fontFamily: FONTS.regular },
+  title: { fontSize: 26, fontFamily: FONTS.black, color: COLORS.text, letterSpacing: -0.8 },
+  subtitle: { fontSize: 15, fontFamily: FONTS.regular, color: COLORS.textMuted, marginBottom: 8 },
+  section: { fontSize: 15, fontFamily: FONTS.extrabold, color: COLORS.text, marginTop: 16 },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   chip: {
     flexDirection: 'row',
@@ -129,18 +145,25 @@ const styles = StyleSheet.create({
     gap: 6,
     paddingHorizontal: 14,
     paddingVertical: 9,
-    borderRadius: 8,
-    backgroundColor: '#ECEAE2',
+    borderRadius: RADIUS.pill,
+    borderWidth: 1,
+    borderColor: COLORS.glassBorder,
+    backgroundColor: COLORS.glass,
   },
-  chipSelected: { backgroundColor: COLORS.text },
-  chipText: { fontSize: 14, fontWeight: '600', color: COLORS.text },
-  chipTextSelected: { color: '#FFFFFF' },
+  chipSelected: { backgroundColor: COLORS.accent, borderColor: COLORS.accent },
+  chipText: { fontSize: 14, fontFamily: FONTS.semibold, color: COLORS.text },
+  chipTextSelected: { color: COLORS.ink },
   footer: { padding: 20 },
   save: {
-    backgroundColor: COLORS.accent,
+    experimental_backgroundImage: GRADIENTS.button,
     borderRadius: RADIUS.pill,
-    paddingVertical: 17,
+    height: 56,
+    justifyContent: 'center',
+    shadowColor: COLORS.pink,
+    shadowOffset: { width: 0, height: 14 },
+    shadowOpacity: 0.35,
+    shadowRadius: 15,
     alignItems: 'center',
   },
-  saveText: { color: '#FFFFFF', fontSize: 17, fontWeight: '800' },
+  saveText: { color: '#FFFFFF', fontSize: 17, fontFamily: FONTS.extrabold },
 });

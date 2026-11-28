@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { STRINGS } from '@/constants/strings';
-import { COLORS } from '@/constants/theme';
+import { COLORS, FONTS, GRADIENTS, SCREEN } from '@/constants/theme';
 import { api, type Order } from '@/lib/api';
 import { formatPrice } from '@/lib/format';
 
@@ -49,19 +49,19 @@ export function OrderStatus({ orderId }: { orderId: number }) {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: COLORS.background },
+  screen: SCREEN,
   center: { alignItems: 'center', justifyContent: 'center', gap: 12, padding: 24 },
-  title: { fontSize: 24, fontWeight: '800', textAlign: 'center' },
-  amount: { fontSize: 18, color: COLORS.textMuted },
+  title: { fontSize: 24, fontFamily: FONTS.extrabold, textAlign: 'center' },
+  amount: { fontSize: 18, fontFamily: FONTS.regular, color: COLORS.textMuted },
   button: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
     marginTop: 16,
-    backgroundColor: COLORS.text,
+    experimental_backgroundImage: GRADIENTS.button,
     borderRadius: 999,
     paddingHorizontal: 28,
     paddingVertical: 14,
   },
-  buttonText: { color: '#FFFFFF', fontWeight: '800', fontSize: 16 },
+  buttonText: { color: '#FFFFFF', fontFamily: FONTS.extrabold, fontSize: 16 },
 });
