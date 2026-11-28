@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Chat</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&amp;family=Outfit:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; background: radial-gradient(75% 40% at 100% 0%, rgba(255,92,150,0.85) 0%, rgba(255,92,150,0) 70%), radial-gradient(85% 45% at 0% 100%, rgba(225,48,170,0.75) 0%, rgba(225,48,170,0) 70%), linear-gradient(165deg, #7B3FF2 0%, #5A23C8 50%, #3D158F 100%); color: #FFFFFF; font-family: 'Outfit', system-ui, sans-serif; padding: 22px 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 20px">
+
+  <div style="display: flex; align-items: center; gap: 14px">
+    <a href="Main.dc.html" aria-label="Retour au swipe" style="width: 48px; height: 48px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.22); background: rgba(255,255,255,0.12); color: #FFFFFF; display: flex; align-items: center; justify-content: center; flex: none">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 8 12l7 7"></path></svg>
+    </a>
+    <h1 style="margin: 0; flex: 1; font-family: 'Bagel Fat One', sans-serif; font-weight: 400; font-size: 30px; color: #FFD23F">Chat</h1>
+    <button aria-label="Ajouter un ami" style="width: 48px; height: 48px; border-radius: 16px; border: none; background: linear-gradient(135deg, #833AB4, #E1306C); color: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="8" r="4"></circle><path d="M3 20c1.2-3.5 3.8-5 7-5s5.8 1.5 7 5"></path><path d="M19 7v6M16 10h6"></path></svg>
+    </button>
+  </div>
+
+  <label style="display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 16px; border-radius: 16px; background: rgba(255,255,255,0.10); border: 1px solid rgba(255,255,255,0.18)">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.8)" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+    <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0)">Rechercher un ami</span>
+    <input type="text" placeholder="Rechercher un ami" style="flex: 1; min-width: 0; height: 100%; border: none; background: none; color: #FFFFFF; font: 500 15px 'Outfit', sans-serif; outline: none">
+  </label>
+
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <a href="Conversation.dc.html" style="display: flex; align-items: center; gap: 14px; padding: 10px; border-radius: 20px; background: rgba(255,255,255,0.08); color: #FFFFFF; text-decoration: none">
+      <span style="width: 56px; height: 56px; border-radius: 50%; padding: 3px; box-sizing: border-box; background: conic-gradient(#FFD23F, #E1306C, #833AB4, #FFD23F); flex: none"><span style="width: 100%; height: 100%; border-radius: 50%; border: 3px solid #2E0F66; box-sizing: border-box; background: #C13584; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px">I</span></span>
+      <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 16px; font-weight: 700">Inès</span>
+        <span style="font-size: 14px; color: rgba(255,255,255,0.85); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">trop frais l'ensemble 🔥</span>
+      </span>
+      <span style="min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 11px; background: #FFD23F; color: #1C0B45; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">2</span>
+    </a>
+    <a href="Conversation.dc.html" style="display: flex; align-items: center; gap: 14px; padding: 10px; border-radius: 20px; color: #FFFFFF; text-decoration: none">
+      <span style="width: 56px; height: 56px; border-radius: 50%; padding: 3px; box-sizing: border-box; background: conic-gradient(#FFD23F, #E1306C, #833AB4, #FFD23F); flex: none"><span style="width: 100%; height: 100%; border-radius: 50%; border: 3px solid #2E0F66; box-sizing: border-box; background: #833AB4; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px">Y</span></span>
+      <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 16px; font-weight: 700">Yanis</span>
+        <span style="font-size: 14px; color: rgba(255,255,255,0.85); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">T'as vu les nouvelles sneakers ?</span>
+      </span>
+      <span style="min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 11px; background: #FFD23F; color: #1C0B45; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">1</span>
+    </a>
+    <a href="Conversation.dc.html" style="display: flex; align-items: center; gap: 14px; padding: 10px; border-radius: 20px; color: #FFFFFF; text-decoration: none">
+      <span style="width: 56px; height: 56px; border-radius: 50%; padding: 3px; box-sizing: border-box; background: rgba(255,255,255,0.25); flex: none"><span style="width: 100%; height: 100%; border-radius: 50%; border: 3px solid #2E0F66; box-sizing: border-box; background: #E1306C; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 18px">S</span></span>
+      <span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px">
+        <span style="font-size: 16px; font-weight: 700">Sarah</span>
+        <span style="font-size: 14px; color: rgba(255,255,255,0.75); white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Toi : je prends la taille M</span>
+      </span>
+    </a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

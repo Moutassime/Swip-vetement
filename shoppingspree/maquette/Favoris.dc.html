@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Favoris</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&amp;family=Outfit:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; background: radial-gradient(75% 40% at 100% 0%, rgba(255,92,150,0.85) 0%, rgba(255,92,150,0) 70%), radial-gradient(85% 45% at 0% 100%, rgba(225,48,170,0.75) 0%, rgba(225,48,170,0) 70%), linear-gradient(165deg, #7B3FF2 0%, #5A23C8 50%, #3D158F 100%); color: #FFFFFF; font-family: 'Outfit', system-ui, sans-serif; padding: 22px 20px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+
+  <div style="display: flex; align-items: center; gap: 14px">
+    <a href="Main.dc.html" aria-label="Retour au swipe" style="width: 48px; height: 48px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.22); background: rgba(255,255,255,0.12); color: #FFFFFF; display: flex; align-items: center; justify-content: center; flex: none">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5 8 12l7 7"></path></svg>
+    </a>
+    <h1 style="margin: 0; font-family: 'Bagel Fat One', sans-serif; font-weight: 400; font-size: 30px; color: #FFD23F">Favoris</h1>
+  </div>
+
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px">
+    <div style="border-radius: 22px; overflow: hidden; background: #2A0E5C; border: 1px solid rgba(255,255,255,0.16); display: flex; flex-direction: column">
+      <img src="photo-demo.png" alt="Ensemble sweat et jogger noirs" style="width: 100%; height: 210px; object-fit: cover; object-position: center top; display: block">
+      <div style="padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 8px">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <div style="font-size: 14px; font-weight: 700; line-height: 1.2">Ensemble sweat &amp; jogger</div>
+          <div style="font-size: 13px; color: #FFD23F; font-weight: 600">[PRIX] €</div>
+        </div>
+        <div style="display: flex; gap: 8px">
+          <a href="#" style="flex: 1; height: 44px; border-radius: 14px; background: linear-gradient(90deg, #833AB4, #E1306C); color: #FFFFFF; text-decoration: none; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center">Acheter</a>
+          <a href="Chat.dc.html" aria-label="Envoyer à un ami" style="width: 44px; height: 44px; border-radius: 14px; background: #FFD23F; color: #1C0B45; display: flex; align-items: center; justify-content: center; flex: none">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"></path><path d="M22 2 15 22l-4-9-9-4 20-7z"></path></svg>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <a href="Main.dc.html" style="border-radius: 22px; border: 2px dashed rgba(255,255,255,0.3); color: rgba(255,255,255,0.85); text-decoration: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 16px; text-align: center; font-size: 14px; font-weight: 600">
+      <span style="width: 48px; height: 48px; border-radius: 50%; background: rgba(255,255,255,0.12); display: flex; align-items: center; justify-content: center"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg></span>
+      Swipe pour en ajouter
+    </a>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

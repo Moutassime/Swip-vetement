@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Shopping Spree — Swipe</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&amp;family=Outfit:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; background: radial-gradient(75% 40% at 100% 0%, rgba(255,92,150,0.85) 0%, rgba(255,92,150,0) 70%), radial-gradient(85% 45% at 0% 100%, rgba(225,48,170,0.75) 0%, rgba(225,48,170,0) 70%), linear-gradient(165deg, #7B3FF2 0%, #5A23C8 50%, #3D158F 100%); color: #FFFFFF; font-family: 'Outfit', system-ui, sans-serif">
+
+  <!-- Carte vêtement : photo pleine, infos sur un dégradé en bas -->
+  <div onPointerDown="{{ down }}" onPointerMove="{{ move }}" onPointerUp="{{ up }}" onPointerCancel="{{ up }}" style="position: absolute; left: 22px; top: 88px; width: 346px; height: 716px; border-radius: 28px; overflow: hidden; background: #EDEDED; box-shadow: 0 12px 32px rgba(17,17,17,0.3); touch-action: none; cursor: grab; user-select: none; z-index: 3; transform: {{ cardTransform }}; transition: {{ cardTransition }}">
+    <img src="photo-demo.png" alt="Ensemble sweat col rond et jogger noirs, baskets grises" draggable="false" style="position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; display: block; pointer-events: none">
+    <div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 72px 22px 22px; display: flex; flex-direction: column; gap: 4px; background: linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0.55) 45%, rgba(0,0,0,0.8) 100%); pointer-events: none">
+      <div style="font-size: 13px; font-weight: 700; letter-spacing: 1.6px; text-transform: uppercase; color: rgba(255,255,255,0.85)">[MARQUE]</div>
+      <div style="font-size: 22px; font-weight: 700; letter-spacing: -0.3px; color: #FFFFFF">Ensemble sweat &amp; jogger</div>
+      <div style="display: flex; align-items: center; gap: 10px; margin-top: 6px">
+        <span style="font-size: 20px; font-weight: 800; color: #FFFFFF">[PRIX] €</span>
+        <span style="font-size: 12px; font-weight: 600; color: #FFFFFF; padding: 4px 10px; border-radius: 999px; background: rgba(255,255,255,0.18)">Survêtement</span>
+      </div>
+    </div>  </div>
+
+  <!-- Emoji OUI, liquid glass -->
+  <div aria-hidden="true" style="position: absolute; left: -40px; top: 150px; width: 400px; height: 400px; z-index: 2; pointer-events: none; opacity: {{ yesOp }}; transform: {{ yesScale }}; transform-origin: 30% 50%">
+    <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 320px; line-height: 1; opacity: 0.62; filter: saturate(1.3) drop-shadow(0 0 18px rgba(255,255,255,0.45))">🤩</div>
+    <svg style="position: absolute; left: -6px; top: 6px; opacity: 0.85" width="46" height="46" viewBox="0 0 24 24"><path d="M12 0C13 8 16 11 24 12 16 13 13 16 12 24 11 16 8 13 0 12 8 11 11 8 12 0Z" fill="#FFD23F"></path></svg>
+    <svg style="position: absolute; right: 8px; top: -10px; opacity: 0.8" width="30" height="30" viewBox="0 0 24 24"><path d="M12 0C13 8 16 11 24 12 16 13 13 16 12 24 11 16 8 13 0 12 8 11 11 8 12 0Z" fill="#FFFFFF"></path></svg>
+    <svg style="position: absolute; right: -10px; bottom: 20px; opacity: 0.85" width="52" height="52" viewBox="0 0 24 24"><path d="M12 0C13 8 16 11 24 12 16 13 13 16 12 24 11 16 8 13 0 12 8 11 11 8 12 0Z" fill="#FFD23F"></path></svg>
+  </div>
+
+  <!-- Emoji NON, liquid glass -->
+  <div aria-hidden="true" style="position: absolute; left: 30px; top: 150px; width: 400px; height: 400px; z-index: 2; pointer-events: none; opacity: {{ noOp }}; transform: {{ noScale }}; transform-origin: 70% 50%">
+    <div style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 320px; line-height: 1; opacity: 0.62; filter: saturate(1.3) drop-shadow(0 0 18px rgba(255,255,255,0.45))">😭</div>
+    <svg style="position: absolute; left: 112px; top: {{ tear1Y }}px; opacity: {{ tear1Op }}" width="30" height="42" viewBox="0 0 20 28"><path d="M10 0C10 0 0 12 0 18a10 10 0 0 0 20 0C20 12 10 0 10 0Z" fill="rgba(120,200,255,0.75)"></path></svg>
+    <svg style="position: absolute; left: 258px; top: {{ tear2Y }}px; opacity: {{ tear2Op }}" width="30" height="42" viewBox="0 0 20 28"><path d="M10 0C10 0 0 12 0 18a10 10 0 0 0 20 0C20 12 10 0 10 0Z" fill="rgba(120,200,255,0.75)"></path></svg>
+  </div>
+
+  <!-- Bouton menu -->
+  <button aria-label="Menu" aria-expanded="{{ menuOpen }}" onClick="{{ toggleMenu }}" style="position: absolute; left: 20px; top: 22px; width: 48px; height: 48px; border-radius: 16px; border: 1px solid rgba(255,255,255,0.22); background: rgba(255,255,255,0.12); color: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; z-index: 6">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16"></path><path d="M4 12h16"></path><path d="M4 17h10"></path></svg>
+    <span style="position: absolute; top: -3px; right: -3px; width: 12px; height: 12px; border-radius: 50%; background: #E1306C; border: 2px solid #3A1478"></span>
+  </button>
+
+  <!-- Liste du menu -->
+  <sc-if value="{{ menuOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; left: 20px; top: 82px; z-index: 6; display: flex; flex-direction: column; align-items: flex-start; gap: 10px">
+      <a href="Favoris.dc.html" style="display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 20px 0 6px; border-radius: 26px; background: rgba(28,11,69,0.88); border: 1px solid rgba(255,255,255,0.18); color: #FFFFFF; text-decoration: none; font-size: 16px; font-weight: 600; box-shadow: 0 12px 30px rgba(8,2,30,0.5)">
+        <span style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #833AB4, #E1306C); display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.3-8.9-8.6C1.7 8.2 3.7 4.8 7 4.8c2 0 3.3 1.1 5 3 1.7-1.9 3-3 5-3 3.3 0 5.3 3.4 3.9 6.6C19 15.7 12 20 12 20z"></path></svg></span>
+        Favoris
+      </a>
+      <a href="Chat.dc.html" style="display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 20px 0 6px; border-radius: 26px; background: rgba(28,11,69,0.88); border: 1px solid rgba(255,255,255,0.18); color: #FFFFFF; text-decoration: none; font-size: 16px; font-weight: 600; box-shadow: 0 12px 30px rgba(8,2,30,0.5)">
+        <span style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #833AB4, #E1306C); display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"></path></svg></span>
+        Chat
+        <span style="min-width: 22px; height: 22px; padding: 0 6px; box-sizing: border-box; border-radius: 11px; background: #FFD23F; color: #1C0B45; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">3</span>
+      </a>
+      <a href="Profil.dc.html" style="display: flex; align-items: center; gap: 12px; height: 52px; padding: 0 20px 0 6px; border-radius: 26px; background: rgba(28,11,69,0.88); border: 1px solid rgba(255,255,255,0.18); color: #FFFFFF; text-decoration: none; font-size: 16px; font-weight: 600; box-shadow: 0 12px 30px rgba(8,2,30,0.5)">
+        <span style="width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, #833AB4, #E1306C); display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"></path></svg></span>
+        Profil
+      </a>
+    </div>
+  </sc-if>
+
+  <!-- Feuille après un OUI -->
+  <sc-if value="{{ liked }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ closeSheet }}" style="position: absolute; inset: 0; z-index: 8; background: rgba(10,3,30,0.55)"></div>
+    <div role="dialog" aria-label="Article ajouté aux favoris" style="position: absolute; left: 0; right: 0; bottom: 0; z-index: 9; border-radius: 30px 30px 0 0; background: #2A0E5C; border-top: 1px solid rgba(255,255,255,0.18); padding: 14px 22px 30px; box-sizing: border-box; display: flex; flex-direction: column; gap: 16px">
+      <div style="align-self: center; width: 44px; height: 5px; border-radius: 3px; background: rgba(255,255,255,0.3)"></div>
+      <div style="display: flex; align-items: center; gap: 14px">
+        <img src="photo-demo.png" alt="" style="width: 64px; height: 84px; object-fit: cover; object-position: center top; border-radius: 14px; flex: none">
+        <div style="display: flex; flex-direction: column; gap: 3px">
+          <div style="font-size: 14px; font-weight: 600; color: #2BE38B">Ajouté à tes favoris</div>
+          <div style="font-size: 18px; font-weight: 700">Ensemble sweat &amp; jogger</div>
+          <div style="font-size: 14px; color: rgba(255,255,255,0.8)">[MARQUE] · [PRIX] €</div>
+        </div>
+      </div>
+      <a href="#" style="height: 54px; border-radius: 27px; background: linear-gradient(90deg, #833AB4 0%, #C13584 55%, #E1306C 100%); color: #FFFFFF; text-decoration: none; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px">
+        Acheter sur la boutique
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7"></path><path d="M8 7h9v9"></path></svg>
+      </a>
+      <a href="Chat.dc.html" style="height: 54px; border-radius: 27px; background: #FFD23F; color: #1C0B45; text-decoration: none; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"></path><path d="M22 2 15 22l-4-9-9-4 20-7z"></path></svg>
+        Envoyer à un ami
+      </a>
+      <button onClick="{{ closeSheet }}" style="height: 48px; border: none; background: none; color: rgba(255,255,255,0.85); font: 600 15px 'Outfit', sans-serif; cursor: pointer">Continuer à swiper</button>
+    </div>
+  </sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"drag":{"editor":"range","default":0,"min":-200,"max":200,"step":10,"unit":"px"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  state = { dx: 0, dragging: false, touched: false, menuOpen: false };
+  down = (e) => {
+    if (e.currentTarget.setPointerCapture) e.currentTarget.setPointerCapture(e.pointerId);
+    this.x0 = e.clientX;
+    this.setState({ dragging: true, touched: true, dx: 0 });
+  };
+  move = (e) => {
+    if (this.state.dragging) this.setState({ dx: e.clientX - this.x0 });
+  };
+  up = () => {
+    if (!this.state.dragging) return;
+    const dx = this.state.dx;
+    if (Math.abs(dx) > 110) this.fly(Math.sign(dx));
+    else this.setState({ dragging: false, dx: 0 });
+  };
+  fly(dir) {
+    this.setState({ touched: true, dragging: false, dx: dir * 520 });
+    clearTimeout(this.t);
+    // demo: one card only, so it comes back after flying away
+    this.t = setTimeout(() => this.setState({ dx: 0, liked: dir > 0 }), dir > 0 ? 600 : 1000);
+  }
+  componentDidMount() {
+    // JS loop instead of CSS keyframes: the artboard's helmet must stay fonts-only
+    const tick = (now) => { this.setState({ now }); this.raf = requestAnimationFrame(tick); };
+    this.raf = requestAnimationFrame(tick);
+  }
+  componentWillUnmount() { clearTimeout(this.t); cancelAnimationFrame(this.raf); }
+  renderVals() {
+    const s = this.state;
+    const dx = s.touched ? s.dx : (this.props.drag ?? 0);
+    const yes = Math.max(0, Math.min(1, dx / 120));
+    const no = Math.max(0, Math.min(1, -dx / 120));
+    const now = s.now || 0;
+    const bob = Math.sin(now / 280) * 18;
+    const p1 = (now / 900) % 1;
+    const p2 = (now / 900 + 0.5) % 1;
+    return {
+      cardTransform: 'translateX(' + dx + 'px) rotate(' + (dx / 20) + 'deg)',
+      cardTransition: s.dragging ? 'none' : 'transform .45s cubic-bezier(.2,.8,.2,1)',
+      cardBorder: yes > 0 ? 'rgba(43,227,139,' + yes + ')' : no > 0 ? 'rgba(255,61,110,' + no + ')' : 'rgba(255,255,255,0)',
+      yesOp: yes,
+      noOp: no,
+      yesScale: 'translateY(' + bob + 'px) scale(' + (0.6 + 0.4 * yes) + ')',
+      noScale: 'translateY(' + (-bob) + 'px) scale(' + (0.6 + 0.4 * no) + ')',
+      tear1Y: 200 + p1 * 150,
+      tear1Op: 1 - p1,
+      tear2Y: 200 + p2 * 150,
+      tear2Op: 1 - p2,
+      down: this.down,
+      move: this.move,
+      up: this.up,
+      menuOpen: s.menuOpen,
+      liked: !!s.liked,
+      closeSheet: () => this.setState({ liked: false }),
+      toggleMenu: () => this.setState({ menuOpen: !s.menuOpen }),
+      like: () => this.fly(1),
+      nope: () => this.fly(-1)
+    };
+  }
+}
+</script>
+</body>
+</html>
