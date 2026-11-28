@@ -1,18 +1,18 @@
 export const COLORS = {
-  background: '#FAFAF8',
-  surface: '#FFFFFF',
-  text: '#111111',
-  textMuted: '#8A8A8E',
-  accent: '#FF3D6E',
-  like: '#12B76A',
-  dislike: '#F04438',
-  superlike: '#2E90FA',
-  border: '#ECEAE6',
+  background: '#F5F3ED',
+  surface: '#FFFEFA',
+  text: '#252821',
+  textMuted: '#77796F',
+  accent: '#71816A',
+  like: '#71816A',
+  dislike: '#8B6256',
+  superlike: '#A17B45',
+  border: '#E6E2D8',
 } as const;
 
-export const RADIUS = { card: 28, pill: 999, tile: 18 } as const;
+export const RADIUS = { card: 10, pill: 10, tile: 6 } as const;
 
 export const SHADOW = {
-  card: '0 12px 32px rgba(17,17,17,0.12)',
-  button: '0 6px 16px rgba(17,17,17,0.10)',
+  card: '0 5px 14px rgba(48,53,42,0.08)',
+  button: '0 2px 8px rgba(48,53,42,0.05)',
 } as const;

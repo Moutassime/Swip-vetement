@@ -16,7 +16,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-nati
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { STRINGS } from '@/constants/strings';
-import { COLORS, RADIUS, SHADOW } from '@/constants/theme';
+import { COLORS, RADIUS } from '@/constants/theme';
 import { api, isMockMode } from '@/lib/api';
 import { tagLabel } from '@/lib/format';
 
@@ -176,11 +176,10 @@ const styles = StyleSheet.create({
   iconButton: {
     width: 40,
     height: 40,
-    borderRadius: 20,
+    borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: COLORS.surface,
-    boxShadow: SHADOW.button,
   },
   logo: { fontSize: 26, fontWeight: '900', color: COLORS.text, letterSpacing: -0.8 },
   mockRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
@@ -204,7 +203,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: RADIUS.pill,
-    backgroundColor: 'rgba(255,61,110,0.10)',
+    backgroundColor: 'rgba(113,129,106,0.12)',
     overflow: 'hidden',
   },
   deck: { flex: 1, marginHorizontal: 16, marginTop: 14, marginBottom: 8, justifyContent: 'center' },
@@ -235,7 +234,6 @@ const styles = StyleSheet.create({
     backgroundColor: COLORS.surface,
     alignItems: 'center',
     justifyContent: 'center',
-    boxShadow: SHADOW.button,
   },
   actionSmall: { width: 46, height: 46, borderRadius: 23 },
   actionLike: { backgroundColor: COLORS.accent },

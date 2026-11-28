@@ -5,7 +5,7 @@ import { useCallback, useState } from 'react';
 import { FlatList, Pressable, Share, StyleSheet, Text, View } from 'react-native';
 
 import { STRINGS } from '@/constants/strings';
-import { COLORS, RADIUS, SHADOW } from '@/constants/theme';
+import { COLORS, RADIUS } from '@/constants/theme';
 import { api, type ShareDetail } from '@/lib/api';
 import { formatPrice } from '@/lib/format';
 
@@ -103,7 +103,6 @@ const styles = StyleSheet.create({
     padding: 10,
     borderRadius: RADIUS.tile,
     backgroundColor: COLORS.surface,
-    boxShadow: SHADOW.button,
   },
   image: { width: 56, height: 72, borderRadius: 10, backgroundColor: COLORS.border },
   info: { flex: 1, gap: 1 },

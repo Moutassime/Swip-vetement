@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { COLORS, RADIUS, SHADOW } from '@/constants/theme';
+import { COLORS, RADIUS } from '@/constants/theme';
 import type { Product } from '@/lib/api';
 import { formatPrice } from '@/lib/format';
 
@@ -37,10 +37,9 @@ export function ProductTile({ product }: { product: Product }) {
 const styles = StyleSheet.create({
   tile: {
     width: 140,
-    backgroundColor: COLORS.surface,
+    backgroundColor: 'transparent',
     borderRadius: RADIUS.tile,
     overflow: 'hidden',
-    boxShadow: SHADOW.button,
   },
   pressed: { opacity: 0.85 },
   image: { width: '100%', aspectRatio: 3 / 4, backgroundColor: COLORS.border },

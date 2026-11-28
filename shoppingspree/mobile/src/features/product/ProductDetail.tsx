@@ -139,10 +139,8 @@ const styles = StyleSheet.create({
   tag: {
     paddingHorizontal: 12,
     paddingVertical: 6,
-    borderRadius: RADIUS.pill,
+    borderRadius: 5,
     backgroundColor: COLORS.surface,
-    borderWidth: 1,
-    borderColor: COLORS.border,
     color: COLORS.text,
     fontSize: 13,
     overflow: 'hidden',
@@ -155,9 +153,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 14,
     gap: 10,
-    backgroundColor: COLORS.surface,
-    borderTopWidth: 1,
-    borderTopColor: COLORS.border,
+    backgroundColor: COLORS.background,
   },
   buy: {
     flexDirection: 'row',

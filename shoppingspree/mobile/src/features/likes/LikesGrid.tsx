@@ -6,7 +6,7 @@ import { Alert, FlatList, Pressable, Share, StyleSheet, Text, View } from 'react
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { STRINGS } from '@/constants/strings';
-import { COLORS, RADIUS, SHADOW } from '@/constants/theme';
+import { COLORS, RADIUS } from '@/constants/theme';
 import { api, type Like } from '@/lib/api';
 import { formatPrice } from '@/lib/format';
 import { notifyPriceDrops } from '@/lib/notifications';
@@ -174,7 +174,7 @@ const styles = StyleSheet.create({
     gap: 8,
     padding: 10,
     borderRadius: 12,
-    backgroundColor: 'rgba(18,183,106,0.10)',
+    backgroundColor: 'rgba(113,129,106,0.12)',
   },
   dropBannerText: { color: COLORS.like, fontWeight: '700', fontSize: 14 },
   list: { padding: 14, gap: 14 },
@@ -182,10 +182,9 @@ const styles = StyleSheet.create({
   item: {
     flex: 1,
     maxWidth: '50%',
-    backgroundColor: COLORS.surface,
+    backgroundColor: 'transparent',
     borderRadius: RADIUS.tile,
     overflow: 'hidden',
-    boxShadow: SHADOW.button,
   },
   pressed: { opacity: 0.85 },
   image: { width: '100%', aspectRatio: 3 / 4, backgroundColor: COLORS.border },

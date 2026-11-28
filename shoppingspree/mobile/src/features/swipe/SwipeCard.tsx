@@ -14,7 +14,7 @@ import Animated, {
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { STRINGS } from '@/constants/strings';
-import { COLORS, SHADOW } from '@/constants/theme';
+import { COLORS } from '@/constants/theme';
 import type { Product, SwipeAction } from '@/lib/api';
 
 import { ProductCardContent } from './ProductCardContent';
@@ -135,20 +135,20 @@ export function SwipeCard({ product, isTop, onSwiped, onOpen, ref }: Props) {
 }
 
 const styles = StyleSheet.create({
-  card: { boxShadow: SHADOW.card, borderRadius: 28 },
+  card: { borderRadius: 10 },
   fill: { flex: 1 },
   stamp: {
     position: 'absolute',
     top: 36,
-    borderWidth: 3,
-    borderRadius: 12,
-    paddingHorizontal: 14,
-    paddingVertical: 4,
+    borderWidth: 1.5,
+    borderRadius: 4,
+    paddingHorizontal: 10,
+    paddingVertical: 3,
     backgroundColor: 'rgba(255,255,255,0.92)',
   },
   likeStamp: { left: 24, borderColor: COLORS.like, transform: [{ rotate: '-14deg' }] },
   nopeStamp: { right: 24, borderColor: COLORS.dislike, transform: [{ rotate: '14deg' }] },
   superStamp: { alignSelf: 'center', top: undefined, bottom: 150, borderColor: COLORS.superlike },
   superRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  stampText: { fontSize: 30, fontWeight: '900', letterSpacing: 3 },
+  stampText: { fontSize: 23, fontWeight: '800', letterSpacing: 2 },
 });
