@@ -16,32 +16,9 @@ import { Glass } from '@/components/Glass';
 import { STRINGS } from '@/constants/strings';
 import { COLORS, FONTS, GRADIENTS, RADIUS, SCREEN } from '@/constants/theme';
 import { api, isMockMode } from '@/lib/api';
-import { tagLabel } from '@/lib/format';
 
 import { SwipeCard } from './SwipeCard';
 import { useFeed } from './useFeed';
-
-function TasteBar({ taste }: { taste: string[] }) {
-  return (
-    <View style={styles.taste} accessibilityLiveRegion="polite">
-      <View style={styles.tasteLabelRow}>
-        <Sparkles size={14} color={COLORS.accent} strokeWidth={2.2} />
-        <Text style={styles.tasteLabel}>{STRINGS.tasteLabel}</Text>
-      </View>
-      {taste.length === 0 ? (
-        <Text style={styles.tasteEmpty} numberOfLines={1}>
-          {STRINGS.tasteEmpty}
-        </Text>
-      ) : (
-        taste.map((tag) => (
-          <Text key={tag} style={styles.chip} numberOfLines={1}>
-            {tagLabel(tag)}
-          </Text>
-        ))
-      )}
-    </View>
-  );
-}
 
 const ONBOARDING_SEEN_KEY = 'onboarding_seen';
 
@@ -67,7 +44,7 @@ function usePreferencesSync(onChange: () => void) {
 }
 
 export function SwipeDeck() {
-  const { queue, taste, status, canUndo, swipe, undo, reset, retry } = useFeed();
+  const { queue, status, canUndo, swipe, undo, reset, retry } = useFeed();
   usePreferencesSync(reset);
   const current = queue[0];
   // Behind first so the top card is drawn last; stable keys keep each card's instance.
@@ -107,7 +84,6 @@ export function SwipeDeck() {
           </View>
         )}
       </View>
-      <TasteBar taste={taste} />
 
       <View style={styles.deck}>
         {status === 'loading' && <ActivityIndicator size="large" color={COLORS.accent} />}
@@ -162,28 +138,6 @@ const styles = StyleSheet.create({
   },
   mockRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   mock: { fontSize: 12, fontFamily: FONTS.semibold, color: COLORS.danger },
-  taste: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexWrap: 'wrap',
-    gap: 6,
-    paddingHorizontal: 20,
-    marginTop: 10,
-    minHeight: 28,
-  },
-  tasteLabelRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginRight: 2 },
-  tasteLabel: { fontSize: 13, fontFamily: FONTS.bold, color: COLORS.text },
-  tasteEmpty: { flexShrink: 1, fontSize: 13, fontFamily: FONTS.regular, color: COLORS.textMuted },
-  chip: {
-    fontSize: 12,
-    fontFamily: FONTS.semibold,
-    color: COLORS.text,
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: RADIUS.pill,
-    backgroundColor: 'rgba(255,255,255,0.18)',
-    overflow: 'hidden',
-  },
   deck: { flex: 1, marginHorizontal: 22, marginTop: 14, marginBottom: 18, justifyContent: 'center' },
   center: { alignItems: 'center', gap: 12, padding: 24 },
   message: { textAlign: 'center', fontSize: 15, lineHeight: 21, fontFamily: FONTS.medium, color: COLORS.textMuted },
