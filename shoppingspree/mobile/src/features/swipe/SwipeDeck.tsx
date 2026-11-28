@@ -2,25 +2,23 @@ import { router, useFocusEffect } from 'expo-router';
 import * as SecureStore from 'expo-secure-store';
 import {
   CloudOff,
-  Heart,
   RotateCw,
   Sparkles,
-  Star,
   Undo2,
   UserRound,
   WifiOff,
-  X,
 } from 'lucide-react-native';
 import { useCallback, useRef } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Glass } from '@/components/Glass';
 import { STRINGS } from '@/constants/strings';
-import { COLORS, FONTS, GLASS_BUTTON, GRADIENTS, RADIUS, SCREEN } from '@/constants/theme';
+import { COLORS, FONTS, GRADIENTS, RADIUS, SCREEN } from '@/constants/theme';
 import { api, isMockMode } from '@/lib/api';
 import { tagLabel } from '@/lib/format';
 
-import { SwipeCard, type SwipeCardHandle } from './SwipeCard';
+import { SwipeCard } from './SwipeCard';
 import { useFeed } from './useFeed';
 
 function TasteBar({ taste }: { taste: string[] }) {
@@ -70,7 +68,6 @@ function usePreferencesSync(onChange: () => void) {
 
 export function SwipeDeck() {
   const { queue, taste, status, canUndo, swipe, undo, reset, retry } = useFeed();
-  const topCard = useRef<SwipeCardHandle>(null);
   usePreferencesSync(reset);
   const current = queue[0];
   // Behind first so the top card is drawn last; stable keys keep each card's instance.
@@ -81,13 +78,27 @@ export function SwipeDeck() {
       <View style={styles.header}>
         <View style={styles.headerRow}>
           <Text style={styles.logo}>{STRINGS.appName}</Text>
-          <Pressable
-            style={styles.iconButton}
-            onPress={() => router.push('/profile')}
-            accessibilityRole="button"
-            accessibilityLabel="Ouvrir mon profil">
-            <UserRound size={22} color={COLORS.text} strokeWidth={2.2} />
-          </Pressable>
+          <View style={styles.headerActions}>
+            <Pressable
+              onPress={undo}
+              disabled={!canUndo}
+              accessibilityRole="button"
+              accessibilityLabel={STRINGS.undo}
+              style={({ pressed }) => [!canUndo && styles.disabled, pressed && styles.pressed]}>
+              <Glass style={styles.iconButton}>
+                <Undo2 size={20} color={COLORS.text} strokeWidth={2.2} />
+              </Glass>
+            </Pressable>
+            <Pressable
+              onPress={() => router.push('/profile')}
+              accessibilityRole="button"
+              accessibilityLabel="Ouvrir mon profil"
+              style={({ pressed }) => pressed && styles.pressed}>
+              <Glass style={styles.iconButton}>
+                <UserRound size={20} color={COLORS.text} strokeWidth={2.2} />
+              </Glass>
+            </Pressable>
+          </View>
         </View>
         {status === 'ready' && isMockMode() && (
           <View style={styles.mockRow}>
@@ -121,7 +132,6 @@ export function SwipeDeck() {
           return (
             <SwipeCard
               key={product.id}
-              ref={isTop ? topCard : undefined}
               product={product}
               isTop={isTop}
               onSwiped={(action) => swipe(product, action)}
@@ -131,40 +141,6 @@ export function SwipeDeck() {
         })}
       </View>
 
-      <View style={styles.actions}>
-        <Pressable
-          style={({ pressed }) => [styles.action, styles.actionSmall, pressed && styles.pressed]}
-          onPress={undo}
-          disabled={!canUndo}
-          accessibilityRole="button"
-          accessibilityLabel={STRINGS.undo}>
-          <Undo2 size={20} color={canUndo ? COLORS.text : 'rgba(255,255,255,0.3)'} strokeWidth={2.4} />
-        </Pressable>
-        <Pressable
-          style={({ pressed }) => [styles.action, styles.actionNope, pressed && styles.pressed]}
-          onPress={() => topCard.current?.swipe('dislike')}
-          disabled={!current}
-          accessibilityRole="button"
-          accessibilityLabel={STRINGS.dislike}>
-          <X size={30} color={COLORS.text} strokeWidth={2.8} />
-        </Pressable>
-        <Pressable
-          style={({ pressed }) => [styles.action, styles.actionSmall, styles.actionSuper, pressed && styles.pressed]}
-          onPress={() => topCard.current?.swipe('superlike')}
-          disabled={!current}
-          accessibilityRole="button"
-          accessibilityLabel={STRINGS.superlike}>
-          <Star size={22} color={COLORS.ink} fill={COLORS.ink} strokeWidth={2} />
-        </Pressable>
-        <Pressable
-          style={({ pressed }) => [styles.action, styles.actionLike, pressed && styles.pressed]}
-          onPress={() => topCard.current?.swipe('like')}
-          disabled={!current}
-          accessibilityRole="button"
-          accessibilityLabel={STRINGS.like}>
-          <Heart size={28} color="#FFFFFF" fill="#FFFFFF" strokeWidth={2.2} />
-        </Pressable>
-      </View>
     </SafeAreaView>
   );
 }
@@ -173,7 +149,9 @@ const styles = StyleSheet.create({
   screen: SCREEN,
   header: { paddingHorizontal: 20, paddingTop: 6, gap: 4 },
   headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  iconButton: GLASS_BUTTON,
+  headerActions: { flexDirection: 'row', gap: 10 },
+  iconButton: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  disabled: { opacity: 0.35 },
   logo: {
     fontFamily: FONTS.display,
     fontSize: 28,
@@ -206,7 +184,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.18)',
     overflow: 'hidden',
   },
-  deck: { flex: 1, marginHorizontal: 22, marginTop: 14, marginBottom: 8, justifyContent: 'center' },
+  deck: { flex: 1, marginHorizontal: 22, marginTop: 14, marginBottom: 18, justifyContent: 'center' },
   center: { alignItems: 'center', gap: 12, padding: 24 },
   message: { textAlign: 'center', fontSize: 15, lineHeight: 21, fontFamily: FONTS.medium, color: COLORS.textMuted },
   retry: {
@@ -219,38 +197,5 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.pill,
   },
   retryText: { color: COLORS.text, fontFamily: FONTS.bold },
-  actions: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: 16,
-    paddingTop: 6,
-    paddingBottom: 16,
-  },
-  action: {
-    width: 58,
-    height: 58,
-    borderRadius: 29,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 1,
-    borderColor: COLORS.glassBorder,
-    backgroundColor: COLORS.glass,
-  },
-  actionSmall: { width: 48, height: 48, borderRadius: 24 },
-  actionNope: { backgroundColor: 'rgba(255,61,110,0.9)', borderColor: 'transparent' },
-  actionSuper: { backgroundColor: COLORS.accent, borderColor: 'transparent' },
-  actionLike: {
-    width: 66,
-    height: 66,
-    borderRadius: 33,
-    borderColor: 'transparent',
-    experimental_backgroundImage: GRADIENTS.icon,
-    shadowColor: COLORS.pink,
-    shadowOffset: { width: 0, height: 10 },
-    shadowOpacity: 0.35,
-    shadowRadius: 15,
-    elevation: 6,
-  },
   pressed: { opacity: 0.88, transform: [{ scale: 0.96 }] },
 });
