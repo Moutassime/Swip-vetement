@@ -47,11 +47,11 @@ const styles = StyleSheet.create({
     right: 0,
     bottom: 0,
     paddingHorizontal: 22,
-    paddingTop: 72,
+    paddingTop: 110,
     paddingBottom: 22,
     gap: 4,
     experimental_backgroundImage:
-      'linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0.55) 45%, rgba(0,0,0,0.8) 100%)',
+      'linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0.5) 40%, rgba(0,0,0,0.88) 100%)',
   },
   brand: {
     fontSize: 13,

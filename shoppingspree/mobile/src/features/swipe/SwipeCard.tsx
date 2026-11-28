@@ -30,7 +30,7 @@ type Kind = 'like' | 'nope' | 'super';
 const FEEDBACK: Record<Kind, { icon: LucideIcon; color: string; fill: boolean }> = {
   like: { icon: Heart, color: COLORS.like, fill: true },
   nope: { icon: X, color: COLORS.dislike, fill: false },
-  super: { icon: Star, color: COLORS.accent, fill: true },
+  super: { icon: Star, color: COLORS.superlike, fill: true },
 };
 
 /** Small glass bubble with the action icon: fades and grows with the drag. */

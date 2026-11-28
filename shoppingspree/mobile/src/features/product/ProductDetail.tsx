@@ -18,7 +18,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ProductTile } from '@/components/ProductTile';
 
 import { STRINGS } from '@/constants/strings';
-import { COLORS, FONTS, GRADIENTS, RADIUS, SCREEN } from '@/constants/theme';
+import { BUTTON, COLORS, FONTS, RADIUS, SCREEN } from '@/constants/theme';
 import { api, type Product } from '@/lib/api';
 import { formatPrice, tagLabel } from '@/lib/format';
 
@@ -102,7 +102,7 @@ export function ProductDetail({ id }: { id: number }) {
             <ActivityIndicator color="#FFFFFF" />
           ) : (
             <>
-              <ShoppingBag size={20} color="#FFFFFF" strokeWidth={2.2} />
+              <ShoppingBag size={20} color={COLORS.onButton} strokeWidth={2.2} />
               <Text style={styles.buyText}>{STRINGS.buy}</Text>
             </>
           )}
@@ -159,14 +159,13 @@ const styles = StyleSheet.create({
   buy: {
     flexDirection: 'row',
     gap: 8,
-    experimental_backgroundImage: GRADIENTS.button,
-    borderRadius: RADIUS.pill,
+    ...BUTTON,
     height: 56,
     alignItems: 'center',
     justifyContent: 'center',
   },
   pressed: { opacity: 0.85 },
-  buyText: { color: '#FFFFFF', fontSize: 17, fontFamily: FONTS.extrabold },
+  buyText: { color: COLORS.onButton, fontSize: 17, fontFamily: FONTS.extrabold },
   merchant: { flexDirection: 'row', gap: 4, alignItems: 'center', justifyContent: 'center' },
   merchantText: { fontSize: 14, fontFamily: FONTS.semibold, color: COLORS.text },
   noticeRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5 },

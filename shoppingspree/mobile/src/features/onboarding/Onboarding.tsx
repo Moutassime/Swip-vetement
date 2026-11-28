@@ -5,7 +5,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { STRINGS } from '@/constants/strings';
-import { COLORS, FONTS, GRADIENTS, RADIUS, SCREEN } from '@/constants/theme';
+import { BUTTON, COLORS, FONTS, RADIUS, SCREEN } from '@/constants/theme';
 import { api, type Preferences } from '@/lib/api';
 
 const GENDERS: { value: Preferences['gender']; label: string }[] = [
@@ -155,15 +155,10 @@ const styles = StyleSheet.create({
   chipTextSelected: { color: COLORS.ink },
   footer: { padding: 20 },
   save: {
-    experimental_backgroundImage: GRADIENTS.button,
-    borderRadius: RADIUS.pill,
+    ...BUTTON,
     height: 56,
     justifyContent: 'center',
-    shadowColor: COLORS.pink,
-    shadowOffset: { width: 0, height: 14 },
-    shadowOpacity: 0.35,
-    shadowRadius: 15,
     alignItems: 'center',
   },
-  saveText: { color: '#FFFFFF', fontSize: 17, fontFamily: FONTS.extrabold },
+  saveText: { color: COLORS.onButton, fontSize: 17, fontFamily: FONTS.extrabold },
 });

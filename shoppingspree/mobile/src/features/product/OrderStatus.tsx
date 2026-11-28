@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { STRINGS } from '@/constants/strings';
-import { COLORS, FONTS, GRADIENTS, SCREEN } from '@/constants/theme';
+import { BUTTON, COLORS, FONTS, SCREEN } from '@/constants/theme';
 import { api, type Order } from '@/lib/api';
 import { formatPrice } from '@/lib/format';
 
@@ -42,7 +42,7 @@ export function OrderStatus({ orderId }: { orderId: number }) {
       <Text style={styles.amount}>{formatPrice(order.amount, order.currency)}</Text>
       <Pressable style={styles.button} onPress={() => router.dismissTo('/')} accessibilityRole="button">
         <Text style={styles.buttonText}>{STRINGS.orderBack}</Text>
-        <ArrowRight size={18} color="#FFFFFF" strokeWidth={2.4} />
+        <ArrowRight size={18} color={COLORS.onButton} strokeWidth={2.4} />
       </Pressable>
     </View>
   );
@@ -58,10 +58,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
     marginTop: 16,
-    experimental_backgroundImage: GRADIENTS.button,
-    borderRadius: 999,
+    ...BUTTON,
     paddingHorizontal: 28,
     paddingVertical: 14,
   },
-  buttonText: { color: '#FFFFFF', fontFamily: FONTS.extrabold, fontSize: 16 },
+  buttonText: { color: COLORS.onButton, fontFamily: FONTS.extrabold, fontSize: 16 },
 });

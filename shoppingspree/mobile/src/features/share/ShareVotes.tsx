@@ -5,7 +5,7 @@ import { useCallback, useState } from 'react';
 import { FlatList, Pressable, Share, StyleSheet, Text, View } from 'react-native';
 
 import { STRINGS } from '@/constants/strings';
-import { COLORS, FONTS, GRADIENTS, RADIUS, SCREEN } from '@/constants/theme';
+import { BUTTON, COLORS, FONTS, RADIUS, SCREEN } from '@/constants/theme';
 import { api, type ShareDetail } from '@/lib/api';
 import { formatPrice } from '@/lib/format';
 
@@ -43,7 +43,7 @@ export function ShareVotes({ code }: { code: string }) {
                 style={styles.resend}
                 onPress={() => Share.share({ message: STRINGS.shareMessage(share.url) })}
                 accessibilityRole="button">
-                <Send size={16} color="#FFFFFF" strokeWidth={2.4} />
+                <Send size={16} color={COLORS.onButton} strokeWidth={2.4} />
                 <Text style={styles.resendText}>{STRINGS.shareAgain}</Text>
               </Pressable>
             )}
@@ -90,12 +90,11 @@ const styles = StyleSheet.create({
     gap: 8,
     alignSelf: 'flex-start',
     marginTop: 8,
-    experimental_backgroundImage: GRADIENTS.button,
-    borderRadius: RADIUS.pill,
+    ...BUTTON,
     paddingHorizontal: 16,
     paddingVertical: 10,
   },
-  resendText: { color: '#FFFFFF', fontFamily: FONTS.bold },
+  resendText: { color: COLORS.onButton, fontFamily: FONTS.bold },
   row: {
     flexDirection: 'row',
     alignItems: 'center',

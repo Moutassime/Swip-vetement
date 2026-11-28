@@ -14,7 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Glass } from '@/components/Glass';
 import { STRINGS } from '@/constants/strings';
-import { COLORS, FONTS, GRADIENTS, RADIUS, SCREEN } from '@/constants/theme';
+import { BUTTON, COLORS, FONTS, SCREEN } from '@/constants/theme';
 import { api, isMockMode } from '@/lib/api';
 
 import { SwipeCard } from './SwipeCard';
@@ -92,7 +92,7 @@ export function SwipeDeck() {
             <CloudOff size={40} color={COLORS.textMuted} strokeWidth={1.6} />
             <Text style={styles.message}>{STRINGS.apiError}</Text>
             <Pressable onPress={retry} accessibilityRole="button" style={styles.retry}>
-              <RotateCw size={16} color={COLORS.text} strokeWidth={2.4} />
+              <RotateCw size={16} color={COLORS.onButton} strokeWidth={2.4} />
               <Text style={styles.retryText}>{STRINGS.retry}</Text>
             </Pressable>
           </View>
@@ -138,18 +138,17 @@ const styles = StyleSheet.create({
   },
   mockRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   mock: { fontSize: 12, fontFamily: FONTS.semibold, color: COLORS.danger },
-  deck: { flex: 1, marginHorizontal: 22, marginTop: 14, marginBottom: 18, justifyContent: 'center' },
+  deck: { flex: 1, marginHorizontal: 10, marginTop: 10, marginBottom: 10, justifyContent: 'center' },
   center: { alignItems: 'center', gap: 12, padding: 24 },
   message: { textAlign: 'center', fontSize: 15, lineHeight: 21, fontFamily: FONTS.medium, color: COLORS.textMuted },
   retry: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    experimental_backgroundImage: GRADIENTS.button,
+    ...BUTTON,
     paddingHorizontal: 22,
     paddingVertical: 12,
-    borderRadius: RADIUS.pill,
   },
-  retryText: { color: COLORS.text, fontFamily: FONTS.bold },
+  retryText: { color: COLORS.onButton, fontFamily: FONTS.bold },
   pressed: { opacity: 0.88, transform: [{ scale: 0.96 }] },
 });
