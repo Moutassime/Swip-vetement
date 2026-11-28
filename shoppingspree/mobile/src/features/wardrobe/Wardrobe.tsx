@@ -36,7 +36,8 @@ async function pickPhoto(source: 'camera' | 'library'): Promise<string | null> {
   return result.canceled ? null : (result.assets[0]?.uri ?? null);
 }
 
-function addPiece() {
+/** Camera or library, then the tag form. Also opened by the + tab. */
+export function addPiece() {
   const open = async (source: 'camera' | 'library') => {
     const photo = await pickPhoto(source);
     if (photo) router.push({ pathname: '/wardrobe-item', params: { photo } });

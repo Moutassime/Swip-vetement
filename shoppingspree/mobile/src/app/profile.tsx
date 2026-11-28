@@ -1,5 +1,5 @@
 import { router, useFocusEffect } from 'expo-router';
-import { ChevronLeft, SlidersHorizontal } from 'lucide-react-native';
+import { SlidersHorizontal } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -42,13 +42,6 @@ export default function ProfileScreen() {
     <SafeAreaView style={styles.screen} edges={['top']}>
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.header}>
-          <Pressable
-            style={styles.backButton}
-            onPress={() => (router.canGoBack() ? router.back() : router.navigate('/'))}
-            accessibilityRole="button"
-            accessibilityLabel="Retour">
-            <ChevronLeft size={24} color={COLORS.text} strokeWidth={2.4} />
-          </Pressable>
           <Text style={styles.headerTitle}>Profil</Text>
           <Pressable style={styles.editButton} onPress={() => router.push('/onboarding')} accessibilityRole="button" accessibilityLabel="Modifier mes préférences">
             <SlidersHorizontal size={20} color={COLORS.text} strokeWidth={2.2} />
@@ -136,7 +129,6 @@ const styles = StyleSheet.create({
   screen: SCREEN,
   content: { paddingHorizontal: 20, paddingTop: 22, paddingBottom: 28, gap: 22 },
   header: { flexDirection: 'row', alignItems: 'center', gap: 14 },
-  backButton: GLASS_BUTTON,
   headerTitle: { ...PAGE_TITLE, flex: 1 },
   editButton: GLASS_BUTTON,
   identity: { flexDirection: 'row', alignItems: 'center', gap: 16 },

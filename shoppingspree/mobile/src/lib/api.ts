@@ -29,16 +29,6 @@ export type StyleProfile = {
   tags: { tag: string; kind: string; score: number; percentage: number }[];
 };
 
-export type BusinessStats = {
-  clicks: number;
-  average_product_price: number;
-  conversion_rate: number;
-  commission_rate: number;
-  estimated_revenue: number;
-  top_clicked: { product_id: number; title: string; brand: string; image_url: string; clicks: number }[];
-  top_brands: { brand: string; likes: number }[];
-};
-
 export type LikeFilters = {
   category?: string;
   brand?: string;
@@ -164,8 +154,6 @@ const backendApi = {
   completeLook: (id: number) => request<Product[]>(`/products/${id}/complete-look`),
   preferences: () => request<Preferences & { onboarded: boolean }>('/users/me'),
   styleProfile: () => request<StyleProfile>('/profile/style'),
-  businessStats: (conversionRate: number, commissionRate: number) =>
-    request<BusinessStats>(`/stats/business?conversion_rate=${conversionRate}&commission_rate=${commissionRate}`),
   savePreferences: (prefs: Preferences) =>
     request<Preferences & { onboarded: boolean }>('/users/me', {
       method: 'PUT',

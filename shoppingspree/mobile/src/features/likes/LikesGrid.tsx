@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { router, useFocusEffect } from 'expo-router';
-import { BadgePercent, Plus, Search, Send, Share2, Star, Trash2, TrendingDown, UsersRound } from 'lucide-react-native';
+import { BadgePercent, Plus, Search, Share2, Star, Trash2, TrendingDown, UsersRound } from 'lucide-react-native';
 import { useCallback, useMemo, useState } from 'react';
 import { Alert, FlatList, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -69,13 +69,6 @@ function LikeItem({ like, onRemove }: { like: Like; onRemove: () => void }) {
             onPress={open}
             accessibilityRole="button">
             <Text style={styles.buyText}>{STRINGS.buy}</Text>
-          </Pressable>
-          <Pressable
-            style={({ pressed }) => [styles.sendButton, pressed && styles.pressed]}
-            onPress={() => router.push({ pathname: '/(tabs)/chat', params: { productId: String(like.id) } })}
-            accessibilityRole="button"
-            accessibilityLabel={`Envoyer ${like.title} à un ami`}>
-            <Send size={18} color={COLORS.ink} strokeWidth={2.4} />
           </Pressable>
           <Pressable
             style={({ pressed }) => [styles.removeButton, pressed && styles.pressed]}
@@ -340,14 +333,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   buyText: { color: COLORS.text, fontSize: 14, fontFamily: FONTS.bold },
-  sendButton: {
-    width: 44,
-    height: 44,
-    borderRadius: 14,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: COLORS.accent,
-  },
   removeButton: { width: 34, height: 44, alignItems: 'center', justifyContent: 'center' },
   empty: {
     alignItems: 'center',

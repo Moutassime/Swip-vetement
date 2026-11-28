@@ -30,8 +30,6 @@ export const STRINGS = {
   superlike: 'Coup de cœur',
   undo: 'Annuler le dernier swipe',
   preferences: 'Mes préférences',
-  tabChat: 'Chat',
-  tabBusiness: 'Business',
   onboardingTitle: 'Dis-nous ce que tu cherches',
   onboardingSubtitle: 'Tes premières cartes seront tout de suite pertinentes.',
   onboardingGender: 'Pour qui ?',

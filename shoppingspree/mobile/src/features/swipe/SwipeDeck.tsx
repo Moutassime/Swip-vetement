@@ -7,7 +7,6 @@ import {
   Sparkles,
   Star,
   Undo2,
-  UserRound,
   X,
 } from 'lucide-react-native';
 import { useCallback, useRef } from 'react';
@@ -68,15 +67,6 @@ export function SwipeDeck() {
               style={({ pressed }) => [!canUndo && styles.disabled, pressed && styles.pressed]}>
               <Glass style={styles.iconButton}>
                 <Undo2 size={20} color={COLORS.text} strokeWidth={2.2} />
-              </Glass>
-            </Pressable>
-            <Pressable
-              onPress={() => router.push('/profile')}
-              accessibilityRole="button"
-              accessibilityLabel="Ouvrir mon profil"
-              style={({ pressed }) => pressed && styles.pressed}>
-              <Glass style={styles.iconButton}>
-                <UserRound size={20} color={COLORS.text} strokeWidth={2.2} />
               </Glass>
             </Pressable>
           </View>
