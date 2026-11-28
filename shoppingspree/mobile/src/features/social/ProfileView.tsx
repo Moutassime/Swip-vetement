@@ -111,6 +111,19 @@ export function ProfileView({ username }: { username?: string }) {
           )}
         </View>
 
+        {profile.reposts.length > 0 && (
+          <View style={styles.plainSection}>
+            <Text style={styles.plainTitle}>{me ? 'Tes republications' : 'Ses republications'}</Text>
+            <View style={styles.grid}>
+              {profile.reposts.map((p) => (
+                <Pressable key={p.id} style={[styles.cell, { width: cell }]} onPress={() => router.push(`/product/${p.id}`)} accessibilityRole="button" accessibilityLabel={p.title}>
+                  <Image source={mediaUrl(p.image_url)} style={styles.cellImage} contentFit="cover" contentPosition="top" />
+                </Pressable>
+              ))}
+            </View>
+          </View>
+        )}
+
         <View style={styles.plainSection}>
           <Text style={styles.plainTitle}>{me ? 'Tes coups de cœur' : 'Ses coups de cœur'}</Text>
           {profile.likes.length ? (

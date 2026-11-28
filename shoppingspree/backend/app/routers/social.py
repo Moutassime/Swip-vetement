@@ -19,7 +19,7 @@ from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.dependencies import CurrentUserId, DbSession
-from app.models import Account, Follow, Message, Product, Swipe
+from app.models import Account, Follow, Message, Product, Repost, Swipe
 from app.routers.wardrobe import MAX_PHOTO_BYTES, PHOTO_TYPES
 from app.schemas import ProductOut
 from app.style_stats import Wardrobe, wardrobe
@@ -70,6 +70,7 @@ class ProfileOut(PersonOut):
     is_me: bool
     friend: bool
     likes: list[ProductOut]
+    reposts: list[ProductOut]
     wardrobe: Wardrobe
 
 
@@ -178,6 +179,16 @@ def _profile(db: Session, account: Account, viewer_id: str) -> ProfileOut:
         likes=[
             ProductOut.model_validate(p)
             for p in db.scalars(liked.order_by(Swipe.id.desc()).limit(GRID_LIMIT))
+        ],
+        reposts=[
+            ProductOut.model_validate(p)
+            for p in db.scalars(
+                select(Product)
+                .join(Repost, Repost.product_id == Product.id)
+                .where(Repost.user_id == account.user_id)
+                .order_by(Repost.id.desc())
+                .limit(GRID_LIMIT)
+            )
         ],
         wardrobe=wardrobe(all_liked),
     )
@@ -395,3 +406,62 @@ async def send_photo(
     db.add(message)
     db.commit()
     return _message_out(db, message, user_id)
+
+
+# --- reposts: double tap on a photo shares the outfit with your followers ----------------------
+
+
+class RepostIn(BaseModel):
+    product_id: int
+
+
+class RepostOut(BaseModel):
+    person: PersonOut
+    product: ProductOut
+    created_at: datetime
+
+
+@router.post("/reposts", status_code=201)
+def repost(body: RepostIn, db: DbSession, user_id: CurrentUserId) -> dict[str, bool]:
+    """Idempotent: reposting twice keeps one repost."""
+    if db.get(Product, body.product_id) is None:
+        raise HTTPException(404, "Article introuvable")
+    exists = db.scalar(
+        select(Repost).where(Repost.user_id == user_id, Repost.product_id == body.product_id)
+    )
+    if exists is None:
+        db.add(Repost(user_id=user_id, product_id=body.product_id))
+        db.commit()
+    return {"reposted": True}
+
+
+@router.delete("/reposts/{product_id}", status_code=204)
+def unrepost(product_id: int, db: DbSession, user_id: CurrentUserId) -> None:
+    found = db.scalar(
+        select(Repost).where(Repost.user_id == user_id, Repost.product_id == product_id)
+    )
+    if found:
+        db.delete(found)
+        db.commit()
+
+
+@router.get("/reposts/feed")
+def repost_feed(db: DbSession, user_id: CurrentUserId) -> list[RepostOut]:
+    """Latest reposts of the people you follow, newest first."""
+    followed = select(Follow.followee_id).where(Follow.follower_id == user_id)
+    rows = db.execute(
+        select(Repost, Account, Product)
+        .join(Account, Account.user_id == Repost.user_id)
+        .join(Product, Product.id == Repost.product_id)
+        .where(Repost.user_id.in_(followed))
+        .order_by(Repost.id.desc())
+        .limit(50)
+    ).all()
+    return [
+        RepostOut(
+            person=_person(db, account, user_id),
+            product=ProductOut.model_validate(product),
+            created_at=r.created_at,
+        )
+        for r, account, product in rows
+    ]

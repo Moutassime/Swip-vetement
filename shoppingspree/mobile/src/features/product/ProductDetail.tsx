@@ -16,6 +16,8 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ProductTile } from '@/components/ProductTile';
+import { RepostBurst } from '@/components/RepostBurst';
+import { useRepost } from '@/components/useRepost';
 
 import { STRINGS } from '@/constants/strings';
 import { COLORS, FONTS, RADIUS, RAIL_BUTTON } from '@/constants/theme';
@@ -27,6 +29,7 @@ export function ProductDetail({ id }: { id: number }) {
   const [adding, setAdding] = useState(false);
   const [look, setLook] = useState<Product[]>([]);
   const insets = useSafeAreaInsets();
+  const { tap: photoTap, burst } = useRepost(product?.id);
 
   useEffect(() => {
     api.product(id).then(setProduct, () => undefined);
@@ -66,14 +69,17 @@ export function ProductDetail({ id }: { id: number }) {
   return (
     <View style={styles.screen}>
       <ScrollView contentContainerStyle={styles.content}>
-        <Image
-          source={mediaUrl(product.image_url)}
-          style={styles.image}
-          contentFit="cover"
-          contentPosition="top"
-          cachePolicy="memory-disk"
-          accessibilityLabel={product.title}
-        />
+        <Pressable onPress={photoTap} accessibilityHint="Touche deux fois pour republier">
+          <Image
+            source={mediaUrl(product.image_url)}
+            style={styles.image}
+            contentFit="cover"
+            contentPosition="top"
+            cachePolicy="memory-disk"
+            accessibilityLabel={product.title}
+          />
+          <RepostBurst count={burst} />
+        </Pressable>
         <Pressable
           style={({ pressed }) => [styles.share, pressed && styles.pressed]}
           onPress={share}

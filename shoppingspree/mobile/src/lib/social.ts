@@ -19,6 +19,7 @@ export type Profile = Person & {
   is_me: boolean;
   friend: boolean;
   likes: Product[];
+  reposts: Product[];
   wardrobe: Wardrobe;
 };
 
@@ -38,6 +39,9 @@ export type ChatMessage = {
   image_url: string | null;
   created_at: string;
 };
+
+/** A piece reposted by someone you follow. */
+export type RepostItem = { person: Person; product: Product; created_at: string };
 
 export type Conversation = { friend: Person; last_message: ChatMessage | null };
 
@@ -105,6 +109,9 @@ export const social = {
   follow: (name: string) => request<Profile>(`/people/${name}/follow`, { method: 'POST' }),
   unfollow: (name: string) => request<Profile>(`/people/${name}/follow`, { method: 'DELETE' }),
   conversations: () => request<Conversation[]>('/conversations'),
+  repost: (productId: number) => request<{ reposted: boolean }>('/reposts', json('POST', { product_id: productId })),
+  unrepost: (productId: number) => request<void>(`/reposts/${productId}`, { method: 'DELETE' }),
+  repostFeed: () => request<RepostItem[]>('/reposts/feed'),
   messages: (name: string, afterId = 0) => request<ChatMessage[]>(`/conversations/${name}?after_id=${afterId}`),
   send: (name: string, body: { text?: string; product_id?: number }) =>
     request<ChatMessage>(`/conversations/${name}`, json('POST', body)),

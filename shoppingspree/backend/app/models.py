@@ -183,3 +183,14 @@ class Message(Base):
     product_id: Mapped[int | None] = mapped_column(ForeignKey("products.id"))
     image_path: Mapped[str | None]
     created_at: Mapped[datetime] = mapped_column(default=_now)
+
+
+class Repost(Base):
+    """A liked piece shown again to the people who follow you (double tap on a photo)."""
+
+    __tablename__ = "reposts"
+    __table_args__ = (UniqueConstraint("user_id", "product_id"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    product_id: Mapped[int] = mapped_column(ForeignKey("products.id"))
+    created_at: Mapped[datetime] = mapped_column(default=_now)

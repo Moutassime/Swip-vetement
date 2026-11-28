@@ -2,6 +2,8 @@ import { Image } from 'expo-image';
 import { forwardRef, useCallback, useImperativeHandle, useMemo, useRef, type Ref } from 'react';
 import { Animated, PanResponder, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
+import { RepostBurst } from '@/components/RepostBurst';
+import { useRepost } from '@/components/useRepost';
 import { FONTS, SCRIM } from '@/constants/theme';
 import type { Product, SwipeAction } from '@/lib/api';
 import { formatPrice, tagLabel } from '@/lib/format';
@@ -21,6 +23,7 @@ export const TinderSwipeCard = forwardRef<TinderSwipeCardHandle, Omit<Props, 're
     const position = useRef(new Animated.ValueXY()).current;
     const animating = useRef(false);
     const { width } = useWindowDimensions();
+    const { tap, burst } = useRepost(product.id, onOpen);
 
     const animateOut = useCallback((action: SwipeAction) => {
       if (animating.current) return;
@@ -71,7 +74,7 @@ export const TinderSwipeCard = forwardRef<TinderSwipeCardHandle, Omit<Props, 're
 
     return (
       <Animated.View style={[styles.card, animatedCard]} {...responder.panHandlers}>
-        <Pressable style={styles.photoPressable} onPress={onOpen} accessibilityRole="button" accessibilityLabel={`Voir ${product.title}`}>
+        <Pressable style={styles.photoPressable} onPress={tap} accessibilityRole="button" accessibilityLabel={`Voir ${product.title}`} accessibilityHint="Touche deux fois pour republier">
           <Image
             source={mediaUrl(product.image_url)}
             style={styles.photo}
@@ -96,6 +99,7 @@ export const TinderSwipeCard = forwardRef<TinderSwipeCardHandle, Omit<Props, 're
             <Text style={styles.price}>{formatPrice(product.price, product.currency)}</Text>
             {reasons.length > 0 && <Text style={styles.reasons} numberOfLines={1}>{reasons.join(' · ')}</Text>}
           </View>
+          <RepostBurst count={burst} />
         </Pressable>
       </Animated.View>
     );
