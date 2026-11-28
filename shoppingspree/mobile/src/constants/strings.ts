@@ -2,7 +2,7 @@
 export const STRINGS = {
   tabSwipe: 'Découvrir',
   tabLikes: 'Favoris',
-  tabWardrobe: 'Dressing',
+  tabWardrobe: 'Mon vestiaire',
   appName: 'ShoppingSpree',
   tasteLabel: 'Tes goûts',
   tasteEmpty: 'Swipe pour que l’app apprenne tes goûts',

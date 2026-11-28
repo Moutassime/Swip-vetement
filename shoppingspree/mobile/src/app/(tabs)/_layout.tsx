@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router/js-tabs';
-import { Heart, House, Shirt, SquarePlus, UserRound, type LucideIcon } from 'lucide-react-native';
+import { Heart, House, Shirt, SquarePlus, type LucideIcon } from 'lucide-react-native';
 
 import type { ColorValue } from 'react-native';
 
@@ -45,7 +45,6 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen name="wardrobe" options={{ title: STRINGS.tabWardrobe, tabBarIcon: (p) => <TabIcon Icon={Shirt} {...p} /> }} />
-      <Tabs.Screen name="profile" options={{ title: 'Mon style', tabBarIcon: (p) => <TabIcon Icon={UserRound} {...p} /> }} />
     </Tabs>
   );
 }
