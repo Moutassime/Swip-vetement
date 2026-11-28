@@ -12,9 +12,9 @@ make        # installe, importe 600 produits, écrit l'IP du Mac dans mobile/.en
 Scanner le QR code avec Expo Go. `Ctrl+C` arrête tout. Autres cibles : `make test`, `make backend`, `make mobile`, `make clean`.
 
 **Clé optionnelle** dans `backend/.env`, puis relancer `make` :
-- `MOLLIE_API_KEY=test_…` (dashboard Mollie > Developers > API keys) : achat direct. Sans clé, « Acheter » affiche « Paiement indisponible ».
+- `MOLLIE_API_KEY=test_…` (dashboard Mollie > Developers > API keys) : paiement du panier. Sans clé, le catalogue et le panier fonctionnent, mais le paiement est indisponible.
 
-Après une mise à jour qui ajoute des tables ou colonnes : `make reset-db` (recrée la base SQLite).
+Le panier ajoute ses tables automatiquement au démarrage. `make reset-db` efface la base locale avant de réimporter le catalogue : ne l'utilise pas pour une simple mise à jour.
 
 L'adresse IP : `ipconfig getifaddr en0` sur Mac. Si le téléphone n'atteint pas l'API, ouvrir
 `http://<IP>:8000/docs` dans le navigateur du téléphone : si ça ne charge pas, c'est le pare-feu macOS
@@ -24,9 +24,13 @@ Après un changement de `.env` : `npx expo start -c`.
 ## Ce qui marche
 
 - Utilisateur anonyme : UUID généré au premier lancement, stocké dans `expo-secure-store`, envoyé en `X-User-Id`.
+- **Boutique** : catalogue complet avec recherche, catégories, pagination et ajout au panier. L'écran Boutique s'ouvre au lancement.
+- **Panier persistant** (`GET /api/v1/cart`) : quantités, retrait d'articles et sous-total, associé à l'utilisateur anonyme.
+- **Paiement du panier** (`POST /api/v1/checkout/cart`) : crée un seul paiement Mollie pour le total ; le panier est vidé des articles payés quand le paiement est confirmé.
 - `GET /api/v1/feed`, `POST /api/v1/swipes`, `GET /api/v1/likes`, `GET /api/v1/products/{id}`,
   `GET /api/v1/out/{id}` (lien « Voir chez le marchand » : enregistre le clic dans `clicks` puis redirige, modèle par affiliation).
-- Achat direct via Mollie : `POST /api/v1/checkout` crée la commande (`orders`) et le paiement, l'app ouvre la page Mollie,
+- Achat direct via Mollie : `POST /api/v1/checkout` crée une commande (`orders`), et l'achat depuis le panier utilise `POST /api/v1/checkout/cart`,
+  l'app ouvre la page Mollie,
   le retour passe par `/api/v1/checkout/return/{id}` puis revient dans l'app (écran de confirmation).
   Pas de webhook (Mollie ne joint pas un backend local) : le statut est relu chez Mollie au retour.
 - Swipe : droite = like, gauche = je passe, **haut = coup de cœur** (poids ×3), tap = fiche produit,

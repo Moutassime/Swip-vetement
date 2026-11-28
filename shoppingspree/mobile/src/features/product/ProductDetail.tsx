@@ -1,8 +1,7 @@
 import { Image } from 'expo-image';
-import * as Linking from 'expo-linking';
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { BadgePercent, ExternalLink, Shirt, ShoppingBag } from 'lucide-react-native';
+import { BadgePercent, ExternalLink, Send, Shirt, ShoppingBag } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -24,7 +23,7 @@ import { formatPrice, tagLabel } from '@/lib/format';
 
 export function ProductDetail({ id }: { id: number }) {
   const [product, setProduct] = useState<Product | null>(null);
-  const [paying, setPaying] = useState(false);
+  const [adding, setAdding] = useState(false);
   const [look, setLook] = useState<Product[]>([]);
   const insets = useSafeAreaInsets();
 
@@ -35,19 +34,18 @@ export function ProductDetail({ id }: { id: number }) {
 
   if (!product) return <ActivityIndicator style={styles.loader} color={COLORS.accent} />;
 
-  const buy = async () => {
-    setPaying(true);
+  const addToCart = async () => {
+    setAdding(true);
     try {
-      const returnUrl = Linking.createURL('checkout');
-      const { order_id, checkout_url } = await api.checkout(product.id, returnUrl);
-      const result = await WebBrowser.openAuthSessionAsync(checkout_url, returnUrl);
-      if (result.type === 'success') {
-        router.push({ pathname: '/checkout', params: { order_id: String(order_id) } });
-      }
+      await api.addCartItem(product.id);
+      Alert.alert('Ajouté au panier', product.title, [
+        { text: 'Continuer mes achats', style: 'cancel' },
+        { text: 'Voir le panier', onPress: () => router.navigate('/(tabs)/cart') },
+      ]);
     } catch (e) {
-      Alert.alert(STRINGS.paymentError, e instanceof Error ? e.message : undefined);
+      Alert.alert('Ajout impossible', e instanceof Error ? e.message : undefined);
     } finally {
-      setPaying(false);
+      setAdding(false);
     }
   };
   const seeAtMerchant = async () => WebBrowser.openBrowserAsync(await api.outUrl(product.id));
@@ -97,17 +95,21 @@ export function ProductDetail({ id }: { id: number }) {
       <View style={[styles.footer, { paddingBottom: insets.bottom + 12 }]}>
         <Pressable
           style={({ pressed }) => [styles.buy, pressed && styles.pressed]}
-          onPress={buy}
-          disabled={paying}
+          onPress={addToCart}
+          disabled={adding}
           accessibilityRole="button">
-          {paying ? (
+          {adding ? (
             <ActivityIndicator color="#FFFFFF" />
           ) : (
             <>
               <ShoppingBag size={20} color={COLORS.sheet} strokeWidth={2.2} />
-              <Text style={styles.buyText}>{STRINGS.buy}</Text>
+              <Text style={styles.buyText}>{STRINGS.addToCart}</Text>
             </>
           )}
+        </Pressable>
+        <Pressable style={styles.merchant} onPress={() => router.push(`/send/${product.id}`)} accessibilityRole="button">
+          <Send size={14} color={COLORS.onSheet} strokeWidth={2.2} />
+          <Text style={styles.merchantText}>Envoyer à un ami</Text>
         </Pressable>
         <Pressable style={styles.merchant} onPress={seeAtMerchant} accessibilityRole="link">
           <Text style={styles.merchantText}>{STRINGS.seeAtMerchant}</Text>

@@ -83,6 +83,33 @@ class Order(Base):
     created_at: Mapped[datetime] = mapped_column(default=_now)
 
 
+class CartItem(Base):
+    """A product kept in a user's shopping bag."""
+
+    __tablename__ = "cart_items"
+    __table_args__ = (UniqueConstraint("user_id", "product_id"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    product_id: Mapped[int] = mapped_column(ForeignKey("products.id"))
+    quantity: Mapped[int] = mapped_column(default=1)
+    created_at: Mapped[datetime] = mapped_column(default=_now)
+
+
+class CartOrder(Base):
+    """A multi-product Mollie payment, with a price snapshot for each line."""
+
+    __tablename__ = "cart_orders"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    items: Mapped[list[dict]] = mapped_column(JSON)
+    amount: Mapped[float]
+    currency: Mapped[str]
+    return_url: Mapped[str]
+    mollie_id: Mapped[str | None]
+    status: Mapped[str] = mapped_column(default="open")
+    created_at: Mapped[datetime] = mapped_column(default=_now)
+
+
 class Share(Base):
     """A shortlist shared by link; friends vote on each item without the app."""
 
@@ -118,3 +145,41 @@ class WardrobeItem(Base):
     @property
     def image_url(self) -> str:
         return f"/media/{self.image_path}"
+
+
+class Account(Base):
+    """Instagram-like account attached to the phone's user id (swipes and likes are kept)."""
+
+    __tablename__ = "accounts"
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    username: Mapped[str] = mapped_column(String(30), unique=True, index=True)
+    email: Mapped[str] = mapped_column(String(254), unique=True)
+    password_hash: Mapped[str]
+    display_name: Mapped[str] = mapped_column(String(50))
+    bio: Mapped[str] = mapped_column(String(150), default="")
+    avatar_path: Mapped[str | None]  # file under settings.media_dir
+    created_at: Mapped[datetime] = mapped_column(default=_now)
+
+
+class Follow(Base):
+    """One-way follow; two follows in both directions make two people friends."""
+
+    __tablename__ = "follows"
+    __table_args__ = (UniqueConstraint("follower_id", "followee_id"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    follower_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    followee_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    created_at: Mapped[datetime] = mapped_column(default=_now)
+
+
+class Message(Base):
+    """Chat message between friends: text, a shared product, or a photo."""
+
+    __tablename__ = "messages"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    sender_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    recipient_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    text: Mapped[str | None]
+    product_id: Mapped[int | None] = mapped_column(ForeignKey("products.id"))
+    image_path: Mapped[str | None]
+    created_at: Mapped[datetime] = mapped_column(default=_now)

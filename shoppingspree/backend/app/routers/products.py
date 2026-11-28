@@ -1,5 +1,7 @@
-from fastapi import APIRouter, HTTPException
-from sqlalchemy import select
+from typing import Annotated
+
+from fastapi import APIRouter, HTTPException, Query
+from sqlalchemy import or_, select
 
 from app.dependencies import CurrentUserId, DbSession
 from app.looks import complete_look
@@ -8,6 +10,25 @@ from app.routers.feed import user_profile
 from app.schemas import ProductOut
 
 router = APIRouter(prefix="/products", tags=["products"])
+
+
+@router.get("")
+def list_products(
+    db: DbSession,
+    q: Annotated[str | None, Query(max_length=120)] = None,
+    category: Annotated[str | None, Query(max_length=80)] = None,
+    limit: Annotated[int, Query(ge=1, le=100)] = 48,
+    offset: Annotated[int, Query(ge=0)] = 0,
+) -> list[ProductOut]:
+    """Browse the full active catalogue for the shop."""
+    query = select(Product).where(Product.active)
+    if q and q.strip():
+        pattern = f"%{q.strip()}%"
+        query = query.where(or_(Product.title.ilike(pattern), Product.brand.ilike(pattern)))
+    if category:
+        query = query.where(Product.category == category)
+    products = db.scalars(query.order_by(Product.id).offset(offset).limit(limit))
+    return [ProductOut.model_validate(product) for product in products]
 
 
 def _get(db: DbSession, product_id: int) -> Product:

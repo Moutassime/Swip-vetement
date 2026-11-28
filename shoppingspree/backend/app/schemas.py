@@ -59,6 +59,42 @@ class OrderOut(BaseModel):
     status: str
 
 
+class CartAddIn(BaseModel):
+    product_id: int
+    quantity: int = Field(default=1, ge=1, le=99)
+
+
+class CartQuantityIn(BaseModel):
+    quantity: int = Field(ge=1, le=99)
+
+
+class CartItemOut(BaseModel):
+    product: ProductOut
+    quantity: int
+    line_total: float
+
+
+class CartOut(BaseModel):
+    items: list[CartItemOut]
+    item_count: int
+    subtotal: float
+    currency: str = "EUR"
+
+
+class CartCheckoutOut(BaseModel):
+    cart_order_id: int
+    checkout_url: str
+
+
+class CartOrderOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    amount: float
+    currency: str
+    status: str
+
+
 class UndoOut(BaseModel):
     product: ProductOut
     taste: list[str]

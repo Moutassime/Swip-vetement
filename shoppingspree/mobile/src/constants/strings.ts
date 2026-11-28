@@ -2,6 +2,8 @@
 export const STRINGS = {
   tabSwipe: 'Découvrir',
   tabLikes: 'Favoris',
+  tabShop: 'Boutique',
+  tabCart: 'Panier',
   appName: 'ShoppingSpree',
   like: 'J’aime',
   details: 'Voir le détail',
@@ -14,6 +16,7 @@ export const STRINGS = {
   likesTitle: 'Favoris',
   likesEmpty: 'Les pièces que tu gardes apparaîtront ici. Fais glisser à droite celles qui te plaisent.',
   buy: 'Acheter',
+  addToCart: 'Ajouter au panier',
   affiliateNotice: 'Liens affiliés : nous pouvons toucher une commission.',
   seeAtMerchant: 'Voir chez le marchand',
   paymentError: 'Paiement impossible',

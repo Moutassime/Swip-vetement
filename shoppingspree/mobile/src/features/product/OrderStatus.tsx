@@ -5,27 +5,31 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-nati
 
 import { STRINGS } from '@/constants/strings';
 import { BUTTON, COLORS, FONTS, SCREEN } from '@/constants/theme';
-import { api, type Order } from '@/lib/api';
+import { api, type CartOrder, type Order } from '@/lib/api';
 import { formatPrice } from '@/lib/format';
 
 const PENDING: Order['status'][] = ['open', 'pending', 'authorized'];
 
 /** Shown when the Mollie payment page hands the user back to the app. */
-export function OrderStatus({ orderId }: { orderId: number }) {
-  const [order, setOrder] = useState<Order | null>(null);
+export function OrderStatus({ orderId, cartOrderId }: { orderId?: number; cartOrderId?: number }) {
+  const [order, setOrder] = useState<Pick<Order, 'amount' | 'currency' | 'status'> | null>(null);
 
   useEffect(() => {
     let tries = 0;
     let timer: ReturnType<typeof setTimeout>;
     const poll = async () => {
-      const o = await api.order(orderId).catch(() => null);
+      const o: Order | CartOrder | null = await (cartOrderId
+        ? api.cartOrder(cartOrderId)
+        : orderId
+          ? api.order(orderId)
+          : Promise.resolve(null)).catch(() => null);
       setOrder(o);
       // Mollie can take a few seconds to confirm; no webhook on a local network.
       if (o && PENDING.includes(o.status) && ++tries < 5) timer = setTimeout(poll, 2000);
     };
     poll();
     return () => clearTimeout(timer);
-  }, [orderId]);
+  }, [cartOrderId, orderId]);
 
   if (!order) return <ActivityIndicator style={styles.screen} color={COLORS.accent} />;
 

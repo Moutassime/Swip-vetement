@@ -41,6 +41,9 @@ export type LikeFilters = {
 /** A liked product; price_at_like is set only when the price dropped since the like. */
 export type Like = Product & { superliked: boolean; price_at_like: number | null };
 
+export type CartLine = { product: Product; quantity: number; line_total: number };
+export type Cart = { items: CartLine[]; item_count: number; subtotal: number; currency: string };
+
 export type Preferences = {
   gender: 'Men' | 'Women' | null;
   budget_max: number | null;
@@ -60,6 +63,13 @@ export type Order = {
   status: 'open' | 'pending' | 'authorized' | 'paid' | 'canceled' | 'expired' | 'failed';
 };
 
+export type CartOrder = {
+  id: number;
+  amount: number;
+  currency: string;
+  status: Order['status'];
+};
+
 const USER_ID_KEY = 'anonymous_user_id';
 let userIdPromise: Promise<string> | null = null;
 
@@ -75,13 +85,20 @@ export function getUserId(): Promise<string> {
   return userIdPromise;
 }
 
+/** Log in as an account (its id becomes this phone's identity), or pass null to log out. */
+export async function setUserId(id: string | null): Promise<void> {
+  const next = id ?? Crypto.randomUUID();
+  await SecureStore.setItemAsync(USER_ID_KEY, next);
+  userIdPromise = Promise.resolve(next);
+}
+
 const TIMEOUT_MS = 4000;
 const UPLOAD_TIMEOUT_MS = 30000;
 
 /** Paths like /media/... are served by the API; full URLs (CDN) pass through. */
 export const mediaUrl = (path: string) => (path.startsWith('/') ? `${API_URL}${path}` : path);
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const controller = new AbortController();
   const upload = init?.body instanceof FormData;
   const timer = setTimeout(() => controller.abort(), upload ? UPLOAD_TIMEOUT_MS : TIMEOUT_MS);
@@ -112,6 +129,12 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 const json = (body: unknown): RequestInit => ({ method: 'POST', body: JSON.stringify(body) });
 
 const backendApi = {
+  catalog: (query = '', category = '', limit = 48, offset = 0) => {
+    const params = new URLSearchParams({ limit: String(limit), offset: String(offset) });
+    if (query.trim()) params.set('q', query.trim());
+    if (category) params.set('category', category);
+    return request<Product[]>(`/products?${params.toString()}`);
+  },
   feed: (exclude: number[]) => request<Feed>(`/feed?limit=10&exclude=${exclude.join(',')}`),
   swipe: (productId: number, action: SwipeAction, dwellMs?: number) =>
     request<{ taste: string[] }>(
@@ -127,6 +150,17 @@ const backendApi = {
     const search = query.toString();
     return request<Like[]>(`/likes${search ? `?${search}` : ''}`);
   },
+  cart: () => request<Cart>('/cart'),
+  addCartItem: (productId: number, quantity = 1) =>
+    request<Cart>('/cart/items', json({ product_id: productId, quantity })),
+  setCartQuantity: (productId: number, quantity: number) =>
+    request<Cart>(`/cart/items/${productId}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ quantity }),
+    }),
+  removeCartItem: (productId: number) =>
+    request<void>(`/cart/items/${productId}`, { method: 'DELETE' }),
+  clearCart: () => request<void>('/cart', { method: 'DELETE' }),
   removeLike: (productId: number) => request<void>(`/likes/${productId}`, { method: 'DELETE' }),
   priceDrops: () => request<Like[]>('/likes/price-drops'),
   /** Demo only: discounts a couple of liked items so the alert can be shown live. */
@@ -149,7 +183,13 @@ const backendApi = {
       '/checkout',
       json({ product_id: productId, return_url: returnUrl }),
     ),
+  checkoutCart: (returnUrl: string) =>
+    request<{ cart_order_id: number; checkout_url: string }>(
+      `/checkout/cart?return_url=${encodeURIComponent(returnUrl)}`,
+      { method: 'POST' },
+    ),
   order: (id: number) => request<Order>(`/orders/${id}`),
+  cartOrder: (id: number) => request<CartOrder>(`/cart-orders/${id}`),
   /** Tracked redirect: the backend logs the click, then sends the browser to the merchant. */
   outUrl: async (id: number) => `${API_URL}/api/v1/out/${id}?user_id=${await getUserId()}`,
 };

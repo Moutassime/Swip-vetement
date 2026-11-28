@@ -29,7 +29,15 @@
           "imageWidth": 76
         }
       ],
-      "expo-secure-store"
+      "expo-secure-store",
+      "expo-sharing",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "ShoppingSpree utilise tes photos pour ta photo de profil et pour en envoyer à tes amis.",
+          "cameraPermission": "ShoppingSpree utilise l’appareil photo pour envoyer des photos à tes amis."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

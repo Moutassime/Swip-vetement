@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { router, useFocusEffect } from 'expo-router';
-import { BadgePercent, Plus, Search, Share2, Star, Trash2, TrendingDown, UsersRound } from 'lucide-react-native';
+import { BadgePercent, Plus, Search, Send, Share2, Star, Trash2, TrendingDown, UsersRound } from 'lucide-react-native';
 import { useCallback, useMemo, useState } from 'react';
 import { Alert, FlatList, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -69,6 +69,13 @@ function LikeItem({ like, onRemove }: { like: Like; onRemove: () => void }) {
             onPress={open}
             accessibilityRole="button">
             <Text style={styles.buyText}>{STRINGS.buy}</Text>
+          </Pressable>
+          <Pressable
+            style={({ pressed }) => [styles.removeButton, pressed && styles.pressed]}
+            onPress={() => router.push(`/send/${like.id}`)}
+            accessibilityRole="button"
+            accessibilityLabel={`Envoyer ${like.title} à un ami`}>
+            <Send size={16} color={COLORS.text} strokeWidth={2.2} />
           </Pressable>
           <Pressable
             style={({ pressed }) => [styles.removeButton, pressed && styles.pressed]}

@@ -8,6 +8,7 @@ from fastapi.staticfiles import StaticFiles
 from app.config import settings
 from app.db import Base, engine
 from app.routers import (
+    cart,
     checkout,
     feed,
     likes,
@@ -15,6 +16,7 @@ from app.routers import (
     products,
     profile,
     shares,
+    social,
     stats,
     stylist,
     swipes,
@@ -37,6 +39,7 @@ for module in (
     likes,
     products,
     out,
+    cart,
     checkout,
     users,
     profile,
@@ -44,6 +47,7 @@ for module in (
     stylist,
     shares,
     wardrobe,
+    social,
 ):
     app.include_router(module.router, prefix="/api/v1")
 app.include_router(shares.page_router)  # /s/{code}: friends' voting page

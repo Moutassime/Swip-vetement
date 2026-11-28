@@ -9,13 +9,13 @@ import {
   Undo2,
   X,
 } from 'lucide-react-native';
-import { useCallback, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { STRINGS } from '@/constants/strings';
 import { BUTTON, COLORS, FONTS, RAIL_BUTTON, SCREEN } from '@/constants/theme';
-import { api } from '@/lib/api';
+import { api, type Product } from '@/lib/api';
 
 import { SwipeCard, type SwipeCardHandle } from './SwipeCard';
 import { useFeed } from './useFeed';
@@ -45,6 +45,13 @@ function usePreferencesSync(onChange: () => void) {
 
 export function SwipeDeck() {
   const { queue, status, canUndo, swipe, undo, reset, retry } = useFeed();
+  // Just liked: offer to send it to a friend for a few seconds.
+  const [justLiked, setJustLiked] = useState<Product | null>(null);
+  useEffect(() => {
+    if (!justLiked) return;
+    const timer = setTimeout(() => setJustLiked(null), 4000);
+    return () => clearTimeout(timer);
+  }, [justLiked]);
   const topCard = useRef<SwipeCardHandle>(null);
   usePreferencesSync(reset);
   const current = queue[0];
@@ -79,11 +86,26 @@ export function SwipeDeck() {
               ref={isTop ? topCard : undefined}
               product={product}
               isTop={isTop}
-              onSwiped={(action) => swipe(product, action)}
+              onSwiped={(action) => {
+                swipe(product, action);
+                setJustLiked(action === 'dislike' ? null : product);
+              }}
               onOpen={() => router.push(`/product/${product.id}`)}
             />
           );
         })}
+
+        {justLiked && (
+          <Pressable
+            style={({ pressed }) => [styles.sendPill, pressed && { opacity: 0.85 }]}
+            onPress={() => {
+              router.push(`/send/${justLiked.id}`);
+              setJustLiked(null);
+            }}
+            accessibilityRole="button">
+            <Text style={styles.sendPillText} numberOfLines={1}>{`Envoyer ${justLiked.brand} à un ami →`}</Text>
+          </Pressable>
+        )}
 
         <View style={styles.brand} pointerEvents="none">
           <Text style={styles.logo}>{STRINGS.appName}</Text>
@@ -130,6 +152,18 @@ export function SwipeDeck() {
 }
 
 const styles = StyleSheet.create({
+  sendPill: {
+    ...BUTTON,
+    position: 'absolute',
+    alignSelf: 'center',
+    top: 70,
+    zIndex: 10,
+    maxWidth: '85%',
+    paddingHorizontal: 18,
+    height: 42,
+    justifyContent: 'center',
+  },
+  sendPillText: { color: COLORS.onButton, fontFamily: FONTS.bold, fontSize: 14 },
   screen: SCREEN,
   // Edge to edge: the garment owns the screen between the status bar and the tab bar.
   deck: { flex: 1, minHeight: 0, justifyContent: 'center' },
