@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router/js-tabs';
-import { Heart, House, MessageCircle, ShoppingBag, Store, UserRound, type LucideIcon } from 'lucide-react-native';
+import { House, MessageCircle, ShoppingBag, Store, UserRound, type LucideIcon } from 'lucide-react-native';
 
 import type { ColorValue } from 'react-native';
 
@@ -8,7 +8,7 @@ import { COLORS } from '@/constants/theme';
 
 const ICON_SIZE = 26;
 
-export const unstable_settings = { initialRouteName: 'shop' };
+export const unstable_settings = { initialRouteName: 'index' };
 
 type IconProps = { color: ColorValue; focused: boolean };
 
@@ -33,9 +33,9 @@ export default function TabsLayout() {
           elevation: 0,
         },
       }}>
-      <Tabs.Screen name="shop" options={{ title: STRINGS.tabShop, tabBarIcon: (p) => <TabIcon Icon={Store} fillable={false} {...p} /> }} />
       <Tabs.Screen name="index" options={{ title: STRINGS.tabSwipe, tabBarIcon: (p) => <TabIcon Icon={House} {...p} /> }} />
-      <Tabs.Screen name="likes" options={{ title: STRINGS.tabLikes, tabBarIcon: (p) => <TabIcon Icon={Heart} {...p} /> }} />
+      <Tabs.Screen name="shop" options={{ title: STRINGS.tabShop, tabBarIcon: (p) => <TabIcon Icon={Store} fillable={false} {...p} /> }} />
+      <Tabs.Screen name="likes" options={{ href: null }} />
       <Tabs.Screen name="cart" options={{ title: STRINGS.tabCart, tabBarIcon: (p) => <TabIcon Icon={ShoppingBag} fillable={false} {...p} /> }} />
       <Tabs.Screen name="messages" options={{ title: 'Messages', tabBarIcon: (p) => <TabIcon Icon={MessageCircle} {...p} /> }} />
       <Tabs.Screen name="profile" options={{ title: 'Profil', tabBarIcon: (p) => <TabIcon Icon={UserRound} {...p} /> }} />

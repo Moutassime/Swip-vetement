@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { BadgePercent, ExternalLink, Send, Shirt, ShoppingBag } from 'lucide-react-native';
+import { BadgePercent, ExternalLink, Shirt, ShoppingBag } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -106,10 +106,6 @@ export function ProductDetail({ id }: { id: number }) {
               <Text style={styles.buyText}>{STRINGS.addToCart}</Text>
             </>
           )}
-        </Pressable>
-        <Pressable style={styles.merchant} onPress={() => router.push(`/send/${product.id}`)} accessibilityRole="button">
-          <Send size={14} color={COLORS.onSheet} strokeWidth={2.2} />
-          <Text style={styles.merchantText}>Envoyer à un ami</Text>
         </Pressable>
         <Pressable style={styles.merchant} onPress={seeAtMerchant} accessibilityRole="link">
           <Text style={styles.merchantText}>{STRINGS.seeAtMerchant}</Text>

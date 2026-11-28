@@ -50,7 +50,6 @@ export default function RootLayout() {
           <Stack.Screen name="chat/[username]" />
           <Stack.Screen name="people/[username]" />
           <Stack.Screen name="send/[productId]" options={{ presentation: 'modal' }} />
-          <Stack.Screen name="story/[productId]" options={{ presentation: 'modal' }} />
         </Stack.Protected>
         <Stack.Protected guard={!signedIn}>
           <Stack.Screen name="auth" />

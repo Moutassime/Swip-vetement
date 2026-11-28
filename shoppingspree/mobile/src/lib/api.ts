@@ -175,7 +175,8 @@ const backendApi = {
       body: JSON.stringify(prefs),
     }),
   stylist: (message: string) => request<StylistAnswer>('/stylist', json({ message })),
-  share: () => request<{ code: string; url: string }>('/shares', json({})),
+  share: (productIds: number[] = []) =>
+    request<{ code: string; url: string }>('/shares', json({ product_ids: productIds })),
   shareDetail: (code: string) => request<ShareDetail>(`/shares/${code}`),
   /** Mollie direct purchase: returns the hosted payment page to open in the browser. */
   checkout: (productId: number, returnUrl: string) =>

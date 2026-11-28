@@ -1,6 +1,7 @@
 import { Image } from 'expo-image';
+import * as Linking from 'expo-linking';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Ellipsis, Share2 } from 'lucide-react-native';
+import { Share2 } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Alert, FlatList, Pressable, Share, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -12,7 +13,7 @@ import { social, type Conversation } from '@/lib/social';
 
 import { Avatar } from './Avatar';
 
-/** After a like: pick a friend, the product lands in your chat with them. Or share as a story. */
+/** Share a product link with a friend or through another app. */
 export function SendToFriend() {
   const { productId } = useLocalSearchParams<{ productId: string }>();
   const [product, setProduct] = useState<Product | null>(null);
@@ -48,21 +49,17 @@ export function SendToFriend() {
         </View>
       )}
       <View style={styles.options}>
-        <Pressable style={styles.story} onPress={() => router.replace(`/story/${productId}`)} accessibilityRole="button">
-          <Share2 size={20} color={COLORS.text} strokeWidth={2.1} />
-          <Text style={styles.storyText}>Story</Text>
-        </Pressable>
         <Pressable
-          style={styles.story}
+          style={styles.shareOption}
           onPress={() =>
             product &&
             Share.share({
-              message: `${product.brand} – ${product.title} à ${formatPrice(product.price, product.currency)}, trouvé sur ShoppingSpree`,
+              message: `${product.brand} – ${product.title} à ${formatPrice(product.price, product.currency)}, trouvé sur ShoppingSpree\n${Linking.createURL(`product/${product.id}`)}`,
             })
           }
           accessibilityRole="button">
-          <Ellipsis size={20} color={COLORS.text} strokeWidth={2.1} />
-          <Text style={styles.storyText}>Autres apps</Text>
+          <Share2 size={20} color={COLORS.text} strokeWidth={2.1} />
+          <Text style={styles.shareOptionText}>Partager le lien</Text>
         </Pressable>
       </View>
       <Text style={styles.section}>Envoyer à un ami</Text>
@@ -103,7 +100,7 @@ const styles = StyleSheet.create({
   price: { color: COLORS.textMuted, fontFamily: FONTS.medium, fontSize: 14 },
   options: { flexDirection: 'row', gap: 10, padding: 20, paddingBottom: 4 },
   section: { color: COLORS.textMuted, fontFamily: FONTS.semibold, fontSize: 13, paddingHorizontal: 20, paddingTop: 14 },
-  story: {
+  shareOption: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
@@ -114,7 +111,7 @@ const styles = StyleSheet.create({
     borderRadius: 14,
     backgroundColor: COLORS.surface,
   },
-  storyText: { color: COLORS.text, fontFamily: FONTS.bold, fontSize: 15 },
+  shareOptionText: { color: COLORS.text, fontFamily: FONTS.bold, fontSize: 15 },
   loader: { marginTop: 30 },
   list: { paddingHorizontal: 20, paddingVertical: 10 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8 },

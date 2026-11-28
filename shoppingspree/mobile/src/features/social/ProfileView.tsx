@@ -3,7 +3,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { router, useFocusEffect } from 'expo-router';
 import { ChevronLeft, LogOut } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { COLORS, FONTS, SCREEN } from '@/constants/theme';
@@ -24,6 +24,8 @@ function Count({ value, label }: { value: number; label: string }) {
 
 /** Instagram-like profile: avatar, counts, bio, actions, then the grid of liked pieces. */
 export function ProfileView({ username }: { username?: string }) {
+  const { width } = useWindowDimensions();
+  const gridCellWidth = (width - 4) / 3;
   const [profile, setProfile] = useState<Profile | null>(null);
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState('');
@@ -83,8 +85,6 @@ export function ProfileView({ username }: { username?: string }) {
             <Avatar person={profile} size={86} />
           </Pressable>
           <Count value={profile.likes_count} label="Likes" />
-          <Count value={profile.followers} label="Abonnés" />
-          <Count value={profile.following} label="Abonnements" />
         </View>
 
         {editing ? (
@@ -120,7 +120,7 @@ export function ProfileView({ username }: { username?: string }) {
 
         <View style={styles.grid}>
           {profile.likes.map((p) => (
-            <Pressable key={p.id} style={styles.cell} onPress={() => router.push(`/product/${p.id}`)} accessibilityRole="button" accessibilityLabel={p.title}>
+            <Pressable key={p.id} style={[styles.cell, { width: gridCellWidth }]} onPress={() => router.push(`/product/${p.id}`)} accessibilityRole="button" accessibilityLabel={p.title}>
               <Image source={mediaUrl(p.image_url)} style={styles.cellImage} contentFit="cover" contentPosition="top" />
             </Pressable>
           ))}
@@ -145,7 +145,7 @@ const styles = StyleSheet.create({
   topIcon: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
   username: { flex: 1, color: COLORS.text, fontFamily: FONTS.extrabold, fontSize: 20, paddingHorizontal: 6 },
   content: { paddingBottom: 30 },
-  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 6 },
+  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start', gap: 34, paddingHorizontal: 20, paddingTop: 6 },
   count: { alignItems: 'center', minWidth: 70 },
   countValue: { color: COLORS.text, fontFamily: FONTS.bold, fontSize: 18 },
   countLabel: { color: COLORS.textMuted, fontFamily: FONTS.regular, fontSize: 13 },
@@ -167,7 +167,7 @@ const styles = StyleSheet.create({
   secondary: { flex: 1, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.surface },
   secondaryText: { color: COLORS.text, fontFamily: FONTS.bold, fontSize: 14 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 2 },
-  cell: { width: '33%', aspectRatio: 3 / 4, backgroundColor: COLORS.surface },
+  cell: { aspectRatio: 3 / 4, backgroundColor: COLORS.surface },
   cellImage: { width: '100%', height: '100%' },
   logout: {
     flexDirection: 'row',
