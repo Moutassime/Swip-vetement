@@ -56,8 +56,8 @@ Après un changement de `.env` : `npx expo start -c`.
 
 Catalogue **H&M** issu de Kaggle (données de la compétition [H&M Personalized Fashion Recommendations](https://www.kaggle.com/competitions/h-and-m-personalized-fashion-recommendations)),
 via deux copies publiques : les fiches (`chauvvan/h-and-m-personalized-fashion`) et les photos 533×800
-(`kerrit/hm-rescale-images-104orig`). `make reset-db` ne télécharge que les fiches et les photos des 300 articles
-retenus (~10 s). Pas de prix dans les données : les **prix sont fictifs** (par catégorie, en EUR) ; les gammes
+(`kerrit/hm-rescale-images-104orig`). `make reset-db` ne télécharge que les fiches et les photos des 1200 articles
+retenus (~25 s). Pas de prix dans les données : les **prix sont fictifs** (par catégorie, en EUR) ; les gammes
 H&M, Divided, H&M Man et H&M Move servent de marques ; le lien pointe vers `hm.com`. Usage non commercial uniquement.
 
 ## Prochaines étapes (hors hackathon)

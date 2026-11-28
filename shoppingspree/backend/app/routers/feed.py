@@ -37,17 +37,13 @@ def with_preferences(query: Select[Any], user: User | None) -> Select[Any]:
 
 
 def explain_product(tags: list[str], profile: recommender.TagScores) -> tuple[int, list[str]]:
-    """Stable fit score against the user's positive profile, with its strongest matching tags."""
-    positive_total = sum(max(value, 0.0) for value in profile.values())
-    if positive_total == 0:
-        return 50, []
-    contributions = sorted(
-        ((profile.get(tag, 0.0), tag) for tag in tags if profile.get(tag, 0.0) > 0),
+    """Fit percentage (50 = no opinion yet) with the liked tags that drive it."""
+    compatibility = round(recommender.match(tags, profile) * 100)
+    liked = sorted(
+        ((profile.get(t, 0.0), t) for t in tags if profile.get(t, 0.0) > 0),
         reverse=True,
     )
-    fit = sum(value for value, _ in contributions)
-    compatibility = min(100, max(0, round(fit / positive_total * 100)))
-    reasons = [tag for _, tag in contributions[:2]]
+    reasons = [t for _, t in liked if recommender.DIMENSIONS.get(t.split(":", 1)[0])][:2]
     return compatibility, reasons
 
 

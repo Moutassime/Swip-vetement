@@ -2,7 +2,6 @@
 
 import csv
 import random
-from collections import defaultdict
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Protocol, TypedDict
@@ -67,7 +66,7 @@ class HMProvider:
     """H&M catalogue from Kaggle. No prices in the dataset: demo prices are generated
     deterministically from the article id. Photos are served by the API from media/products/."""
 
-    def __init__(self, data_dir: Path, image_dir: Path, limit: int = 300, seed: int = 42) -> None:
+    def __init__(self, data_dir: Path, image_dir: Path, limit: int = 1200, seed: int = 42) -> None:
         self.data_dir = data_dir
         self.image_dir = image_dir
         self.limit = limit
@@ -77,7 +76,7 @@ class HMProvider:
     def _sample(self) -> list[dict[str, str]]:
         if self._picked is not None:
             return self._picked
-        groups: defaultdict[str, list[dict[str, str]]] = defaultdict(list)
+        rows: list[dict[str, str]] = []
         seen_codes: set[str] = set()
         with open(self.data_dir / "articles.csv", encoding="utf-8") as f:
             for row in csv.DictReader(f):
@@ -88,19 +87,11 @@ class HMProvider:
                     and row["product_code"] not in seen_codes
                 ):
                     seen_codes.add(row["product_code"])
-                    groups[row["product_type_name"]].append(row)
-        rng = random.Random(self.seed)
-        for rows in groups.values():
-            rng.shuffle(rows)
-        # Round-robin across product types so trousers don't flood the catalogue.
-        picked: list[dict[str, str]] = []
-        lists = sorted(groups.values(), key=len, reverse=True)
-        for i in range(max(map(len, lists))):
-            picked += [rows[i] for rows in lists if i < len(rows)]
-            if len(picked) >= self.limit * 1.2:  # margin for missing photos
-                break
-        self._picked = picked
-        return picked
+                    rows.append(row)
+        # Random sample, so the mix follows H&M's real assortment (mostly clothes, few belts).
+        size = min(len(rows), round(self.limit * 1.1))  # margin for missing photos
+        self._picked = random.Random(self.seed).sample(rows, size)
+        return self._picked
 
     def candidate_ids(self) -> list[str]:
         """Article ids whose photo must be on disk before fetch()."""
@@ -115,18 +106,22 @@ class HMProvider:
             low, high = PRICE_RANGES_EUR[category]
             price = round(random.Random(article_id).uniform(low, high)) - 0.01
             style = "Sports" if row["index_name"] == "Sport" else "Casual"
-            color = row["colour_group_name"]
+            color = row["colour_group_name"]  # "Dark Blue" for display; the tag uses "Blue"
             name = row["prod_name"].strip()
             title = name.title() if name.isupper() else name  # "CALEXICO" -> "Calexico"
             tags = [
                 f"brand:{brand}",
                 f"cat:{category}",
                 f"type:{row['product_type_name']}",
-                f"color:{color}",
+                f"color:{row['perceived_colour_master_name']}",
+                f"pattern:{row['graphical_appearance_name']}",
+                f"fabric:{row['garment_group_name']}",
+                f"section:{row['section_name']}",
                 f"style:{style}",
                 f"gender:{gender}",
                 price_band(price, low, high),
             ]
+            tags = [t for t in tags if not t.endswith(("Unknown", "undefined", ":"))]
             yield ProductData(
                 source="hm",
                 external_id=article_id,

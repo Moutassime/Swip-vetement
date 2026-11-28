@@ -41,7 +41,7 @@ def import_products(provider: ProductProvider) -> int:
 if __name__ == "__main__":
     if not (fetch_kaggle.DATA_DIR / "articles.csv").exists():
         fetch_kaggle.fetch_articles()
-    limit = int(sys.argv[1]) if len(sys.argv) > 1 else 300
+    limit = int(sys.argv[1]) if len(sys.argv) > 1 else 1200
     provider = HMProvider(fetch_kaggle.DATA_DIR, fetch_kaggle.IMAGE_DIR, limit)
     fetch_kaggle.fetch_images(provider.candidate_ids())
     print(f"imported {import_products(provider)} products")
