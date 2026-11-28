@@ -8,7 +8,6 @@ import {
   Star,
   Undo2,
   UserRound,
-  WifiOff,
   X,
 } from 'lucide-react-native';
 import { useCallback, useRef } from 'react';
@@ -18,7 +17,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Glass } from '@/components/Glass';
 import { STRINGS } from '@/constants/strings';
 import { BUTTON, COLORS, FONTS, RADIUS, SCREEN } from '@/constants/theme';
-import { api, isMockMode } from '@/lib/api';
+import { api } from '@/lib/api';
 import { tagLabel } from '@/lib/format';
 
 import { SwipeCard, type SwipeCardHandle } from './SwipeCard';
@@ -82,12 +81,6 @@ export function SwipeDeck() {
             </Pressable>
           </View>
         </View>
-        {status === 'ready' && isMockMode() && (
-          <View style={styles.mockRow}>
-            <WifiOff size={13} color={COLORS.danger} strokeWidth={2.2} />
-            <Text style={styles.mock}>{STRINGS.mockBanner}</Text>
-          </View>
-        )}
       </View>
 
       <View style={styles.tasteRow} accessibilityLiveRegion="polite">
@@ -179,8 +172,6 @@ const styles = StyleSheet.create({
     textShadowOffset: { width: 3, height: 3 },
     textShadowRadius: 0,
   },
-  mockRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
-  mock: { fontSize: 12, fontFamily: FONTS.semibold, color: COLORS.danger },
   tasteRow: { minHeight: 32, flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6, paddingHorizontal: 22, paddingTop: 8 },
   tasteLabel: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   tasteLabelText: { color: COLORS.text, fontSize: 12, fontFamily: FONTS.bold },
