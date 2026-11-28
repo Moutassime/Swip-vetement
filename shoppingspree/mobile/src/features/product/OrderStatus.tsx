@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -37,6 +38,11 @@ export function OrderStatus({ orderId }: { orderId: number }) {
 
   return (
     <View style={[styles.screen, styles.center]}>
+      <Ionicons
+        name={paid ? 'checkmark-circle' : PENDING.includes(order.status) ? 'time-outline' : 'close-circle'}
+        size={64}
+        color={paid ? COLORS.like : PENDING.includes(order.status) ? COLORS.textMuted : COLORS.dislike}
+      />
       <Text style={[styles.title, { color: paid ? COLORS.like : COLORS.text }]}>{message}</Text>
       <Text style={styles.amount}>{formatPrice(order.amount, order.currency)}</Text>
       <Pressable style={styles.button} onPress={() => router.dismissTo('/')} accessibilityRole="button">
@@ -50,10 +56,10 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLORS.background },
   center: { alignItems: 'center', justifyContent: 'center', gap: 12, padding: 24 },
   title: { fontSize: 24, fontWeight: '800', textAlign: 'center' },
-  amount: { fontSize: 18, color: COLORS.textSecondary },
+  amount: { fontSize: 18, color: COLORS.textMuted },
   button: {
     marginTop: 16,
-    backgroundColor: COLORS.accent,
+    backgroundColor: COLORS.text,
     borderRadius: 999,
     paddingHorizontal: 28,
     paddingVertical: 14,

@@ -1,28 +1,34 @@
 import { Image } from 'expo-image';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { COLORS } from '@/constants/theme';
+import { COLORS, RADIUS } from '@/constants/theme';
 import type { Product } from '@/lib/api';
 import { formatPrice } from '@/lib/format';
 
+/** Photo-first card: full-bleed image, product info over a bottom gradient. */
 export function ProductCardContent({ product }: { product: Product }) {
   return (
     <View style={styles.card}>
       <Image
         source={product.image_url}
-        style={styles.image}
-        contentFit="contain"
-        transition={150}
+        style={StyleSheet.absoluteFill}
+        contentFit="cover"
+        contentPosition="top"
+        transition={200}
+        cachePolicy="memory-disk"
         accessibilityLabel={product.title}
       />
-      <View style={styles.info}>
+      <View style={styles.overlay}>
         <Text style={styles.brand} numberOfLines={1}>
-          {product.brand.toUpperCase()}
+          {product.brand}
         </Text>
         <Text style={styles.title} numberOfLines={2}>
           {product.title}
         </Text>
-        <Text style={styles.price}>{formatPrice(product.price, product.currency)}</Text>
+        <View style={styles.row}>
+          <Text style={styles.price}>{formatPrice(product.price, product.currency)}</Text>
+          <Text style={styles.category}>{product.sub_category}</Text>
+        </View>
       </View>
     </View>
   );
@@ -31,14 +37,40 @@ export function ProductCardContent({ product }: { product: Product }) {
 const styles = StyleSheet.create({
   card: {
     flex: 1,
-    borderRadius: 24,
-    backgroundColor: COLORS.card,
+    borderRadius: RADIUS.card,
+    backgroundColor: COLORS.surface,
     overflow: 'hidden',
-    boxShadow: '0 8px 24px rgba(0,0,0,0.12)',
   },
-  image: { flex: 1, backgroundColor: '#FFFFFF' },
-  info: { padding: 18, gap: 4, borderTopWidth: 1, borderTopColor: COLORS.border },
-  brand: { fontSize: 13, fontWeight: '700', letterSpacing: 1.5, color: COLORS.accent },
-  title: { fontSize: 18, fontWeight: '600', color: COLORS.text },
-  price: { fontSize: 20, fontWeight: '800', color: COLORS.text, marginTop: 4 },
+  overlay: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 0,
+    paddingHorizontal: 22,
+    paddingTop: 72,
+    paddingBottom: 22,
+    gap: 4,
+    experimental_backgroundImage:
+      'linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0.55) 45%, rgba(0,0,0,0.8) 100%)',
+  },
+  brand: {
+    fontSize: 13,
+    fontWeight: '700',
+    letterSpacing: 1.6,
+    textTransform: 'uppercase',
+    color: 'rgba(255,255,255,0.85)',
+  },
+  title: { fontSize: 22, fontWeight: '700', color: '#FFFFFF', letterSpacing: -0.3 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 6 },
+  price: { fontSize: 20, fontWeight: '800', color: '#FFFFFF' },
+  category: {
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#FFFFFF',
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: RADIUS.pill,
+    backgroundColor: 'rgba(255,255,255,0.18)',
+    overflow: 'hidden',
+  },
 });

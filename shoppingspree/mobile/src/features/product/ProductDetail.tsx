@@ -1,3 +1,4 @@
+import Ionicons from '@expo/vector-icons/Ionicons';
 import { Image } from 'expo-image';
 import * as Linking from 'expo-linking';
 import { router } from 'expo-router';
@@ -12,15 +13,17 @@ import {
   Text,
   View,
 } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { STRINGS } from '@/constants/strings';
-import { COLORS } from '@/constants/theme';
+import { COLORS, RADIUS } from '@/constants/theme';
 import { api, type Product } from '@/lib/api';
 import { formatPrice, tagLabel } from '@/lib/format';
 
 export function ProductDetail({ id }: { id: number }) {
   const [product, setProduct] = useState<Product | null>(null);
   const [paying, setPaying] = useState(false);
+  const insets = useSafeAreaInsets();
 
   useEffect(() => {
     api.product(id).then(setProduct, () => undefined);
@@ -51,30 +54,42 @@ export function ProductDetail({ id }: { id: number }) {
         <Image
           source={product.image_url}
           style={styles.image}
-          contentFit="contain"
+          contentFit="cover"
+          contentPosition="top"
+          cachePolicy="memory-disk"
           accessibilityLabel={product.title}
         />
-        <Text style={styles.brand}>{product.brand.toUpperCase()}</Text>
-        <Text style={styles.title}>{product.title}</Text>
-        <Text style={styles.price}>{formatPrice(product.price, product.currency)}</Text>
-        <View style={styles.tags}>
-          {product.tags.map((tag) => (
-            <Text key={tag} style={styles.tag}>
-              {tagLabel(tag)}
-            </Text>
-          ))}
+        <View style={styles.body}>
+          <Text style={styles.brand}>{product.brand}</Text>
+          <Text style={styles.title}>{product.title}</Text>
+          <Text style={styles.price}>{formatPrice(product.price, product.currency)}</Text>
+          <View style={styles.tags}>
+            {product.tags.map((tag) => (
+              <Text key={tag} style={styles.tag}>
+                {tagLabel(tag)}
+              </Text>
+            ))}
+          </View>
         </View>
       </ScrollView>
-      <View style={styles.footer}>
-        <Pressable style={styles.buy} onPress={buy} disabled={paying} accessibilityRole="button">
+      <View style={[styles.footer, { paddingBottom: insets.bottom + 12 }]}>
+        <Pressable
+          style={({ pressed }) => [styles.buy, pressed && styles.pressed]}
+          onPress={buy}
+          disabled={paying}
+          accessibilityRole="button">
           {paying ? (
             <ActivityIndicator color="#FFFFFF" />
           ) : (
-            <Text style={styles.buyText}>{STRINGS.buy}</Text>
+            <>
+              <Ionicons name="bag-handle" size={20} color="#FFFFFF" />
+              <Text style={styles.buyText}>{STRINGS.buy}</Text>
+            </>
           )}
         </Pressable>
-        <Pressable onPress={seeAtMerchant} accessibilityRole="link">
-          <Text style={styles.merchant}>{STRINGS.seeAtMerchant}</Text>
+        <Pressable style={styles.merchant} onPress={seeAtMerchant} accessibilityRole="link">
+          <Text style={styles.merchantText}>{STRINGS.seeAtMerchant}</Text>
+          <Ionicons name="open-outline" size={14} color={COLORS.text} />
         </Pressable>
         <Text style={styles.notice}>{STRINGS.affiliateNotice}</Text>
       </View>
@@ -85,31 +100,50 @@ export function ProductDetail({ id }: { id: number }) {
 const styles = StyleSheet.create({
   loader: { flex: 1 },
   screen: { flex: 1, backgroundColor: COLORS.background },
-  content: { padding: 20, gap: 6 },
-  image: { width: '100%', aspectRatio: 0.85, borderRadius: 20, backgroundColor: '#FFFFFF' },
-  brand: { marginTop: 12, fontSize: 13, fontWeight: '700', letterSpacing: 1.5, color: COLORS.accent },
-  title: { fontSize: 22, fontWeight: '700', color: COLORS.text },
-  price: { fontSize: 22, fontWeight: '800', color: COLORS.text },
-  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 },
+  content: { paddingBottom: 24 },
+  image: { width: '100%', aspectRatio: 3 / 4, backgroundColor: COLORS.border },
+  body: { paddingHorizontal: 20, paddingTop: 18, gap: 6 },
+  brand: {
+    fontSize: 13,
+    fontWeight: '800',
+    letterSpacing: 1.6,
+    textTransform: 'uppercase',
+    color: COLORS.accent,
+  },
+  title: { fontSize: 24, fontWeight: '800', color: COLORS.text, letterSpacing: -0.4 },
+  price: { fontSize: 22, fontWeight: '700', color: COLORS.text, marginTop: 2 },
+  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
   tag: {
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 999,
-    backgroundColor: COLORS.card,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: RADIUS.pill,
+    backgroundColor: COLORS.surface,
     borderWidth: 1,
     borderColor: COLORS.border,
-    color: COLORS.textSecondary,
-    fontSize: 13,
-  },
-  footer: { padding: 20, paddingBottom: 36, gap: 8, borderTopWidth: 1, borderTopColor: COLORS.border },
-  buy: { backgroundColor: COLORS.accent, borderRadius: 999, paddingVertical: 16, alignItems: 'center' },
-  buyText: { color: '#FFFFFF', fontSize: 17, fontWeight: '800' },
-  merchant: {
-    textAlign: 'center',
-    fontSize: 14,
-    fontWeight: '600',
     color: COLORS.text,
-    textDecorationLine: 'underline',
+    fontSize: 13,
+    overflow: 'hidden',
   },
-  notice: { textAlign: 'center', fontSize: 12, color: COLORS.textSecondary },
+  footer: {
+    paddingHorizontal: 20,
+    paddingTop: 14,
+    gap: 10,
+    backgroundColor: COLORS.surface,
+    borderTopWidth: 1,
+    borderTopColor: COLORS.border,
+  },
+  buy: {
+    flexDirection: 'row',
+    gap: 8,
+    backgroundColor: COLORS.text,
+    borderRadius: RADIUS.pill,
+    paddingVertical: 17,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  pressed: { opacity: 0.85 },
+  buyText: { color: '#FFFFFF', fontSize: 17, fontWeight: '800' },
+  merchant: { flexDirection: 'row', gap: 4, alignItems: 'center', justifyContent: 'center' },
+  merchantText: { fontSize: 14, fontWeight: '600', color: COLORS.text },
+  notice: { textAlign: 'center', fontSize: 12, color: COLORS.textMuted },
 });
