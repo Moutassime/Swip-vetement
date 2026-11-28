@@ -1,13 +1,14 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { BadgePercent, ExternalLink, Shirt, ShoppingBag } from 'lucide-react-native';
+import { BadgePercent, ExternalLink, Share2, Shirt, ShoppingBag } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
   Alert,
   Pressable,
   ScrollView,
+  Share,
   StyleSheet,
   Text,
   View,
@@ -17,7 +18,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ProductTile } from '@/components/ProductTile';
 
 import { STRINGS } from '@/constants/strings';
-import { COLORS, FONTS, RADIUS } from '@/constants/theme';
+import { COLORS, FONTS, RADIUS, RAIL_BUTTON } from '@/constants/theme';
 import { api, mediaUrl, type Product } from '@/lib/api';
 import { formatPrice, tagLabel } from '@/lib/format';
 
@@ -49,6 +50,18 @@ export function ProductDetail({ id }: { id: number }) {
     }
   };
   const seeAtMerchant = async () => WebBrowser.openBrowserAsync(await api.outUrl(product.id));
+  const share = () =>
+    Alert.alert('Partager', product.title, [
+      { text: 'Envoyer à un ami', onPress: () => router.push(`/send/${product.id}`) },
+      {
+        text: 'Partager ailleurs',
+        onPress: () =>
+          Share.share({
+            message: `${product.brand} · ${product.title} · ${formatPrice(product.price, product.currency)}, trouvé sur Shopping Spree`,
+          }),
+      },
+      { text: 'Annuler', style: 'cancel' },
+    ]);
 
   return (
     <View style={styles.screen}>
@@ -61,6 +74,13 @@ export function ProductDetail({ id }: { id: number }) {
           cachePolicy="memory-disk"
           accessibilityLabel={product.title}
         />
+        <Pressable
+          style={({ pressed }) => [styles.share, pressed && styles.pressed]}
+          onPress={share}
+          accessibilityRole="button"
+          accessibilityLabel="Partager cet article">
+          <Share2 size={20} color={COLORS.text} strokeWidth={2.2} />
+        </Pressable>
         {/* White sheet rising over the photo. */}
         <View style={styles.sheet}>
           <View style={styles.handle} />
@@ -121,6 +141,7 @@ export function ProductDetail({ id }: { id: number }) {
 }
 
 const styles = StyleSheet.create({
+  share: { ...RAIL_BUTTON, position: 'absolute', top: 14, left: 14 },
   loader: { flex: 1 },
   screen: { flex: 1, backgroundColor: COLORS.sheet },
   content: { flexGrow: 1 },

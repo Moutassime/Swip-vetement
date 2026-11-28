@@ -19,6 +19,15 @@ export type Profile = Person & {
   is_me: boolean;
   friend: boolean;
   likes: Product[];
+  wardrobe: Wardrobe;
+};
+
+/** Deezer-style summary of what this person likes (computed by the API from their likes). */
+export type Wardrobe = {
+  headline: string | null;
+  styles: { label: string; percentage: number }[];
+  top_brands: { brand: string; likes: number }[];
+  colors: { label: string; percentage: number }[];
 };
 
 export type ChatMessage = {

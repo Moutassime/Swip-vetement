@@ -22,6 +22,7 @@ from app.dependencies import CurrentUserId, DbSession
 from app.models import Account, Follow, Message, Product, Swipe
 from app.routers.wardrobe import MAX_PHOTO_BYTES, PHOTO_TYPES
 from app.schemas import ProductOut
+from app.style_stats import Wardrobe, wardrobe
 
 router = APIRouter(tags=["social"])
 
@@ -69,6 +70,7 @@ class ProfileOut(PersonOut):
     is_me: bool
     friend: bool
     likes: list[ProductOut]
+    wardrobe: Wardrobe
 
 
 class SessionOut(BaseModel):
@@ -164,18 +166,20 @@ def _profile(db: Session, account: Account, viewer_id: str) -> ProfileOut:
         .where(Swipe.user_id == account.user_id, Swipe.action.in_(("like", "superlike")))
     )
     count = func.count(Follow.id)
+    all_liked = list(db.scalars(liked))
     return ProfileOut(
         **person.model_dump(),
         bio=account.bio,
         followers=db.scalar(select(count).where(Follow.followee_id == account.user_id)) or 0,
         following=db.scalar(select(count).where(Follow.follower_id == account.user_id)) or 0,
-        likes_count=db.scalar(select(func.count()).select_from(liked.subquery())) or 0,
+        likes_count=len(all_liked),
         is_me=account.user_id == viewer_id,
         friend=person.is_friend,
         likes=[
             ProductOut.model_validate(p)
             for p in db.scalars(liked.order_by(Swipe.id.desc()).limit(GRID_LIMIT))
         ],
+        wardrobe=wardrobe(all_liked),
     )
 
 
