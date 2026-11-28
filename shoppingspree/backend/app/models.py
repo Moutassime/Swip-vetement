@@ -101,3 +101,20 @@ class ShareVote(Base):
     product_id: Mapped[int] = mapped_column(ForeignKey("products.id"))
     voter_id: Mapped[str] = mapped_column(String(64))
     vote: Mapped[str]
+
+
+class WardrobeItem(Base):
+    """A piece the user owns (My Wardrobe). Tags come from the user, not guessed by an AI."""
+
+    __tablename__ = "wardrobe_items"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    image_path: Mapped[str]  # file name under settings.media_dir
+    category: Mapped[str]
+    color: Mapped[str]
+    style: Mapped[str | None]
+    created_at: Mapped[datetime] = mapped_column(default=_now)
+
+    @property
+    def image_url(self) -> str:
+        return f"/media/{self.image_path}"

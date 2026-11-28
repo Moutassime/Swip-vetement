@@ -148,3 +148,33 @@ class VoteIn(BaseModel):
     product_id: int
     vote: Vote
     voter_id: str = Field(min_length=8, max_length=64)
+
+
+class WardrobeItemOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    image_url: str  # path on the API host, e.g. /media/wardrobe/<file>.jpg
+    category: str
+    color: str
+    style: str | None
+
+
+class WardrobeItemPatch(BaseModel):
+    category: str | None = None
+    color: str | None = None
+    style: str | None = None
+
+
+class OutfitOut(BaseModel):
+    items: list[WardrobeItemOut]
+    reasons: list[str]
+
+
+class MissingPieceOut(BaseModel):
+    category: str
+    color: str
+    reason: str
+    new_outfits: int
+    works_with: list[WardrobeItemOut]
+    products: list[ProductOut]  # économique, premium, pour toi (deduplicated)

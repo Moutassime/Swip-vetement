@@ -1,11 +1,11 @@
 import { router } from 'expo-router';
-import { Check } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Chip } from '@/components/Chip';
 import { STRINGS } from '@/constants/strings';
-import { BUTTON, COLORS, FONTS, RADIUS, SCREEN } from '@/constants/theme';
+import { BUTTON, COLORS, FONTS, SCREEN } from '@/constants/theme';
 import { api, type Preferences } from '@/lib/api';
 
 const GENDERS: { value: Preferences['gender']; label: string }[] = [
@@ -30,19 +30,6 @@ const BUDGETS: { value: number | null; label: string }[] = [
   { value: 200, label: '200 €' },
   { value: null, label: STRINGS.budgetAny },
 ];
-
-function Chip({ label, selected, onPress }: { label: string; selected: boolean; onPress: () => void }) {
-  return (
-    <Pressable
-      style={[styles.chip, selected && styles.chipSelected]}
-      onPress={onPress}
-      accessibilityRole="button"
-      accessibilityState={{ selected }}>
-      {selected && <Check size={14} color={COLORS.ink} strokeWidth={3} />}
-      <Text style={[styles.chipText, selected && styles.chipTextSelected]}>{label}</Text>
-    </Pressable>
-  );
-}
 
 /** Gender, categories and budget: hard filters on the feed, editable any time. */
 export function Onboarding() {
@@ -139,20 +126,6 @@ const styles = StyleSheet.create({
   subtitle: { fontSize: 15, fontFamily: FONTS.regular, color: COLORS.textMuted, marginBottom: 8 },
   section: { fontSize: 15, fontFamily: FONTS.extrabold, color: COLORS.text, marginTop: 16 },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: 14,
-    paddingVertical: 9,
-    borderRadius: RADIUS.pill,
-    borderWidth: 1,
-    borderColor: COLORS.glassBorder,
-    backgroundColor: COLORS.glass,
-  },
-  chipSelected: { backgroundColor: COLORS.accent, borderColor: COLORS.accent },
-  chipText: { fontSize: 14, fontFamily: FONTS.semibold, color: COLORS.text },
-  chipTextSelected: { color: COLORS.ink },
   footer: { padding: 20 },
   save: {
     ...BUTTON,

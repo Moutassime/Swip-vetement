@@ -7,24 +7,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { COLORS, FONTS, GLASS_BUTTON, GRADIENTS, PAGE_TITLE, SCREEN } from '@/constants/theme';
 import { api, type Like, type Preferences, type StyleProfile } from '@/lib/api';
 import { tagLabel } from '@/lib/format';
+import { CATEGORY_NAMES, COLOR_NAMES, SWATCHES } from '@/lib/labels';
 
-const SWATCHES: Record<string, string> = {
-  beige: '#D6C6A9', black: '#292824', blue: '#547493', brown: '#785A42',
-  copper: '#A46549', gold: '#B89B58', green: '#748365', grey: '#92918B',
-  lavender: '#A795C1', maroon: '#77404C', mustard: '#B49A45', 'navy blue': '#33475E',
-  olive: '#79805A', orange: '#C47742', pink: '#D7A3A6', purple: '#80648A',
-  red: '#A74F57', silver: '#A5A7A4', white: '#FDFBF5', yellow: '#C1A748',
-};
-const COLOR_NAMES: Record<string, string> = {
-  beige: 'Beige', black: 'Noir', blue: 'Bleu', brown: 'Marron', copper: 'Cuivre', gold: 'Or',
-  green: 'Vert', grey: 'Gris', lavender: 'Lavande', maroon: 'Bordeaux', mustard: 'Moutarde',
-  'navy blue': 'Bleu marine', olive: 'Kaki', orange: 'Orange', pink: 'Rose', purple: 'Violet',
-  red: 'Rouge', silver: 'Argent', white: 'Blanc', yellow: 'Jaune',
-};
-const CATEGORY_NAMES: Record<string, string> = {
-  Topwear: 'Hauts', Bottomwear: 'Bas', Dress: 'Robes', Shoes: 'Chaussures',
-  Sandal: 'Sandales', Bags: 'Sacs', Watches: 'Montres', Eyewear: 'Lunettes', Headwear: 'Casquettes',
-};
 const KIND_NAMES: Record<string, string> = {
   style: 'Style', color: 'Couleur', brand: 'Marque', category: 'Catégorie', type: 'Type', price: 'Budget',
 };

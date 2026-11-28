@@ -1,8 +1,11 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 
+from app.config import settings
 from app.db import Base, engine
 from app.routers import (
     checkout,
@@ -16,6 +19,7 @@ from app.routers import (
     stylist,
     swipes,
     users,
+    wardrobe,
 )
 
 
@@ -39,9 +43,12 @@ for module in (
     stats,
     stylist,
     shares,
+    wardrobe,
 ):
     app.include_router(module.router, prefix="/api/v1")
 app.include_router(shares.page_router)  # /s/{code}: friends' voting page
+Path(settings.media_dir).mkdir(parents=True, exist_ok=True)
+app.mount("/media", StaticFiles(directory=settings.media_dir), name="media")
 
 
 @app.get("/health")

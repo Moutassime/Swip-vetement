@@ -2,6 +2,7 @@
 export const STRINGS = {
   tabSwipe: 'Découvrir',
   tabLikes: 'Favoris',
+  tabWardrobe: 'Dressing',
   appName: 'ShoppingSpree',
   tasteLabel: 'Tes goûts',
   tasteEmpty: 'Swipe pour que l’app apprenne tes goûts',
@@ -13,7 +14,6 @@ export const STRINGS = {
   emptyFeed: 'Tu as tout vu ! Reviens plus tard.',
   apiError: 'Impossible de joindre le serveur. Vérifie EXPO_PUBLIC_API_URL et le Wi-Fi.',
   retry: 'Réessayer',
-  mockBanner: 'Mode démo hors-ligne : serveur injoignable',
   likesTitle: 'Favoris',
   likesEmpty: 'Les pièces que tu gardes apparaîtront ici. Fais glisser à droite celles qui te plaisent.',
   buy: 'Acheter',

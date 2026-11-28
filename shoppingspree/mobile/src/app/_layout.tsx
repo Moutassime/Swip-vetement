@@ -44,6 +44,7 @@ export default function RootLayout() {
         <Stack.Screen name="product/[id]" options={HEADER} />
         <Stack.Screen name="checkout" options={{ presentation: 'modal' }} />
         <Stack.Screen name="onboarding" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="wardrobe-item" options={{ presentation: 'modal' }} />
         <Stack.Screen name="share/[code]" options={HEADER} />
       </Stack>
     </GestureHandlerRootView>

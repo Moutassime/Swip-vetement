@@ -11,3 +11,4 @@ if not SOURCE_DB.exists():
 _copy = Path(tempfile.mkdtemp()) / "test.db"
 shutil.copy(SOURCE_DB, _copy)
 os.environ["DATABASE_URL"] = f"sqlite:///{_copy}"
+os.environ["MEDIA_DIR"] = str(_copy.parent / "media")

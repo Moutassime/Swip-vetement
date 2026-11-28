@@ -1,8 +1,6 @@
 import * as Crypto from 'expo-crypto';
 import * as SecureStore from 'expo-secure-store';
 
-import { mockApi } from './mockApi';
-
 export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:8000';
 
 export type Product = {
@@ -59,6 +57,25 @@ export type Preferences = {
   categories: string[];
 };
 
+/** A piece the user owns; image_url is a path on the API host (see mediaUrl). */
+export type WardrobeItem = {
+  id: number;
+  image_url: string;
+  category: string;
+  color: string;
+  style: string | null;
+};
+export type WardrobeTags = { category: string; color: string; style: string | null };
+export type Outfit = { items: WardrobeItem[]; reasons: string[] };
+export type MissingPiece = {
+  category: string;
+  color: string;
+  reason: string;
+  new_outfits: number;
+  works_with: WardrobeItem[];
+  products: Product[];
+};
+
 export type StylistAnswer = { reply: string; products: Product[] };
 
 export type SharedItem = Product & { likes: number; dislikes: number };
@@ -88,24 +105,27 @@ export function getUserId(): Promise<string> {
 }
 
 const TIMEOUT_MS = 4000;
-// Demo fallback: forced with EXPO_PUBLIC_MOCK=1, or switched on once the server is unreachable.
-let mockMode = process.env.EXPO_PUBLIC_MOCK === '1';
-export const isMockMode = () => mockMode;
+const UPLOAD_TIMEOUT_MS = 30000;
 
-class NetworkError extends Error {}
+export const mediaUrl = (path: string) => `${API_URL}${path}`;
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const upload = init?.body instanceof FormData;
+  const timer = setTimeout(() => controller.abort(), upload ? UPLOAD_TIMEOUT_MS : TIMEOUT_MS);
   let res: Response;
   try {
     res = await fetch(`${API_URL}/api/v1${path}`, {
       ...init,
       signal: controller.signal,
-      headers: { 'Content-Type': 'application/json', 'X-User-Id': await getUserId() },
+      // FormData sets its own multipart boundary header.
+      headers: {
+        ...(upload ? {} : { 'Content-Type': 'application/json' }),
+        'X-User-Id': await getUserId(),
+      },
     });
   } catch {
-    throw new NetworkError('server unreachable');
+    throw new Error('Impossible de joindre l’API. Vérifie son adresse et le Wi-Fi.');
   } finally {
     clearTimeout(timer);
   }
@@ -160,35 +180,28 @@ const backendApi = {
       json({ product_id: productId, return_url: returnUrl }),
     ),
   order: (id: number) => request<Order>(`/orders/${id}`),
+  wardrobe: () => request<WardrobeItem[]>('/wardrobe'),
+  addWardrobeItem: (photoUri: string, tags: WardrobeTags) => {
+    const form = new FormData();
+    const type = photoUri.toLowerCase().endsWith('.png') ? 'image/png' : 'image/jpeg';
+    // React Native's FormData takes a { uri, name, type } file descriptor.
+    form.append('photo', { uri: photoUri, name: `piece.${type.slice(6)}`, type } as unknown as Blob);
+    form.append('category', tags.category);
+    form.append('color', tags.color);
+    if (tags.style) form.append('style', tags.style);
+    return request<WardrobeItem>('/wardrobe', { method: 'POST', body: form });
+  },
+  updateWardrobeItem: (id: number, tags: WardrobeTags) =>
+    request<WardrobeItem>(`/wardrobe/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ ...tags, style: tags.style ?? '' }),
+    }),
+  deleteWardrobeItem: (id: number) => request<void>(`/wardrobe/${id}`, { method: 'DELETE' }),
+  outfits: (style: string | null, skip: number) =>
+    request<Outfit[]>(`/wardrobe/outfits?limit=1&skip=${skip}${style ? `&style=${style}` : ''}`),
+  missingPieces: () => request<MissingPiece[]>('/wardrobe/missing'),
   /** Tracked redirect: the backend logs the click, then sends the browser to the merchant. */
   outUrl: async (id: number) => `${API_URL}/api/v1/out/${id}?user_id=${await getUserId()}`,
 };
 
-type Api = typeof backendApi;
-
-/** Each call goes to the backend; on a network failure the app switches to mock mode for good. */
-function withMockFallback<K extends keyof Api>(name: K): Api[K] {
-  const call = async (...args: unknown[]) => {
-    const pick = (source: Api) => source[name] as (...a: unknown[]) => Promise<unknown>;
-    if (mockMode) return pick(mockApi)(...args);
-    try {
-      return await pick(backendApi)(...args);
-    } catch (e) {
-      if (!(e instanceof NetworkError)) throw e;
-      mockMode = true;
-      return pick(mockApi)(...args);
-    }
-  };
-  return call as Api[K];
-}
-
-const names = Object.keys(backendApi) as (keyof Api)[];
-
-export const api = Object.fromEntries(
-  names.map((name) => [
-    name,
-    name === 'outUrl'
-      ? (id: number) => (mockMode ? mockApi.outUrl(id) : backendApi.outUrl(id))
-      : withMockFallback(name),
-  ]),
-) as Api;
+export const api = backendApi;
