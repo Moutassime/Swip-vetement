@@ -95,7 +95,7 @@ def create_cart_checkout(
     except mollie.MollieNotConfiguredError as e:
         order.status = "failed"
         db.commit()
-        raise HTTPException(503, "Paiement indisponible : MOLLIE_API_KEY manquante") from e
+        raise HTTPException(503, f"Paiement indisponible : {e}") from e
     except httpx.HTTPError as e:
         order.status = "failed"
         db.commit()
@@ -136,7 +136,7 @@ def create_checkout(
     except mollie.MollieNotConfiguredError as e:
         order.status = "failed"
         db.commit()
-        raise HTTPException(503, "Paiement indisponible : MOLLIE_API_KEY manquante") from e
+        raise HTTPException(503, f"Paiement indisponible : {e}") from e
     except httpx.HTTPError as e:
         order.status = "failed"
         db.commit()

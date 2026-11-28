@@ -7,7 +7,7 @@ VENV := $(BACKEND)/.venv
 # Mac LAN IP (Wi-Fi first, then Ethernet), so the phone can reach the API.
 IP := $(shell ipconfig getifaddr en0 2>/dev/null || ipconfig getifaddr en1 2>/dev/null || echo localhost)
 
-.PHONY: dev setup backend mobile test reset-db demo clean
+.PHONY: dev setup backend mobile test reset-db demo clean mollie-check mollie-pay
 
 dev: setup
 	@echo "API : http://$(IP):8000  (docs : http://$(IP):8000/docs)"
@@ -28,7 +28,7 @@ $(BACKEND)/shoppingspree.db: $(BACKEND)/app/providers.py $(BACKEND)/scripts/impo
 
 $(BACKEND)/.env:
 	cp $(BACKEND)/.env.example $@
-	@echo ">> backend/.env : MOLLIE_API_KEY (achat), optionnelle"
+	@echo ">> backend/.env : MOLLIE_API_KEY (achat), optionnelle. Vérifie-la avec : make mollie-check"
 
 $(MOBILE)/node_modules:
 	cd $(MOBILE) && npm install
@@ -51,6 +51,14 @@ reset-db:
 # Fictional users, friends and chats for the jury: log in as demo / demo1234.
 demo: | $(VENV)
 	cd $(BACKEND) && .venv/bin/python scripts/seed_demo.py
+
+# Is the Mollie test key ready? Key present, test mode, at least one payment method enabled.
+mollie-check: | $(VENV) $(BACKEND)/.env
+	cd $(BACKEND) && .venv/bin/python scripts/mollie_check.py
+
+# Same check, then creates a 1.00 EUR test payment and prints its page.
+mollie-pay: | $(VENV) $(BACKEND)/.env
+	cd $(BACKEND) && .venv/bin/python scripts/mollie_check.py --pay
 
 clean:
 	rm -rf $(VENV) $(BACKEND)/shoppingspree.db $(MOBILE)/node_modules

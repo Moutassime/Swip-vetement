@@ -14,6 +14,11 @@ Scanner le QR code avec Expo Go. `Ctrl+C` arrête tout. Autres cibles : `make te
 **Clé optionnelle** dans `backend/.env`, puis relancer `make` :
 - `MOLLIE_API_KEY=test_…` (dashboard Mollie > Developers > API keys) : paiement du panier. Sans clé, le catalogue et le panier fonctionnent, mais le paiement est indisponible.
 
+**Paiements de test Mollie** (pas à pas dans [MOLLIE.md](MOLLIE.md)) : `make mollie-check` dit si la clé est acceptée, en mode test, et quels moyens de paiement sont actifs
+(il en faut au moins un dans le dashboard, sinon la création du paiement échoue). `make mollie-pay` crée en plus un paiement de test de 1,00 €
+et affiche sa page. En mode test, aucun argent ne bouge : pour la plupart des moyens de paiement, la page Mollie laisse choisir l'issue (payé, échoué, annulé, expiré).
+Une clé `live_…` est refusée, parce que les prix du catalogue de démo sont fictifs.
+
 Le panier ajoute ses tables automatiquement au démarrage. `make reset-db` efface la base locale avant de réimporter le catalogue : ne l'utilise pas pour une simple mise à jour.
 
 L'adresse IP : `ipconfig getifaddr en0` sur Mac. Si le téléphone n'atteint pas l'API, ouvrir

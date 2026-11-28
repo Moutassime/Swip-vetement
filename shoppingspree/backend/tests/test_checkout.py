@@ -52,3 +52,12 @@ def test_checkout_rejects_foreign_return_url(fake_mollie: dict[str, Any]) -> Non
             headers=HEADERS,
         )
         assert r.status_code == 422
+
+
+def test_live_key_is_refused_by_default() -> None:
+    mollie.check_key("test_abc", allow_live=False)
+    mollie.check_key("live_abc", allow_live=True)
+    with pytest.raises(mollie.MollieNotConfiguredError):
+        mollie.check_key("live_abc", allow_live=False)
+    with pytest.raises(mollie.MollieNotConfiguredError):
+        mollie.check_key("", allow_live=False)
