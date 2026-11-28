@@ -10,16 +10,13 @@ const ICON_STROKE = 2.2;
 export default function TabsLayout() {
   return (
     <Tabs
+      // The menu on the swipe screen replaces the tab bar; back goes to the previous screen.
+      backBehavior="history"
       screenOptions={{
         headerShown: false,
         tabBarActiveTintColor: COLORS.accent,
         tabBarInactiveTintColor: 'rgba(255,255,255,0.6)',
-        tabBarStyle: {
-          backgroundColor: COLORS.tabBar,
-          borderTopWidth: 1,
-          borderTopColor: 'rgba(255,255,255,0.12)',
-          elevation: 0,
-        },
+        tabBarStyle: { display: 'none' },
         tabBarLabelStyle: { fontSize: 11, fontFamily: FONTS.semibold, letterSpacing: 0.2 },
       }}>
       <Tabs.Screen

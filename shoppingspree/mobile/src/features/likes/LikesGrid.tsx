@@ -5,6 +5,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { Alert, FlatList, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { BackButton } from '@/components/BackButton';
 import { STRINGS } from '@/constants/strings';
 import { COLORS, FONTS, GRADIENTS, PAGE_TITLE, RADIUS, SCREEN } from '@/constants/theme';
 import { api, type Like, type LikeFilters } from '@/lib/api';
@@ -160,6 +161,7 @@ export function LikesGrid() {
     <SafeAreaView style={styles.screen} edges={['top']}>
       <View style={styles.header}>
         <View style={styles.headerRow}>
+          <BackButton />
           <Text style={styles.title}>{STRINGS.likesTitle}</Text>
           {hasLikes && (
             <View style={styles.headerActions}>
@@ -260,9 +262,9 @@ export function LikesGrid() {
 const styles = StyleSheet.create({
   screen: SCREEN,
   header: { paddingHorizontal: 20, paddingTop: 22, paddingBottom: 4, gap: 8 },
-  headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  headerRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   headerActions: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  title: PAGE_TITLE,
+  title: { ...PAGE_TITLE, flex: 1 },
   shareButton: {
     flexDirection: 'row',
     alignItems: 'center',

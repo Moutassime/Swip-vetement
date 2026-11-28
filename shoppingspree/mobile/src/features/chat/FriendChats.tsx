@@ -4,6 +4,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { Alert, FlatList, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { BackButton } from '@/components/BackButton';
 import { COLORS, FONTS, GRADIENTS, PAGE_TITLE, RADIUS, SCREEN } from '@/constants/theme';
 import { api, isMockMode, type ChatProfile, type Friend } from '@/lib/api';
 
@@ -76,6 +77,7 @@ export function FriendChats() {
     <SafeAreaView style={styles.screen} edges={['top']}>
       <View style={styles.header}>
         <View style={styles.titleRow}>
+          <BackButton />
           <Text style={styles.title}>Chat</Text>
           <Pressable
             style={({ pressed }) => [styles.addButton, pressed && styles.pressed]}
@@ -242,7 +244,7 @@ const styles = StyleSheet.create({
     flex: 1,
     borderRadius: 25,
     borderWidth: 3,
-    borderColor: '#2E0F66',
+    borderColor: COLORS.ink,
     alignItems: 'center',
     justifyContent: 'center',
   },

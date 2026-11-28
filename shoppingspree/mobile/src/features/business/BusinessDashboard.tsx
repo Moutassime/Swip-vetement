@@ -5,6 +5,7 @@ import { useCallback, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { BackButton } from '@/components/BackButton';
 import { COLORS, FONTS, PAGE_TITLE, RADIUS, SCREEN } from '@/constants/theme';
 import { api, type BusinessStats } from '@/lib/api';
 import { formatPrice } from '@/lib/format';
@@ -66,6 +67,7 @@ export function BusinessDashboard() {
     <SafeAreaView style={styles.screen} edges={['top']}>
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.header}>
+          <BackButton />
           <Text style={styles.eyebrow}>SHOPPING SPREE · BUSINESS</Text>
           <Text style={styles.title}>La valeur des clics</Text>
           <Text style={styles.subtitle}>Un aperçu du potentiel d’affiliation de la sélection.</Text>

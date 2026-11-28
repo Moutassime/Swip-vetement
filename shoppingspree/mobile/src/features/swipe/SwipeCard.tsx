@@ -1,23 +1,22 @@
 import * as Haptics from 'expo-haptics';
-import { Heart, Star, X, type LucideIcon } from 'lucide-react-native';
 import { useEffect, useImperativeHandle, type Ref } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, {
+  Easing,
   interpolate,
   useAnimatedReaction,
   useAnimatedStyle,
   useDerivedValue,
   useReducedMotion,
   useSharedValue,
-  withSequence,
+  withRepeat,
   withSpring,
   withTiming,
   type SharedValue,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { Glass } from '@/components/Glass';
 import { STRINGS } from '@/constants/strings';
 import { COLORS, RADIUS } from '@/constants/theme';
 import type { Product, SwipeAction } from '@/lib/api';
@@ -25,42 +24,36 @@ import type { Product, SwipeAction } from '@/lib/api';
 import { ProductCardContent } from './ProductCardContent';
 import { swipeProgress, swipeZone, ZONE } from './swipeMotion';
 
-type Kind = 'like' | 'nope' | 'super';
-
-const FEEDBACK: Record<Kind, { icon: LucideIcon; color: string; fill: boolean }> = {
-  like: { icon: Heart, color: COLORS.like, fill: true },
-  nope: { icon: X, color: COLORS.dislike, fill: false },
-  super: { icon: Star, color: COLORS.superlike, fill: true },
-};
-
-/** Small glass bubble with the action icon: fades and grows with the drag. */
-function ActionFeedback({
-  kind,
+/** Giant translucent emoji behind the card, bobbing; shows on the side the card uncovers. */
+function SideEmoji({
+  emoji,
+  side,
   progress,
-  pop,
   reduceMotion,
 }: {
-  kind: Kind;
+  emoji: string;
+  side: 'left' | 'right';
   progress: SharedValue<number>;
-  /** 1 right after the drag crosses the threshold, springs back to 0. */
-  pop: SharedValue<number>;
   reduceMotion: boolean;
 }) {
-  const { icon: Icon, color, fill } = FEEDBACK[kind];
-  const style = useAnimatedStyle(() => {
-    const p = progress.get();
-    if (reduceMotion) return { opacity: p };
-    return {
-      opacity: p,
-      transform: [{ scale: interpolate(p, [0, 1], [0.6, 1]) * (1 + 0.12 * pop.get()) }],
-    };
-  });
+  const bob = useSharedValue(0);
+  useEffect(() => {
+    if (reduceMotion) return;
+    bob.set(withRepeat(withTiming(1, { duration: 1100, easing: Easing.inOut(Easing.sin) }), -1, true));
+  }, [bob, reduceMotion]);
+  const style = useAnimatedStyle(() => ({
+    opacity: progress.get() * 0.9,
+    transform: [
+      { translateY: interpolate(bob.get(), [0, 1], [-14, 14]) },
+      { scale: interpolate(progress.get(), [0, 1], [0.7, 1]) },
+    ],
+  }));
   return (
-    <Animated.View style={[styles.feedback, style]} pointerEvents="none">
-      <Glass style={styles.bubble}>
-        <Icon size={34} color={color} fill={fill ? color : 'none'} strokeWidth={fill ? 2 : 3} />
-      </Glass>
-    </Animated.View>
+    <Animated.Text
+      style={[styles.emoji, side === 'left' ? styles.emojiLeft : styles.emojiRight, style]}
+      pointerEvents="none">
+      {emoji}
+    </Animated.Text>
   );
 }
 
@@ -76,19 +69,12 @@ type Props = {
 export type SwipeCardHandle = { swipe: (action: SwipeAction) => void };
 
 const SWIPE_VELOCITY = 800;
-const BEHIND_SCALE = 0.94;
 
 export function SwipeCard({ product, isTop, onSwiped, onOpen, ref }: Props) {
   const { width, height } = useWindowDimensions();
   const threshold = width * 0.28;
   const tx = useSharedValue(0);
   const ty = useSharedValue(0);
-  const scale = useSharedValue(isTop ? 1 : BEHIND_SCALE);
-
-  // Same instance moves from behind to top (stable key), so it grows instead of remounting.
-  useEffect(() => {
-    scale.set(withSpring(isTop ? 1 : BEHIND_SCALE, { damping: 18, stiffness: 180 }));
-  }, [isTop, scale]);
 
   const finish = (action: SwipeAction) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -131,63 +117,70 @@ export function SwipeCard({ product, isTop, onSwiped, onOpen, ref }: Props) {
     },
   });
 
-    const reduceMotion = useReducedMotion();
+  const reduceMotion = useReducedMotion();
   const progress = useDerivedValue(() => swipeProgress(tx.get(), ty.get(), threshold));
   const likeP = useDerivedValue(() => progress.get().like);
   const nopeP = useDerivedValue(() => progress.get().nope);
-  const superP = useDerivedValue(() => progress.get().super);
-  const pop = useSharedValue(0);
 
   const tick = () => Haptics.selectionAsync();
 
-  // Crossing the threshold: bubble pops, haptic tick.
+  // Crossing the threshold: haptic tick.
   useAnimatedReaction(
     () => swipeZone(tx.get(), ty.get(), threshold),
     (zone, previous) => {
       if (zone === previous || zone === ZONE.none || !isTop) return;
       scheduleOnRN(tick);
-      if (reduceMotion) return;
-      pop.set(withSequence(withTiming(1, { duration: 100 }), withSpring(0, { damping: 12, stiffness: 240 })));
     },
   );
 
-const cardStyle = useAnimatedStyle(() => ({
+  // The next card waits full-size underneath (no scale), so dragging reveals it as it is.
+  const cardStyle = useAnimatedStyle(() => ({
     transform: [
       { translateX: tx.get() },
-      { translateY: ty.get() + interpolate(scale.get(), [BEHIND_SCALE, 1], [16, 0]) },
-      { rotate: `${interpolate(tx.get(), [-width, 0, width], [-12, 0, 12])}deg` },
-      { scale: scale.get() },
+      { translateY: ty.get() },
+      {
+        rotate: `${interpolate(tx.get(), [-width, 0, width], [-12, 0, 12])}deg`,
+      },
     ],
   }));
+  // Border glows in the colour of the action being dragged toward.
+  const glowStyle = useAnimatedStyle(() => {
+    const { like, nope, super: sup } = progress.get();
+    const max = Math.max(like, nope, sup);
+    const color = max === sup ? COLORS.superlike : max === like ? COLORS.like : COLORS.dislike;
+    return { opacity: max, borderColor: color, shadowColor: color };
+  });
 
   return (
-    <GestureDetector gesture={pan}>
-      <Animated.View
-        style={[StyleSheet.absoluteFill, styles.card, cardStyle]}
-        pointerEvents={isTop ? 'auto' : 'none'}
-        accessibilityElementsHidden={!isTop}>
-        <Pressable
-          style={styles.fill}
-          onPress={onOpen}
-          accessibilityRole="button"
-          accessibilityHint={STRINGS.details}
-          accessibilityActions={[
-            { name: 'like', label: STRINGS.like },
-            { name: 'dislike', label: STRINGS.dislike },
-            { name: 'superlike', label: STRINGS.superlike },
-          ]}
-          onAccessibilityAction={(e) => flyOut(e.nativeEvent.actionName as SwipeAction)}>
-          <ProductCardContent product={product} />
-        </Pressable>
-        {isTop && (
-          <>
-            <ActionFeedback kind="like" progress={likeP} pop={pop} reduceMotion={reduceMotion} />
-            <ActionFeedback kind="nope" progress={nopeP} pop={pop} reduceMotion={reduceMotion} />
-            <ActionFeedback kind="super" progress={superP} pop={pop} reduceMotion={reduceMotion} />
-          </>
-        )}
-      </Animated.View>
-    </GestureDetector>
+    <>
+      {isTop && (
+        <>
+          <SideEmoji emoji="🤩" side="left" progress={likeP} reduceMotion={reduceMotion} />
+          <SideEmoji emoji="😭" side="right" progress={nopeP} reduceMotion={reduceMotion} />
+        </>
+      )}
+      <GestureDetector gesture={pan}>
+        <Animated.View
+          style={[StyleSheet.absoluteFill, styles.card, cardStyle]}
+          pointerEvents={isTop ? 'auto' : 'none'}
+          accessibilityElementsHidden={!isTop}>
+          <Pressable
+            style={styles.fill}
+            onPress={onOpen}
+            accessibilityRole="button"
+            accessibilityHint={STRINGS.details}
+            accessibilityActions={[
+              { name: 'like', label: STRINGS.like },
+              { name: 'dislike', label: STRINGS.dislike },
+              { name: 'superlike', label: STRINGS.superlike },
+            ]}
+            onAccessibilityAction={(e) => flyOut(e.nativeEvent.actionName as SwipeAction)}>
+            <ProductCardContent product={product} />
+          </Pressable>
+          {isTop && <Animated.View style={[styles.glow, glowStyle]} pointerEvents="none" />}
+        </Animated.View>
+      </GestureDetector>
+    </>
   );
 }
 
@@ -201,6 +194,19 @@ const styles = StyleSheet.create({
     elevation: 8,
   },
   fill: { flex: 1 },
-  feedback: { position: 'absolute', top: '30%', alignSelf: 'center' },
-  bubble: { width: 84, height: 84, borderRadius: 42, alignItems: 'center', justifyContent: 'center' },
+  glow: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    borderRadius: RADIUS.card,
+    borderWidth: 3,
+    shadowOpacity: 0.9,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 0 },
+  },
+  emoji: { position: 'absolute', top: '22%', fontSize: 190 },
+  emojiLeft: { left: -40 },
+  emojiRight: { right: -40 },
 });

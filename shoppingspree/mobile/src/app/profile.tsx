@@ -161,7 +161,7 @@ const styles = StyleSheet.create({
     flex: 1,
     borderRadius: 35,
     borderWidth: 3,
-    borderColor: '#3A1478',
+    borderColor: COLORS.ink,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: COLORS.purple,
