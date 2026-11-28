@@ -6,6 +6,7 @@ export const COLORS = {
   accent: '#FF3D6E',
   like: '#12B76A',
   dislike: '#F04438',
+  superlike: '#2E90FA',
   border: '#ECEAE6',
 } as const;
 

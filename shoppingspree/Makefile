@@ -7,7 +7,7 @@ VENV := $(BACKEND)/.venv
 # Mac LAN IP (Wi-Fi first, then Ethernet), so the phone can reach the API.
 IP := $(shell ipconfig getifaddr en0 2>/dev/null || ipconfig getifaddr en1 2>/dev/null || echo localhost)
 
-.PHONY: dev setup backend mobile test clean
+.PHONY: dev setup backend mobile test reset-db clean
 
 dev: setup
 	@echo "API : http://$(IP):8000  (docs : http://$(IP):8000/docs)"
@@ -27,7 +27,7 @@ $(BACKEND)/shoppingspree.db: | $(VENV)
 
 $(BACKEND)/.env:
 	cp $(BACKEND)/.env.example $@
-	@echo ">> Mets ta clé Mollie test_... dans $(BACKEND)/.env pour activer l'achat"
+	@echo ">> backend/.env : MOLLIE_API_KEY (achat), optionnelle"
 
 $(MOBILE)/node_modules:
 	cd $(MOBILE) && npm install
@@ -41,6 +41,11 @@ mobile:
 test:
 	cd $(BACKEND) && .venv/bin/pytest -q && .venv/bin/ruff check .
 	cd $(MOBILE) && npx tsc --noEmit && npx expo lint
+
+# New tables/columns (no migrations in the hackathon): rebuild the SQLite file.
+reset-db:
+	rm -f $(BACKEND)/shoppingspree.db
+	cd $(BACKEND) && .venv/bin/python scripts/import_kaggle.py
 
 clean:
 	rm -rf $(VENV) $(BACKEND)/shoppingspree.db $(MOBILE)/node_modules

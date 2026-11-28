@@ -19,9 +19,23 @@ export type Product = {
   tags: string[];
 };
 
-export type SwipeAction = 'like' | 'dislike';
+export type SwipeAction = 'like' | 'dislike' | 'superlike';
 
-type Feed = { products: Product[]; taste: string[] };
+export type Feed = { products: Product[]; taste: string[] };
+
+/** A liked product; price_at_like is set only when the price dropped since the like. */
+export type Like = Product & { superliked: boolean; price_at_like: number | null };
+
+export type Preferences = {
+  gender: 'Men' | 'Women' | null;
+  budget_max: number | null;
+  categories: string[];
+};
+
+export type StylistAnswer = { reply: string; products: Product[] };
+
+export type SharedItem = Product & { likes: number; dislikes: number };
+export type ShareDetail = { code: string; url: string; items: SharedItem[] };
 
 export type Order = {
   id: number;
@@ -75,21 +89,37 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return (await res.json()) as T;
 }
 
+const json = (body: unknown): RequestInit => ({ method: 'POST', body: JSON.stringify(body) });
+
 const backendApi = {
   feed: (exclude: number[]) => request<Feed>(`/feed?limit=10&exclude=${exclude.join(',')}`),
-  swipe: (productId: number, action: SwipeAction) =>
-    request<{ taste: string[] }>('/swipes', {
-      method: 'POST',
-      body: JSON.stringify({ product_id: productId, action }),
-    }),
-  likes: () => request<Product[]>('/likes'),
+  swipe: (productId: number, action: SwipeAction, dwellMs?: number) =>
+    request<{ taste: string[] }>(
+      '/swipes',
+      json({ product_id: productId, action, dwell_ms: dwellMs }),
+    ),
+  undo: () => request<{ product: Product; taste: string[] }>('/swipes/last', { method: 'DELETE' }),
+  likes: () => request<Like[]>('/likes'),
+  priceDrops: () => request<Like[]>('/likes/price-drops'),
+  /** Demo only: discounts a couple of liked items so the alert can be shown live. */
+  simulatePriceDrop: () => request<Like[]>('/likes/price-drops/simulate', { method: 'POST' }),
   product: (id: number) => request<Product>(`/products/${id}`),
+  completeLook: (id: number) => request<Product[]>(`/products/${id}/complete-look`),
+  preferences: () => request<Preferences & { onboarded: boolean }>('/users/me'),
+  savePreferences: (prefs: Preferences) =>
+    request<Preferences & { onboarded: boolean }>('/users/me', {
+      method: 'PUT',
+      body: JSON.stringify(prefs),
+    }),
+  stylist: (message: string) => request<StylistAnswer>('/stylist', json({ message })),
+  share: () => request<{ code: string; url: string }>('/shares', json({})),
+  shareDetail: (code: string) => request<ShareDetail>(`/shares/${code}`),
   /** Mollie direct purchase: returns the hosted payment page to open in the browser. */
   checkout: (productId: number, returnUrl: string) =>
-    request<{ order_id: number; checkout_url: string }>('/checkout', {
-      method: 'POST',
-      body: JSON.stringify({ product_id: productId, return_url: returnUrl }),
-    }),
+    request<{ order_id: number; checkout_url: string }>(
+      '/checkout',
+      json({ product_id: productId, return_url: returnUrl }),
+    ),
   order: (id: number) => request<Order>(`/orders/${id}`),
   /** Tracked redirect: the backend logs the click, then sends the browser to the merchant. */
   outUrl: async (id: number) => `${API_URL}/api/v1/out/${id}?user_id=${await getUserId()}`,
@@ -113,12 +143,13 @@ function withMockFallback<K extends keyof Api>(name: K): Api[K] {
   return call as Api[K];
 }
 
-export const api: Api = {
-  feed: withMockFallback('feed'),
-  swipe: withMockFallback('swipe'),
-  likes: withMockFallback('likes'),
-  product: withMockFallback('product'),
-  checkout: withMockFallback('checkout'),
-  order: withMockFallback('order'),
-  outUrl: (id) => (mockMode ? mockApi.outUrl(id) : backendApi.outUrl(id)),
-};
+const names = Object.keys(backendApi) as (keyof Api)[];
+
+export const api = Object.fromEntries(
+  names.map((name) => [
+    name,
+    name === 'outUrl'
+      ? (id: number) => (mockMode ? mockApi.outUrl(id) : backendApi.outUrl(id))
+      : withMockFallback(name),
+  ]),
+) as Api;

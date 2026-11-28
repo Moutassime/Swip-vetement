@@ -14,6 +14,11 @@ export default function RootLayout() {
           options={{ headerShown: true, title: '', headerBackButtonDisplayMode: 'minimal' }}
         />
         <Stack.Screen name="checkout" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="onboarding" options={{ presentation: 'modal' }} />
+        <Stack.Screen
+          name="share/[code]"
+          options={{ headerShown: true, title: '', headerBackButtonDisplayMode: 'minimal' }}
+        />
       </Stack>
     </GestureHandlerRootView>
   );

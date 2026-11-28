@@ -1,24 +1,42 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
-import { NativeTabs } from 'expo-router/native-tabs';
+import { Tabs } from 'expo-router/js-tabs';
+import { Flame, Heart, Sparkles } from 'lucide-react-native';
 
 import { STRINGS } from '@/constants/strings';
 import { COLORS } from '@/constants/theme';
 
+const ICON_SIZE = 22;
+
 export default function TabsLayout() {
   return (
-    <NativeTabs tintColor={COLORS.accent} backgroundColor={COLORS.surface}>
-      <NativeTabs.Trigger name="index">
-        <NativeTabs.Trigger.Label>{STRINGS.tabSwipe}</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon
-          src={<NativeTabs.Trigger.VectorIcon family={Ionicons} name="flame" />}
-        />
-      </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="likes">
-        <NativeTabs.Trigger.Label>{STRINGS.tabLikes}</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon
-          src={<NativeTabs.Trigger.VectorIcon family={Ionicons} name="heart" />}
-        />
-      </NativeTabs.Trigger>
-    </NativeTabs>
+    <Tabs
+      screenOptions={{
+        headerShown: false,
+        tabBarActiveTintColor: COLORS.accent,
+        tabBarInactiveTintColor: COLORS.textMuted,
+        tabBarStyle: { backgroundColor: COLORS.surface, borderTopColor: COLORS.border },
+        tabBarLabelStyle: { fontSize: 11, fontWeight: '600' },
+      }}>
+      <Tabs.Screen
+        name="index"
+        options={{
+          title: STRINGS.tabSwipe,
+          tabBarIcon: ({ color }) => <Flame size={ICON_SIZE} color={color} strokeWidth={2.2} />,
+        }}
+      />
+      <Tabs.Screen
+        name="stylist"
+        options={{
+          title: STRINGS.tabStylist,
+          tabBarIcon: ({ color }) => <Sparkles size={ICON_SIZE} color={color} strokeWidth={2.2} />,
+        }}
+      />
+      <Tabs.Screen
+        name="likes"
+        options={{
+          title: STRINGS.tabLikes,
+          tabBarIcon: ({ color }) => <Heart size={ICON_SIZE} color={color} strokeWidth={2.2} />,
+        }}
+      />
+    </Tabs>
   );
 }

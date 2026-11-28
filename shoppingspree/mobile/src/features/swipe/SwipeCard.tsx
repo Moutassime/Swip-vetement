@@ -1,6 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { useEffect, useImperativeHandle, type Ref } from 'react';
-import { StyleSheet, Text, useWindowDimensions } from 'react-native';
+import { Star } from 'lucide-react-native';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, {
   Extrapolation,
@@ -25,14 +26,15 @@ type Props = {
   /** Only the top card is draggable; the one behind waits, scaled down. */
   isTop: boolean;
   onSwiped: (action: SwipeAction) => void;
+  onOpen: () => void;
   ref?: Ref<SwipeCardHandle>;
 };
 
 const SWIPE_VELOCITY = 800;
 const BEHIND_SCALE = 0.94;
 
-export function SwipeCard({ product, isTop, onSwiped, ref }: Props) {
-  const { width } = useWindowDimensions();
+export function SwipeCard({ product, isTop, onSwiped, onOpen, ref }: Props) {
+  const { width, height } = useWindowDimensions();
   const threshold = width * 0.28;
   const tx = useSharedValue(0);
   const ty = useSharedValue(0);
@@ -48,16 +50,20 @@ export function SwipeCard({ product, isTop, onSwiped, ref }: Props) {
     onSwiped(action);
   };
 
-  const flyOut = (direction: 1 | -1) => {
+  const flyOut = (action: SwipeAction) => {
     'worklet';
-    tx.set(
-      withTiming(direction * width * 1.5, { duration: 220 }, (done) => {
-        if (done) scheduleOnRN(finish, direction === 1 ? 'like' : 'dislike');
-      }),
-    );
+    const done = (finished?: boolean) => {
+      'worklet';
+      if (finished) scheduleOnRN(finish, action);
+    };
+    if (action === 'superlike') {
+      ty.set(withTiming(-height * 1.2, { duration: 260 }, done));
+    } else {
+      tx.set(withTiming((action === 'like' ? 1 : -1) * width * 1.5, { duration: 220 }, done));
+    }
   };
 
-  useImperativeHandle(ref, () => ({ swipe: (action) => flyOut(action === 'like' ? 1 : -1) }));
+  useImperativeHandle(ref, () => ({ swipe: (action) => flyOut(action) }));
 
   const pan = usePanGesture({
     enabled: isTop,
@@ -68,8 +74,11 @@ export function SwipeCard({ product, isTop, onSwiped, ref }: Props) {
     },
     onDeactivate: (e) => {
       'worklet';
-      if (Math.abs(e.translationX) > threshold || Math.abs(e.velocityX) > SWIPE_VELOCITY) {
-        flyOut(e.translationX > 0 ? 1 : -1);
+      const vertical = -e.translationY > Math.abs(e.translationX);
+      if (vertical && (-e.translationY > threshold || -e.velocityY > SWIPE_VELOCITY)) {
+        flyOut('superlike');
+      } else if (Math.abs(e.translationX) > threshold || Math.abs(e.velocityX) > SWIPE_VELOCITY) {
+        flyOut(e.translationX > 0 ? 'like' : 'dislike');
       } else {
         tx.set(withSpring(0));
         ty.set(withSpring(0));
@@ -91,6 +100,9 @@ export function SwipeCard({ product, isTop, onSwiped, ref }: Props) {
   const nopeStyle = useAnimatedStyle(() => ({
     opacity: interpolate(tx.get(), [-threshold, 0], [1, 0], Extrapolation.CLAMP),
   }));
+  const superStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(-ty.get(), [threshold * 0.4, threshold], [0, 1], Extrapolation.CLAMP),
+  }));
 
   return (
     <GestureDetector gesture={pan}>
@@ -98,12 +110,24 @@ export function SwipeCard({ product, isTop, onSwiped, ref }: Props) {
         style={[StyleSheet.absoluteFill, styles.card, cardStyle]}
         pointerEvents={isTop ? 'auto' : 'none'}
         accessibilityElementsHidden={!isTop}>
-        <ProductCardContent product={product} />
+        <Pressable
+          style={styles.fill}
+          onPress={onOpen}
+          accessibilityRole="button"
+          accessibilityHint={STRINGS.details}>
+          <ProductCardContent product={product} />
+        </Pressable>
         <Animated.View style={[styles.stamp, styles.likeStamp, likeStyle]}>
           <Text style={[styles.stampText, { color: COLORS.like }]}>{STRINGS.stampLike}</Text>
         </Animated.View>
         <Animated.View style={[styles.stamp, styles.nopeStamp, nopeStyle]}>
           <Text style={[styles.stampText, { color: COLORS.dislike }]}>{STRINGS.stampNope}</Text>
+        </Animated.View>
+        <Animated.View style={[styles.stamp, styles.superStamp, superStyle]}>
+          <View style={styles.superRow}>
+            <Star size={26} color={COLORS.superlike} fill={COLORS.superlike} />
+            <Text style={[styles.stampText, { color: COLORS.superlike }]}>{STRINGS.stampSuper}</Text>
+          </View>
         </Animated.View>
       </Animated.View>
     </GestureDetector>
@@ -112,6 +136,7 @@ export function SwipeCard({ product, isTop, onSwiped, ref }: Props) {
 
 const styles = StyleSheet.create({
   card: { boxShadow: SHADOW.card, borderRadius: 28 },
+  fill: { flex: 1 },
   stamp: {
     position: 'absolute',
     top: 36,
@@ -123,5 +148,7 @@ const styles = StyleSheet.create({
   },
   likeStamp: { left: 24, borderColor: COLORS.like, transform: [{ rotate: '-14deg' }] },
   nopeStamp: { right: 24, borderColor: COLORS.dislike, transform: [{ rotate: '14deg' }] },
+  superStamp: { alignSelf: 'center', top: undefined, bottom: 150, borderColor: COLORS.superlike },
+  superRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   stampText: { fontSize: 30, fontWeight: '900', letterSpacing: 3 },
 });

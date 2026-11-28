@@ -1,5 +1,5 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
+import { ArrowRight, CircleCheck, CircleX, Clock } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -30,23 +30,19 @@ export function OrderStatus({ orderId }: { orderId: number }) {
   if (!order) return <ActivityIndicator style={styles.screen} color={COLORS.accent} />;
 
   const paid = order.status === 'paid';
-  const message = paid
-    ? STRINGS.orderPaid
-    : PENDING.includes(order.status)
-      ? STRINGS.orderPending
-      : STRINGS.orderFailed;
+  const pending = PENDING.includes(order.status);
+  const StatusIcon = paid ? CircleCheck : pending ? Clock : CircleX;
+  const statusColor = paid ? COLORS.like : pending ? COLORS.textMuted : COLORS.dislike;
+  const message = paid ? STRINGS.orderPaid : pending ? STRINGS.orderPending : STRINGS.orderFailed;
 
   return (
     <View style={[styles.screen, styles.center]}>
-      <Ionicons
-        name={paid ? 'checkmark-circle' : PENDING.includes(order.status) ? 'time-outline' : 'close-circle'}
-        size={64}
-        color={paid ? COLORS.like : PENDING.includes(order.status) ? COLORS.textMuted : COLORS.dislike}
-      />
+      <StatusIcon size={64} color={statusColor} strokeWidth={1.8} />
       <Text style={[styles.title, { color: paid ? COLORS.like : COLORS.text }]}>{message}</Text>
       <Text style={styles.amount}>{formatPrice(order.amount, order.currency)}</Text>
       <Pressable style={styles.button} onPress={() => router.dismissTo('/')} accessibilityRole="button">
         <Text style={styles.buttonText}>{STRINGS.orderBack}</Text>
+        <ArrowRight size={18} color="#FFFFFF" strokeWidth={2.4} />
       </Pressable>
     </View>
   );
@@ -58,6 +54,9 @@ const styles = StyleSheet.create({
   title: { fontSize: 24, fontWeight: '800', textAlign: 'center' },
   amount: { fontSize: 18, color: COLORS.textMuted },
   button: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
     marginTop: 16,
     backgroundColor: COLORS.text,
     borderRadius: 999,

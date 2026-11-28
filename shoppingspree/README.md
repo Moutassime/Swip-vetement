@@ -11,8 +11,10 @@ make        # installe, importe 600 produits, écrit l'IP du Mac dans mobile/.en
 
 Scanner le QR code avec Expo Go. `Ctrl+C` arrête tout. Autres cibles : `make test`, `make backend`, `make mobile`, `make clean`.
 
-**Paiement Mollie** : mettre une clé de test (`test_…`, dashboard Mollie > Developers > API keys) dans
-`backend/.env` (`MOLLIE_API_KEY=`), puis relancer `make`. Sans clé, « Acheter » affiche « Paiement indisponible ».
+**Clé optionnelle** dans `backend/.env`, puis relancer `make` :
+- `MOLLIE_API_KEY=test_…` (dashboard Mollie > Developers > API keys) : achat direct. Sans clé, « Acheter » affiche « Paiement indisponible ».
+
+Après une mise à jour qui ajoute des tables ou colonnes : `make reset-db` (recrée la base SQLite).
 
 L'adresse IP : `ipconfig getifaddr en0` sur Mac. Si le téléphone n'atteint pas l'API, ouvrir
 `http://<IP>:8000/docs` dans le navigateur du téléphone : si ça ne charge pas, c'est le pare-feu macOS
@@ -27,10 +29,20 @@ Après un changement de `.env` : `npx expo start -c`.
 - Achat direct via Mollie : `POST /api/v1/checkout` crée la commande (`orders`) et le paiement, l'app ouvre la page Mollie,
   le retour passe par `/api/v1/checkout/return/{id}` puis revient dans l'app (écran de confirmation).
   Pas de webhook (Mollie ne joint pas un backend local) : le statut est relu chez Mollie au retour.
+- Swipe : droite = like, gauche = je passe, **haut = coup de cœur** (poids ×2), tap = fiche produit,
+  bouton **annuler le dernier swipe**. Le temps passé sur une carte est envoyé : un rejet après 3 s compte moins.
+- **Préférences** au premier lancement (pour qui, catégories, budget), modifiables via l'icône réglages : filtres durs du flux.
+- **Styliste** (onglet Styliste) : « une tenue pour un mariage, moins de 150 € » donne des articles du catalogue
+  classés selon tes goûts (`POST /api/v1/stylist`, règles par mots-clés : occasion, catégorie, couleur, genre, budget).
+- **Compléter le look** sur la fiche produit : pièces assorties (catégorie complémentaire, couleur compatible, même style).
+- **Baisse de prix** sur les likes : badge, bandeau et notification locale. Bouton « Simuler une baisse » pour la démo
+  (les prix réels viendront du flux marchand).
+- **Partage** de la galerie : lien `/s/{code}` ouvert par les amis dans leur navigateur, ils votent j'aime / bof,
+  les votes s'affichent en direct dans l'app.
 - Recommandation par tags (`backend/app/recommender.py`) : like +1, dislike −0,5, décroissance 0,97 par swipe,
   70 % meilleurs scores / 30 % exploration. Le bandeau « Tes goûts : … » se met à jour à chaque swipe.
 - `ProductProvider` (`backend/app/providers.py`) : `KaggleProvider` aujourd'hui, un flux d'affiliation demain.
-- Tests : `cd backend && .venv/bin/pytest` (recommandeur + parcours API).
+- Tests : `make test` (backend sur une copie de la base, puis TypeScript et lint).
 
 ## Données : à savoir
 
@@ -40,6 +52,6 @@ Il n'a **ni prix, ni marque, ni lien produit** : la marque est extraite du titre
 
 ## Prochaines étapes (hors hackathon)
 
-Comptes (email, Google, Sign in with Apple) et suppression de compte, i18n et multi-devises, annulation du dernier swipe,
-filtres de la galerie, vrais flux d'affiliation (Awin, Rakuten…) avec `affiliate_url_template` par marchand,
+Comptes (email, Google, Sign in with Apple) et suppression de compte, i18n et multi-devises, filtres de la galerie,
+recherche par photo et essayage virtuel (embeddings / génération d'images), notifications push distantes (development build), vrais flux d'affiliation (Awin, Rakuten…) avec `affiliate_url_template` par marchand,
 PostgreSQL + Alembic, development build / EAS Build, soumission aux stores.

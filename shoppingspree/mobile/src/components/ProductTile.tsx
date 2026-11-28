@@ -1,0 +1,51 @@
+import { Image } from 'expo-image';
+import { router } from 'expo-router';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+
+import { COLORS, RADIUS, SHADOW } from '@/constants/theme';
+import type { Product } from '@/lib/api';
+import { formatPrice } from '@/lib/format';
+
+/** Small product card for horizontal rows (stylist answers, complete the look). */
+export function ProductTile({ product }: { product: Product }) {
+  return (
+    <Pressable
+      style={({ pressed }) => [styles.tile, pressed && styles.pressed]}
+      onPress={() => router.push(`/product/${product.id}`)}
+      accessibilityRole="button"
+      accessibilityLabel={`${product.brand} ${product.title}`}>
+      <Image
+        source={product.image_url}
+        style={styles.image}
+        contentFit="cover"
+        contentPosition="top"
+        cachePolicy="memory-disk"
+      />
+      <View style={styles.info}>
+        <Text style={styles.brand} numberOfLines={1}>
+          {product.brand}
+        </Text>
+        <Text style={styles.type} numberOfLines={1}>
+          {product.sub_category}
+        </Text>
+        <Text style={styles.price}>{formatPrice(product.price, product.currency)}</Text>
+      </View>
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  tile: {
+    width: 140,
+    backgroundColor: COLORS.surface,
+    borderRadius: RADIUS.tile,
+    overflow: 'hidden',
+    boxShadow: SHADOW.button,
+  },
+  pressed: { opacity: 0.85 },
+  image: { width: '100%', aspectRatio: 3 / 4, backgroundColor: COLORS.border },
+  info: { padding: 10, gap: 1 },
+  brand: { fontSize: 11, fontWeight: '800', letterSpacing: 1, textTransform: 'uppercase', color: COLORS.text },
+  type: { fontSize: 12, color: COLORS.textMuted },
+  price: { fontSize: 14, fontWeight: '700', color: COLORS.text, marginTop: 3 },
+});

@@ -4,19 +4,27 @@ import random
 from collections import defaultdict
 from collections.abc import Iterable, Sequence
 
-LIKE_WEIGHT = 1.0
-DISLIKE_WEIGHT = -0.5
+WEIGHTS = {"like": 1.0, "superlike": 2.0, "dislike": -0.5}
+HESITANT_DISLIKE = -0.25  # looked at it a while before passing: mild, not a hard no
+HESITATION_MS = 3000
 DECAY = 0.97  # each newer swipe makes older ones count 3% less
 EXPLOIT_RATIO = 0.7
 
 TagScores = dict[str, float]
+SwipeRecord = tuple[str, Sequence[str], int | None]  # (action, tags, dwell_ms)
 
 
-def taste_profile(swipes_newest_first: Iterable[tuple[str, Sequence[str]]]) -> TagScores:
-    """Build tag scores from (action, tags) pairs, newest swipe first."""
+def swipe_weight(action: str, dwell_ms: int | None) -> float:
+    if action == "dislike" and dwell_ms is not None and dwell_ms >= HESITATION_MS:
+        return HESITANT_DISLIKE
+    return WEIGHTS[action]
+
+
+def taste_profile(swipes_newest_first: Iterable[SwipeRecord]) -> TagScores:
+    """Build tag scores from swipes, newest first."""
     scores: defaultdict[str, float] = defaultdict(float)
-    for age, (action, tags) in enumerate(swipes_newest_first):
-        weight = (LIKE_WEIGHT if action == "like" else DISLIKE_WEIGHT) * DECAY**age
+    for age, (action, tags, dwell_ms) in enumerate(swipes_newest_first):
+        weight = swipe_weight(action, dwell_ms) * DECAY**age
         for tag in tags:
             scores[tag] += weight
     return dict(scores)

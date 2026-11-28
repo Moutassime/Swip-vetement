@@ -6,7 +6,8 @@ from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db import Base
 
-SwipeAction = Literal["like", "dislike"]
+SwipeAction = Literal["like", "dislike", "superlike"]
+Vote = Literal["like", "dislike"]
 
 
 def _now() -> datetime:
@@ -19,6 +20,10 @@ class User(Base):
     __tablename__ = "users"
     id: Mapped[str] = mapped_column(String(64), primary_key=True)
     created_at: Mapped[datetime] = mapped_column(default=_now)
+    # Onboarding preferences, used as hard filters on the feed.
+    gender: Mapped[str | None]  # "Men" / "Women"; unisex items always match
+    budget_max: Mapped[float | None]
+    categories: Mapped[list[str]] = mapped_column(JSON, default=list)
 
 
 class Product(Base):
@@ -48,6 +53,8 @@ class Swipe(Base):
     user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
     product_id: Mapped[int] = mapped_column(ForeignKey("products.id"))
     action: Mapped[str]
+    dwell_ms: Mapped[int | None]  # time the card was on screen before the swipe
+    price_at_like: Mapped[float | None]  # to detect price drops on liked items
     created_at: Mapped[datetime] = mapped_column(default=_now)
 
 
@@ -74,3 +81,23 @@ class Order(Base):
     mollie_id: Mapped[str | None]
     status: Mapped[str] = mapped_column(default="open")
     created_at: Mapped[datetime] = mapped_column(default=_now)
+
+
+class Share(Base):
+    """A shortlist shared by link; friends vote on each item without the app."""
+
+    __tablename__ = "shares"
+    code: Mapped[str] = mapped_column(String(16), primary_key=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    product_ids: Mapped[list[int]] = mapped_column(JSON)
+    created_at: Mapped[datetime] = mapped_column(default=_now)
+
+
+class ShareVote(Base):
+    __tablename__ = "share_votes"
+    __table_args__ = (UniqueConstraint("share_code", "product_id", "voter_id"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    share_code: Mapped[str] = mapped_column(ForeignKey("shares.code"), index=True)
+    product_id: Mapped[int] = mapped_column(ForeignKey("products.id"))
+    voter_id: Mapped[str] = mapped_column(String(64))
+    vote: Mapped[str]

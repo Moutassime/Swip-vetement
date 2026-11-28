@@ -1,8 +1,8 @@
-import Ionicons from '@expo/vector-icons/Ionicons';
 import { Image } from 'expo-image';
 import * as Linking from 'expo-linking';
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
+import { BadgePercent, ExternalLink, Shirt, ShoppingBag } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -15,6 +15,8 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ProductTile } from '@/components/ProductTile';
+
 import { STRINGS } from '@/constants/strings';
 import { COLORS, RADIUS } from '@/constants/theme';
 import { api, type Product } from '@/lib/api';
@@ -23,10 +25,12 @@ import { formatPrice, tagLabel } from '@/lib/format';
 export function ProductDetail({ id }: { id: number }) {
   const [product, setProduct] = useState<Product | null>(null);
   const [paying, setPaying] = useState(false);
+  const [look, setLook] = useState<Product[]>([]);
   const insets = useSafeAreaInsets();
 
   useEffect(() => {
     api.product(id).then(setProduct, () => undefined);
+    api.completeLook(id).then(setLook, () => setLook([]));
   }, [id]);
 
   if (!product) return <ActivityIndicator style={styles.loader} color={COLORS.accent} />;
@@ -71,6 +75,22 @@ export function ProductDetail({ id }: { id: number }) {
             ))}
           </View>
         </View>
+        {look.length > 0 && (
+          <View style={styles.look}>
+            <View style={styles.lookHeader}>
+              <Shirt size={18} color={COLORS.text} strokeWidth={2.2} />
+              <Text style={styles.lookTitle}>{STRINGS.completeLook}</Text>
+            </View>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.lookRow}>
+              {look.map((p) => (
+                <ProductTile key={p.id} product={p} />
+              ))}
+            </ScrollView>
+          </View>
+        )}
       </ScrollView>
       <View style={[styles.footer, { paddingBottom: insets.bottom + 12 }]}>
         <Pressable
@@ -82,16 +102,19 @@ export function ProductDetail({ id }: { id: number }) {
             <ActivityIndicator color="#FFFFFF" />
           ) : (
             <>
-              <Ionicons name="bag-handle" size={20} color="#FFFFFF" />
+              <ShoppingBag size={20} color="#FFFFFF" strokeWidth={2.2} />
               <Text style={styles.buyText}>{STRINGS.buy}</Text>
             </>
           )}
         </Pressable>
         <Pressable style={styles.merchant} onPress={seeAtMerchant} accessibilityRole="link">
           <Text style={styles.merchantText}>{STRINGS.seeAtMerchant}</Text>
-          <Ionicons name="open-outline" size={14} color={COLORS.text} />
+          <ExternalLink size={14} color={COLORS.text} strokeWidth={2.2} />
         </Pressable>
-        <Text style={styles.notice}>{STRINGS.affiliateNotice}</Text>
+        <View style={styles.noticeRow}>
+          <BadgePercent size={13} color={COLORS.textMuted} strokeWidth={2} />
+          <Text style={styles.notice}>{STRINGS.affiliateNotice}</Text>
+        </View>
       </View>
     </View>
   );
@@ -124,6 +147,10 @@ const styles = StyleSheet.create({
     fontSize: 13,
     overflow: 'hidden',
   },
+  look: { marginTop: 24, gap: 12 },
+  lookHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 20 },
+  lookTitle: { fontSize: 18, fontWeight: '800', color: COLORS.text },
+  lookRow: { gap: 12, paddingHorizontal: 20, paddingBottom: 6 },
   footer: {
     paddingHorizontal: 20,
     paddingTop: 14,
@@ -145,5 +172,6 @@ const styles = StyleSheet.create({
   buyText: { color: '#FFFFFF', fontSize: 17, fontWeight: '800' },
   merchant: { flexDirection: 'row', gap: 4, alignItems: 'center', justifyContent: 'center' },
   merchantText: { fontSize: 14, fontWeight: '600', color: COLORS.text },
-  notice: { textAlign: 'center', fontSize: 12, color: COLORS.textMuted },
+  noticeRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5 },
+  notice: { fontSize: 12, color: COLORS.textMuted },
 });
