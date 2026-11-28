@@ -1,10 +1,14 @@
 import { BagelFatOne_400Regular, useFonts } from '@expo-google-fonts/bagel-fat-one';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import * as SystemUI from 'expo-system-ui';
 import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { COLORS, HEADER_OPTIONS } from '@/constants/theme';
+
+// Colors the area behind the Android navigation bar (otherwise a light band).
+SystemUI.setBackgroundColorAsync('#3D158F');
 
 export default function RootLayout() {
   // Titles fall back to the system font until Bagel Fat One is loaded.

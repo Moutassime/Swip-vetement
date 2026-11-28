@@ -120,15 +120,17 @@ export function SwipeDeck() {
           </View>
         )}
         {current && (
-          <SwipeCard
-            key={current.id}
-            ref={topCard}
-            product={current}
-            isTop
-            dragX={dragX}
-            onSwiped={(action) => swipe(current, action)}
-            onOpen={() => router.push(`/product/${current.id}`)}
-          />
+          <View style={styles.cardFrame}>
+            <SwipeCard
+              key={current.id}
+              ref={topCard}
+              product={current}
+              isTop
+              dragX={dragX}
+              onSwiped={(action) => swipe(current, action)}
+              onOpen={() => router.push(`/product/${current.id}`)}
+            />
+          </View>
         )}
       </View>
       <MenuButton items={menu} />
@@ -139,6 +141,8 @@ export function SwipeDeck() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLORS.background, experimental_backgroundImage: GRADIENTS.screen },
   deck: { flex: 1, marginHorizontal: 16, marginTop: 72, marginBottom: 16, justifyContent: 'center' },
+  // Catalogue photos are 3:4 portraits: same ratio = whole garment visible, no crop.
+  cardFrame: { width: '100%', aspectRatio: 3 / 4, maxHeight: '100%', alignSelf: 'center' },
   center: { alignItems: 'center', gap: 12, padding: 24 },
   message: { textAlign: 'center', fontSize: 15, lineHeight: 21, color: COLORS.textMuted },
   retry: {
