@@ -87,7 +87,9 @@ export function LikesGrid() {
   const share = async () => {
     try {
       const { code, url } = await api.share();
-      await Share.share({ message: STRINGS.shareMessage(url) });
+      const result = await Share.share({ message: STRINGS.shareMessage(url) });
+      // iOS reports a cancelled sheet; Android always answers sharedAction.
+      if (result.action === Share.dismissedAction) return;
       router.push(`/share/${code}`);
     } catch (e) {
       Alert.alert(STRINGS.share, e instanceof Error ? e.message : undefined);
