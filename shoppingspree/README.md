@@ -49,14 +49,16 @@ Après un changement de `.env` : `npx expo start -c`.
 - **Profil de style** (`GET /api/v1/profile/style`) : répartition des styles, marques, couleurs et catégories après 10 swipes ; état de progression avant.
 - **Galerie filtrable** par catégorie, marque et prix, avec pagination API et retrait d'un favori.
 - **Business** (`GET /api/v1/stats/business`) : clics, articles consultés, marques aimées et revenu d'affiliation estimé. L'estimation est explicitement une simulation ; taux de conversion et de commission sont réglables.
-- `ProductProvider` (`backend/app/providers.py`) : `KaggleProvider` aujourd'hui, un flux d'affiliation demain.
+- `ProductProvider` (`backend/app/providers.py`) : `HMProvider` (catalogue H&M de Kaggle) aujourd'hui, un flux d'affiliation demain.
 - Tests : `make test` (backend sur une copie de la base, puis TypeScript et lint).
 
 ## Données : à savoir
 
-Dataset [Fashion Product Images](https://www.kaggle.com/datasets/paramaggarwal/fashion-product-images-dataset) (Myntra).
-Il n'a **ni prix, ni marque, ni lien produit** : la marque est extraite du titre, les **prix sont fictifs**
-(générés par catégorie, en EUR) et le lien pointe vers `myntra.com/{id}`. Vérifier la licence avant tout usage commercial.
+Catalogue **H&M** issu de Kaggle (données de la compétition [H&M Personalized Fashion Recommendations](https://www.kaggle.com/competitions/h-and-m-personalized-fashion-recommendations)),
+via deux copies publiques : les fiches (`chauvvan/h-and-m-personalized-fashion`) et les photos 533×800
+(`kerrit/hm-rescale-images-104orig`). `make reset-db` ne télécharge que les fiches et les photos des 300 articles
+retenus (~10 s). Pas de prix dans les données : les **prix sont fictifs** (par catégorie, en EUR) ; les gammes
+H&M, Divided, H&M Man et H&M Move servent de marques ; le lien pointe vers `hm.com`. Usage non commercial uniquement.
 
 ## Prochaines étapes (hors hackathon)
 

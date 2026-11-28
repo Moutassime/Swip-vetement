@@ -1,15 +1,11 @@
-"""Catalogue sources. Add an AffiliateFeedProvider (Awin, Rakuten...) next to KaggleProvider."""
+"""Catalogue sources. Add an AffiliateFeedProvider (Awin, Rakuten...) next to HMProvider."""
 
 import csv
 import random
-import re
 from collections import defaultdict
 from collections.abc import Iterator
-from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Protocol, TypedDict
-
-import httpx
 
 
 class ProductData(TypedDict):
@@ -32,24 +28,34 @@ class ProductProvider(Protocol):
     def fetch(self) -> Iterator[ProductData]: ...
 
 
-KEPT_SUBCATEGORIES = {
-    "Topwear", "Bottomwear", "Dress", "Shoes", "Sandal", "Bags",
-    "Watches", "Eyewear", "Headwear", "Belts", "Scarves",
+# H&M product types -> the app's categories (same vocabulary as the onboarding filters).
+CATEGORIES = {
+    "Topwear": ["T-shirt", "Top", "Blouse", "Sweater", "Shirt", "Vest top", "Hoodie", "Cardigan",
+                "Jacket", "Blazer", "Coat", "Polo shirt"],
+    "Bottomwear": ["Trousers", "Shorts", "Skirt"],
+    "Dress": ["Dress", "Jumpsuit/Playsuit"],
+    "Shoes": ["Sneakers", "Boots", "Other shoe", "Ballerinas", "Pumps", "Flat shoe"],
+    "Sandal": ["Sandals", "Heeled sandals"],
+    "Bags": ["Bag"],
+    "Headwear": ["Hat/beanie", "Cap/peaked", "Hat/brim"],
+    "Eyewear": ["Sunglasses"],
+    "Belts": ["Belt"],
+    "Scarves": ["Scarf"],
 }  # fmt: skip
+TYPE_TO_CATEGORY = {t: cat for cat, types in CATEGORIES.items() for t in types}
 PRICE_RANGES_EUR = {
-    "Topwear": (15, 70), "Bottomwear": (25, 90), "Dress": (30, 120), "Shoes": (45, 160),
-    "Sandal": (20, 70), "Bags": (30, 180), "Watches": (60, 300), "Eyewear": (25, 150),
-    "Headwear": (12, 40), "Belts": (15, 50), "Scarves": (12, 45),
+    "Topwear": (10, 60), "Bottomwear": (20, 70), "Dress": (20, 90), "Shoes": (30, 100),
+    "Sandal": (20, 60), "Bags": (15, 60), "Headwear": (8, 25), "Eyewear": (10, 25),
+    "Belts": (10, 30), "Scarves": (10, 35),
 }  # fmt: skip
-GENDER_WORDS = re.compile(r"\b(Men|Man|Mens|Wom[ae]n|Womens|Boys?|Girls?|Unisex|Kids|Infants?)\b")
-
-
-def brand_from_title(title: str) -> str:
-    """Kaggle titles look like 'Peter England Men Party Blue Jeans': brand precedes the gender."""
-    match = GENDER_WORDS.search(title)
-    brand = title[: match.start()].strip() if match else ""
-    brand = brand or title.split()[0]
-    return brand.title() if brand.isupper() and len(brand) > 4 else brand  # ADIDAS -> Adidas
+# Adult lines only; the H&M sub-lines stand in for brands.
+INDEXES = {
+    "Ladieswear": ("Women", "H&M"),
+    "Ladies Accessories": ("Women", "H&M"),
+    "Divided": ("Women", "Divided"),
+    "Menswear": ("Men", "H&M Man"),
+    "Sport": ("Unisex", "H&M Move"),
+}
 
 
 def price_band(price: float, low: float, high: float) -> str:
@@ -57,95 +63,82 @@ def price_band(price: float, low: float, high: float) -> str:
     return "price:€" if price < low + third else "price:€€" if price < high - third else "price:€€€"
 
 
-def make_tags(row: dict[str, str], brand: str, band: str) -> list[str]:
-    tags = [
-        f"brand:{brand}",
-        f"cat:{row['subCategory']}",
-        f"type:{row['articleType']}",
-        f"color:{row['baseColour']}",
-        f"style:{row['usage']}",
-        f"gender:{row['gender']}",
-        band,
-    ]
-    return [t for t in tags if not t.endswith(":") and not t.endswith(":NA")]
+class HMProvider:
+    """H&M catalogue from Kaggle. No prices in the dataset: demo prices are generated
+    deterministically from the article id. Photos are served by the API from media/products/."""
 
-
-def image_alive(client: httpx.Client, url: str) -> bool:
-    try:
-        return client.head(url).status_code == 200
-    except httpx.HTTPError:
-        return False
-
-
-def eligible_rows(data_dir: Path) -> list[tuple[dict[str, str], str]]:
-    """styles.csv rows we can sell (kept categories, not ethnic wear, with a photo link)."""
-    with open(data_dir / "images.csv", encoding="utf-8") as f:
-        links = {r["filename"].removesuffix(".jpg"): r["link"] for r in csv.DictReader(f)}
-    rows: list[tuple[dict[str, str], str]] = []
-    with open(data_dir / "styles.csv", encoding="utf-8", errors="replace") as f:
-        for row in csv.DictReader(f):
-            link = links.get(row["id"], "")
-            if (
-                row["subCategory"] in KEPT_SUBCATEGORIES
-                and row["usage"] != "Ethnic"
-                and link.startswith("http")
-                and row["productDisplayName"]
-            ):
-                rows.append((row, link.replace("http://", "https://")))
-    return rows
-
-
-def to_product(row: dict[str, str], image_url: str) -> ProductData:
-    """One styles.csv row -> catalogue product (demo price, deterministic per id)."""
-    low, high = PRICE_RANGES_EUR[row["subCategory"]]
-    price = round(random.Random(row["id"]).uniform(low, high)) - 0.01
-    brand = brand_from_title(row["productDisplayName"])
-    return ProductData(
-        source="kaggle",
-        external_id=row["id"],
-        title=row["productDisplayName"],
-        brand=brand,
-        category=row["subCategory"],
-        sub_category=row["articleType"],
-        gender=row["gender"],
-        color=row["baseColour"],
-        price=price,
-        currency="EUR",
-        image_url=image_url,
-        product_url=f"https://www.myntra.com/{row['id']}",
-        tags=make_tags(row, brand, price_band(price, low, high)),
-    )
-
-
-class KaggleProvider:
-    """Kaggle 'Fashion Product Images' (Myntra). No prices in the dataset: demo prices are
-    generated deterministically from the product id."""
-
-    def __init__(self, data_dir: Path, limit: int = 600, seed: int = 42) -> None:
+    def __init__(self, data_dir: Path, image_dir: Path, limit: int = 300, seed: int = 42) -> None:
         self.data_dir = data_dir
+        self.image_dir = image_dir
         self.limit = limit
         self.seed = seed
+        self._picked: list[dict[str, str]] | None = None
 
-    def _sample(self) -> list[tuple[dict[str, str], str]]:
-        groups: defaultdict[str, list[tuple[dict[str, str], str]]] = defaultdict(list)
-        for row, link in eligible_rows(self.data_dir):
-            groups[row["articleType"]].append((row, link))
+    def _sample(self) -> list[dict[str, str]]:
+        if self._picked is not None:
+            return self._picked
+        groups: defaultdict[str, list[dict[str, str]]] = defaultdict(list)
+        seen_codes: set[str] = set()
+        with open(self.data_dir / "articles.csv", encoding="utf-8") as f:
+            for row in csv.DictReader(f):
+                # One colour per product, otherwise the feed repeats the same item.
+                if (
+                    row["product_type_name"] in TYPE_TO_CATEGORY
+                    and row["index_name"] in INDEXES
+                    and row["product_code"] not in seen_codes
+                ):
+                    seen_codes.add(row["product_code"])
+                    groups[row["product_type_name"]].append(row)
         rng = random.Random(self.seed)
         for rows in groups.values():
             rng.shuffle(rows)
-        # Round-robin across article types so T-shirts don't flood the catalogue.
-        picked: list[tuple[dict[str, str], str]] = []
+        # Round-robin across product types so trousers don't flood the catalogue.
+        picked: list[dict[str, str]] = []
         lists = sorted(groups.values(), key=len, reverse=True)
         for i in range(max(map(len, lists))):
             picked += [rows[i] for rows in lists if i < len(rows)]
-            if len(picked) >= self.limit * 1.2:  # margin for dead images
+            if len(picked) >= self.limit * 1.2:  # margin for missing photos
                 break
+        self._picked = picked
         return picked
 
+    def candidate_ids(self) -> list[str]:
+        """Article ids whose photo must be on disk before fetch()."""
+        return [row["article_id"] for row in self._sample()]
+
     def fetch(self) -> Iterator[ProductData]:
-        candidates = self._sample()
-        with httpx.Client(timeout=10) as client, ThreadPoolExecutor(32) as pool:
-            alive = list(pool.map(lambda c: image_alive(client, c[1]), candidates))
-        kept = [c for c, ok in zip(candidates, alive, strict=True) if ok][: self.limit]
-        for row, image_url in kept:
-            yield to_product(row, image_url)
+        rows = [r for r in self._sample() if (self.image_dir / f"{r['article_id']}.jpg").exists()]
+        for row in rows[: self.limit]:
+            article_id = row["article_id"]
+            category = TYPE_TO_CATEGORY[row["product_type_name"]]
+            gender, brand = INDEXES[row["index_name"]]
+            low, high = PRICE_RANGES_EUR[category]
+            price = round(random.Random(article_id).uniform(low, high)) - 0.01
+            style = "Sports" if row["index_name"] == "Sport" else "Casual"
+            color = row["colour_group_name"]
+            name = row["prod_name"].strip()
+            title = name.title() if name.isupper() else name  # "CALEXICO" -> "Calexico"
+            tags = [
+                f"brand:{brand}",
+                f"cat:{category}",
+                f"type:{row['product_type_name']}",
+                f"color:{color}",
+                f"style:{style}",
+                f"gender:{gender}",
+                price_band(price, low, high),
+            ]
+            yield ProductData(
+                source="hm",
+                external_id=article_id,
+                title=title,
+                brand=brand,
+                category=category,
+                sub_category=row["product_type_name"],
+                gender=gender,
+                color=color,
+                price=price,
+                currency="EUR",
+                image_url=f"/media/products/{article_id}.jpg",  # relative: the app adds its API URL
+                product_url=f"https://www2.hm.com/fr_fr/productpage.{article_id}.html",
+                tags=tags,
+            )
