@@ -1,5 +1,7 @@
 # ShoppingSpree (hackathon demo)
 
+Vidéo de démo (35 s, en anglais) : [DEMO_VIDEO.mp4](DEMO_VIDEO.mp4).
+
 Shopping mode par swipe : FastAPI + SQLite côté serveur, Expo (SDK 58, Expo Go) côté mobile.
 Prérequis : Python 3.12+, Node 22.13+, l'app **Expo Go** sur le téléphone, téléphone et Mac sur le **même Wi-Fi**.
 
