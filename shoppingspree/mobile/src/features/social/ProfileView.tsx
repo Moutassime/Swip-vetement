@@ -31,7 +31,11 @@ export function ProfileView({ username }: { username?: string }) {
 
   useFocusEffect(
     useCallback(() => {
-      (username ? social.profile(username) : social.me()).then(setProfile, () => undefined);
+      if (username) social.profile(username).then(setProfile, () => undefined);
+      // Account gone on the server (deleted): drop the stale session, back to the login screen.
+      else social.me().then(setProfile, (e) => {
+        if (String(e).includes('Create an account')) social.logout();
+      });
     }, [username]),
   );
 
@@ -122,6 +126,12 @@ export function ProfileView({ username }: { username?: string }) {
           ))}
         </View>
         {profile.likes.length === 0 && <Text style={styles.empty}>Aucun like pour l’instant.</Text>}
+        {profile.is_me && (
+          <Pressable style={styles.logout} onPress={logout} accessibilityRole="button">
+            <LogOut size={18} color={COLORS.danger} strokeWidth={2.2} />
+            <Text style={styles.logoutText}>Se déconnecter</Text>
+          </Pressable>
+        )}
       </ScrollView>
     </SafeAreaView>
   );
@@ -159,5 +169,18 @@ const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 2 },
   cell: { width: '33%', aspectRatio: 3 / 4, backgroundColor: COLORS.surface },
   cellImage: { width: '100%', height: '100%' },
+  logout: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    height: 48,
+    marginHorizontal: 20,
+    marginTop: 28,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+  },
+  logoutText: { color: COLORS.danger, fontFamily: FONTS.bold, fontSize: 15 },
   empty: { color: COLORS.textMuted, fontFamily: FONTS.regular, fontSize: 14, textAlign: 'center', marginTop: 30 },
 });

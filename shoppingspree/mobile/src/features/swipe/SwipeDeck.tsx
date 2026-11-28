@@ -1,7 +1,9 @@
 import { router, useFocusEffect } from 'expo-router';
 import * as SecureStore from 'expo-secure-store';
+import { setStatusBarStyle } from 'expo-status-bar';
 import {
   CloudOff,
+  Forward,
   Heart,
   RotateCw,
   Sparkles,
@@ -14,7 +16,7 @@ import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-nati
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { STRINGS } from '@/constants/strings';
-import { BUTTON, COLORS, FONTS, RAIL_BUTTON, SCREEN } from '@/constants/theme';
+import { BUTTON, COLORS, FONTS, RAIL_BUTTON } from '@/constants/theme';
 import { api, type Product } from '@/lib/api';
 
 import { SwipeCard, type SwipeCardHandle } from './SwipeCard';
@@ -53,6 +55,13 @@ export function SwipeDeck() {
     return () => clearTimeout(timer);
   }, [justLiked]);
   const topCard = useRef<SwipeCardHandle>(null);
+  // White page: dark status bar here, light again on the other (black) tabs.
+  useFocusEffect(
+    useCallback(() => {
+      setStatusBarStyle('dark');
+      return () => setStatusBarStyle('light');
+    }, []),
+  );
   usePreferencesSync(reset);
   const current = queue[0];
   // Behind first so the top card is drawn last; stable keys keep each card's instance.
@@ -61,20 +70,20 @@ export function SwipeDeck() {
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
       <View style={styles.deck}>
-        {status === 'loading' && <ActivityIndicator size="large" color={COLORS.accent} />}
+        {status === 'loading' && <ActivityIndicator size="large" color={INK} />}
         {status === 'error' && (
           <View style={styles.center}>
-            <CloudOff size={40} color={COLORS.textMuted} strokeWidth={1.6} />
+            <CloudOff size={40} color={MUTED} strokeWidth={1.6} />
             <Text style={styles.message}>{STRINGS.apiError}</Text>
             <Pressable onPress={retry} accessibilityRole="button" style={styles.retry}>
-              <RotateCw size={16} color={COLORS.onButton} strokeWidth={2.4} />
+              <RotateCw size={16} color={PAPER} strokeWidth={2.4} />
               <Text style={styles.retryText}>{STRINGS.retry}</Text>
             </Pressable>
           </View>
         )}
         {status === 'ready' && !current && (
           <View style={styles.center}>
-            <Sparkles size={40} color={COLORS.textMuted} strokeWidth={1.6} />
+            <Sparkles size={40} color={MUTED} strokeWidth={1.6} />
             <Text style={styles.message}>{STRINGS.emptyFeed}</Text>
           </View>
         )}
@@ -119,7 +128,7 @@ export function SwipeDeck() {
             disabled={!current}
             accessibilityRole="button"
             accessibilityLabel={STRINGS.like}>
-            <Heart size={24} color={COLORS.like} fill={COLORS.like} strokeWidth={2} />
+            <Heart size={24} color={PAPER} fill={PAPER} strokeWidth={2} />
           </Pressable>
           <Pressable
             style={({ pressed }) => [styles.railButton, !current && styles.disabled, pressed && styles.pressed]}
@@ -127,7 +136,7 @@ export function SwipeDeck() {
             disabled={!current}
             accessibilityRole="button"
             accessibilityLabel={STRINGS.superlike}>
-            <Star size={24} color={COLORS.superlike} fill={COLORS.superlike} strokeWidth={2} />
+            <Star size={24} color={PAPER} fill={PAPER} strokeWidth={2} />
           </Pressable>
           <Pressable
             style={({ pressed }) => [styles.railButton, !current && styles.disabled, pressed && styles.pressed]}
@@ -135,7 +144,15 @@ export function SwipeDeck() {
             disabled={!current}
             accessibilityRole="button"
             accessibilityLabel={STRINGS.dislike}>
-            <X size={26} color={COLORS.dislike} strokeWidth={2.8} />
+            <X size={26} color={PAPER} strokeWidth={2.8} />
+          </Pressable>
+          <Pressable
+            style={({ pressed }) => [styles.railButton, !current && styles.disabled, pressed && styles.pressed]}
+            onPress={() => current && router.push(`/send/${current.id}`)}
+            disabled={!current}
+            accessibilityRole="button"
+            accessibilityLabel="Partager">
+            <Forward size={24} color={PAPER} fill={PAPER} strokeWidth={2} />
           </Pressable>
           <Pressable
             style={({ pressed }) => [styles.railButton, !canUndo && styles.disabled, pressed && styles.pressed]}
@@ -143,13 +160,17 @@ export function SwipeDeck() {
             disabled={!canUndo}
             accessibilityRole="button"
             accessibilityLabel={STRINGS.undo}>
-            <Undo2 size={22} color={COLORS.text} strokeWidth={2.2} />
+            <Undo2 size={22} color={PAPER} strokeWidth={2.2} />
           </Pressable>
         </View>
       </View>
     </SafeAreaView>
   );
 }
+
+const PAPER = '#FFFFFF';
+const INK = '#0B0B0B';
+const MUTED = '#555555';
 
 const styles = StyleSheet.create({
   sendPill: {
@@ -164,9 +185,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   sendPillText: { color: COLORS.onButton, fontFamily: FONTS.bold, fontSize: 14 },
-  screen: SCREEN,
-  // Edge to edge: the garment owns the screen between the status bar and the tab bar.
-  deck: { flex: 1, minHeight: 0, justifyContent: 'center' },
+  // White page; the card sits inset on it, black round buttons float over the card.
+  screen: { flex: 1, backgroundColor: PAPER },
+  deck: { flex: 1, minHeight: 0, margin: 10, justifyContent: 'center' },
   brand: {
     position: 'absolute',
     left: 16,
@@ -179,18 +200,32 @@ const styles = StyleSheet.create({
   },
   logo: { fontFamily: FONTS.display, fontSize: 17, letterSpacing: -0.3, color: COLORS.text },
   rail: { position: 'absolute', right: 16, bottom: 20, gap: 12 },
-  railButton: RAIL_BUTTON,
+  railButton: {
+    ...RAIL_BUTTON,
+    width: 54,
+    height: 54,
+    borderRadius: 27,
+    backgroundColor: INK,
+    borderWidth: 2,
+    borderColor: PAPER,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.25,
+    shadowRadius: 8,
+    elevation: 6,
+  },
   disabled: { opacity: 0.35 },
   center: { alignItems: 'center', gap: 12, padding: 24 },
-  message: { textAlign: 'center', fontSize: 15, lineHeight: 21, fontFamily: FONTS.medium, color: COLORS.textMuted },
+  message: { textAlign: 'center', fontSize: 15, lineHeight: 21, fontFamily: FONTS.medium, color: MUTED },
   retry: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
     ...BUTTON,
+    backgroundColor: INK,
     paddingHorizontal: 22,
     paddingVertical: 12,
   },
-  retryText: { color: COLORS.onButton, fontFamily: FONTS.bold },
+  retryText: { color: PAPER, fontFamily: FONTS.bold },
   pressed: { opacity: 0.88, transform: [{ scale: 0.96 }] },
 });

@@ -7,7 +7,7 @@ VENV := $(BACKEND)/.venv
 # Mac LAN IP (Wi-Fi first, then Ethernet), so the phone can reach the API.
 IP := $(shell ipconfig getifaddr en0 2>/dev/null || ipconfig getifaddr en1 2>/dev/null || echo localhost)
 
-.PHONY: dev setup backend mobile test reset-db images clean
+.PHONY: dev setup backend mobile test reset-db images demo clean
 
 dev: setup
 	@echo "API : http://$(IP):8000  (docs : http://$(IP):8000/docs)"
@@ -50,6 +50,10 @@ reset-db:
 # Demo catalogue with photos extracted from the Kaggle archive (served by the API, no CDN).
 images: | $(VENV)
 	cd $(BACKEND) && .venv/bin/python scripts/fetch_kaggle_images.py
+
+# Fictional users, friends and chats for the jury: log in as demo / demo1234.
+demo: | $(VENV)
+	cd $(BACKEND) && .venv/bin/python scripts/seed_demo.py
 
 clean:
 	rm -rf $(VENV) $(BACKEND)/shoppingspree.db $(MOBILE)/node_modules
