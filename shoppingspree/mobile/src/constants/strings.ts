@@ -1,0 +1,20 @@
+// Single language for the hackathon: move to i18next when adding English.
+export const STRINGS = {
+  tabSwipe: 'Découvrir',
+  tabLikes: 'Galerie',
+  appName: 'ShoppingSpree',
+  tasteLabel: 'Tes goûts',
+  tasteEmpty: 'Swipe pour que l’app apprenne tes goûts',
+  like: 'J’aime',
+  dislike: 'Je passe',
+  loading: 'Chargement…',
+  emptyFeed: 'Tu as tout vu ! Reviens plus tard.',
+  apiError: 'Impossible de joindre le serveur. Vérifie EXPO_PUBLIC_API_URL et le Wi-Fi.',
+  retry: 'Réessayer',
+  likesTitle: 'Mes coups de cœur',
+  likesEmpty: 'Aucun like pour l’instant. Swipe à droite ce qui te plaît !',
+  buy: 'Acheter',
+  affiliateNotice: 'Liens affiliés : nous pouvons toucher une commission.',
+  stampLike: 'LIKE',
+  stampNope: 'NOPE',
+} as const;
