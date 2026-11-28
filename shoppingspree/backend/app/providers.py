@@ -77,6 +77,46 @@ def image_alive(client: httpx.Client, url: str) -> bool:
         return False
 
 
+def eligible_rows(data_dir: Path) -> list[tuple[dict[str, str], str]]:
+    """styles.csv rows we can sell (kept categories, not ethnic wear, with a photo link)."""
+    with open(data_dir / "images.csv", encoding="utf-8") as f:
+        links = {r["filename"].removesuffix(".jpg"): r["link"] for r in csv.DictReader(f)}
+    rows: list[tuple[dict[str, str], str]] = []
+    with open(data_dir / "styles.csv", encoding="utf-8", errors="replace") as f:
+        for row in csv.DictReader(f):
+            link = links.get(row["id"], "")
+            if (
+                row["subCategory"] in KEPT_SUBCATEGORIES
+                and row["usage"] != "Ethnic"
+                and link.startswith("http")
+                and row["productDisplayName"]
+            ):
+                rows.append((row, link.replace("http://", "https://")))
+    return rows
+
+
+def to_product(row: dict[str, str], image_url: str) -> ProductData:
+    """One styles.csv row -> catalogue product (demo price, deterministic per id)."""
+    low, high = PRICE_RANGES_EUR[row["subCategory"]]
+    price = round(random.Random(row["id"]).uniform(low, high)) - 0.01
+    brand = brand_from_title(row["productDisplayName"])
+    return ProductData(
+        source="kaggle",
+        external_id=row["id"],
+        title=row["productDisplayName"],
+        brand=brand,
+        category=row["subCategory"],
+        sub_category=row["articleType"],
+        gender=row["gender"],
+        color=row["baseColour"],
+        price=price,
+        currency="EUR",
+        image_url=image_url,
+        product_url=f"https://www.myntra.com/{row['id']}",
+        tags=make_tags(row, brand, price_band(price, low, high)),
+    )
+
+
 class KaggleProvider:
     """Kaggle 'Fashion Product Images' (Myntra). No prices in the dataset: demo prices are
     generated deterministically from the product id."""
@@ -87,19 +127,9 @@ class KaggleProvider:
         self.seed = seed
 
     def _sample(self) -> list[tuple[dict[str, str], str]]:
-        with open(self.data_dir / "images.csv", encoding="utf-8") as f:
-            links = {r["filename"].removesuffix(".jpg"): r["link"] for r in csv.DictReader(f)}
         groups: defaultdict[str, list[tuple[dict[str, str], str]]] = defaultdict(list)
-        with open(self.data_dir / "styles.csv", encoding="utf-8", errors="replace") as f:
-            for row in csv.DictReader(f):
-                link = links.get(row["id"], "")
-                if (
-                    row["subCategory"] in KEPT_SUBCATEGORIES
-                    and row["usage"] != "Ethnic"
-                    and link.startswith("http")
-                    and row["productDisplayName"]
-                ):
-                    groups[row["articleType"]].append((row, link.replace("http://", "https://")))
+        for row, link in eligible_rows(self.data_dir):
+            groups[row["articleType"]].append((row, link))
         rng = random.Random(self.seed)
         for rows in groups.values():
             rng.shuffle(rows)
@@ -118,21 +148,4 @@ class KaggleProvider:
             alive = list(pool.map(lambda c: image_alive(client, c[1]), candidates))
         kept = [c for c, ok in zip(candidates, alive, strict=True) if ok][: self.limit]
         for row, image_url in kept:
-            low, high = PRICE_RANGES_EUR[row["subCategory"]]
-            price = round(random.Random(row["id"]).uniform(low, high)) - 0.01
-            brand = brand_from_title(row["productDisplayName"])
-            yield ProductData(
-                source="kaggle",
-                external_id=row["id"],
-                title=row["productDisplayName"],
-                brand=brand,
-                category=row["subCategory"],
-                sub_category=row["articleType"],
-                gender=row["gender"],
-                color=row["baseColour"],
-                price=price,
-                currency="EUR",
-                image_url=image_url,
-                product_url=f"https://www.myntra.com/{row['id']}",
-                tags=make_tags(row, brand, price_band(price, low, high)),
-            )
+            yield to_product(row, image_url)
