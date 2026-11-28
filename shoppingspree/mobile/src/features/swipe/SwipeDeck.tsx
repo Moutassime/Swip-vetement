@@ -2,11 +2,14 @@ import { router, useFocusEffect } from 'expo-router';
 import * as SecureStore from 'expo-secure-store';
 import {
   CloudOff,
+  Heart,
   RotateCw,
   Sparkles,
+  Star,
   Undo2,
   UserRound,
   WifiOff,
+  X,
 } from 'lucide-react-native';
 import { useCallback, useRef } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -14,10 +17,11 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Glass } from '@/components/Glass';
 import { STRINGS } from '@/constants/strings';
-import { BUTTON, COLORS, FONTS, SCREEN } from '@/constants/theme';
+import { BUTTON, COLORS, FONTS, RADIUS, SCREEN } from '@/constants/theme';
 import { api, isMockMode } from '@/lib/api';
+import { tagLabel } from '@/lib/format';
 
-import { SwipeCard } from './SwipeCard';
+import { SwipeCard, type SwipeCardHandle } from './SwipeCard';
 import { useFeed } from './useFeed';
 
 const ONBOARDING_SEEN_KEY = 'onboarding_seen';
@@ -44,7 +48,8 @@ function usePreferencesSync(onChange: () => void) {
 }
 
 export function SwipeDeck() {
-  const { queue, status, canUndo, swipe, undo, reset, retry } = useFeed();
+  const { queue, taste, status, canUndo, swipe, undo, reset, retry } = useFeed();
+  const topCard = useRef<SwipeCardHandle>(null);
   usePreferencesSync(reset);
   const current = queue[0];
   // Behind first so the top card is drawn last; stable keys keep each card's instance.
@@ -85,6 +90,18 @@ export function SwipeDeck() {
         )}
       </View>
 
+      <View style={styles.tasteRow} accessibilityLiveRegion="polite">
+        <View style={styles.tasteLabel}>
+          <Sparkles size={14} color={COLORS.accent} strokeWidth={2.2} />
+          <Text style={styles.tasteLabelText}>{STRINGS.tasteLabel}</Text>
+        </View>
+        {taste.length ? (
+          taste.map((tag) => <Text key={tag} style={styles.tasteChip}>{tagLabel(tag)}</Text>)
+        ) : (
+          <Text style={styles.tasteEmpty}>{STRINGS.tasteEmpty}</Text>
+        )}
+      </View>
+
       <View style={styles.deck}>
         {status === 'loading' && <ActivityIndicator size="large" color={COLORS.accent} />}
         {status === 'error' && (
@@ -108,6 +125,7 @@ export function SwipeDeck() {
           return (
             <SwipeCard
               key={product.id}
+              ref={isTop ? topCard : undefined}
               product={product}
               isTop={isTop}
               onSwiped={(action) => swipe(product, action)}
@@ -116,7 +134,32 @@ export function SwipeDeck() {
           );
         })}
       </View>
-
+      <View style={styles.voteActions}>
+        <Pressable
+          style={({ pressed }) => [styles.voteButton, styles.passButton, pressed && styles.pressed]}
+          onPress={() => topCard.current?.swipe('dislike')}
+          disabled={!current}
+          accessibilityRole="button"
+          accessibilityLabel={STRINGS.dislike}>
+          <X size={25} color={COLORS.dislike} strokeWidth={2.8} />
+        </Pressable>
+        <Pressable
+          style={({ pressed }) => [styles.voteButton, styles.superButton, pressed && styles.pressed]}
+          onPress={() => topCard.current?.swipe('superlike')}
+          disabled={!current}
+          accessibilityRole="button"
+          accessibilityLabel={STRINGS.superlike}>
+          <Star size={21} color={COLORS.accent} fill={COLORS.accent} strokeWidth={2} />
+        </Pressable>
+        <Pressable
+          style={({ pressed }) => [styles.voteButton, styles.likeButton, pressed && styles.pressed]}
+          onPress={() => topCard.current?.swipe('like')}
+          disabled={!current}
+          accessibilityRole="button"
+          accessibilityLabel={STRINGS.like}>
+          <Heart size={27} color={COLORS.ink} fill={COLORS.ink} strokeWidth={2.2} />
+        </Pressable>
+      </View>
     </SafeAreaView>
   );
 }
@@ -138,7 +181,12 @@ const styles = StyleSheet.create({
   },
   mockRow: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   mock: { fontSize: 12, fontFamily: FONTS.semibold, color: COLORS.danger },
-  deck: { flex: 1, marginHorizontal: 10, marginTop: 10, marginBottom: 10, justifyContent: 'center' },
+  tasteRow: { minHeight: 32, flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6, paddingHorizontal: 22, paddingTop: 8 },
+  tasteLabel: { flexDirection: 'row', alignItems: 'center', gap: 4 },
+  tasteLabelText: { color: COLORS.text, fontSize: 12, fontFamily: FONTS.bold },
+  tasteChip: { color: COLORS.text, fontSize: 11, fontFamily: FONTS.semibold, paddingHorizontal: 9, paddingVertical: 4, borderRadius: RADIUS.pill, backgroundColor: COLORS.glass },
+  tasteEmpty: { flexShrink: 1, color: COLORS.textMuted, fontSize: 12, fontFamily: FONTS.regular },
+  deck: { flex: 1, minHeight: 0, marginHorizontal: 10, marginTop: 10, marginBottom: 7, justifyContent: 'center' },
   center: { alignItems: 'center', gap: 12, padding: 24 },
   message: { textAlign: 'center', fontSize: 15, lineHeight: 21, fontFamily: FONTS.medium, color: COLORS.textMuted },
   retry: {
@@ -150,5 +198,10 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   retryText: { color: COLORS.onButton, fontFamily: FONTS.bold },
+  voteActions: { minHeight: 72, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 22, paddingBottom: 10 },
+  voteButton: { width: 54, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center' },
+  passButton: { backgroundColor: 'rgba(255,61,110,0.12)' },
+  superButton: { width: 48, height: 48, borderRadius: 24, backgroundColor: COLORS.glass },
+  likeButton: { width: 62, height: 62, borderRadius: 31, backgroundColor: COLORS.like },
   pressed: { opacity: 0.88, transform: [{ scale: 0.96 }] },
 });

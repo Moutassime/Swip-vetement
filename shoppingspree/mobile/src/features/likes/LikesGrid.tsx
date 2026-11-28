@@ -1,17 +1,26 @@
 import { Image } from 'expo-image';
 import { router, useFocusEffect } from 'expo-router';
-import { BadgePercent, Plus, Send, Share2, Star, TrendingDown, UsersRound } from 'lucide-react-native';
-import { useCallback, useState } from 'react';
-import { Alert, FlatList, Pressable, Share, StyleSheet, Text, View } from 'react-native';
+import { BadgePercent, Plus, Search, Send, Share2, Star, Trash2, TrendingDown, UsersRound } from 'lucide-react-native';
+import { useCallback, useMemo, useState } from 'react';
+import { Alert, FlatList, Pressable, ScrollView, Share, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { STRINGS } from '@/constants/strings';
 import { COLORS, FONTS, GRADIENTS, PAGE_TITLE, RADIUS, SCREEN } from '@/constants/theme';
-import { api, type Like } from '@/lib/api';
+import { api, type Like, type LikeFilters } from '@/lib/api';
 import { formatPrice } from '@/lib/format';
 import { notifyPriceDrops } from '@/lib/notifications';
 
-function LikeItem({ like }: { like: Like }) {
+const CATEGORY_FILTERS = [
+  { value: '', label: 'Tout' },
+  { value: 'Topwear', label: 'Hauts' },
+  { value: 'Bottomwear', label: 'Bas' },
+  { value: 'Dress', label: 'Robes' },
+  { value: 'Shoes', label: 'Chaussures' },
+  { value: 'Bags', label: 'Sacs' },
+];
+
+function LikeItem({ like, onRemove }: { like: Like; onRemove: () => void }) {
   const dropped = like.price_at_like !== null;
   const open = () => router.push(`/product/${like.id}`);
   return (
@@ -68,6 +77,13 @@ function LikeItem({ like }: { like: Like }) {
             accessibilityLabel={`Envoyer ${like.title} à un ami`}>
             <Send size={18} color={COLORS.ink} strokeWidth={2.4} />
           </Pressable>
+          <Pressable
+            style={({ pressed }) => [styles.removeButton, pressed && styles.pressed]}
+            onPress={onRemove}
+            accessibilityRole="button"
+            accessibilityLabel={`Retirer ${like.title} des favoris`}>
+            <Trash2 size={16} color={COLORS.danger} strokeWidth={2.2} />
+          </Pressable>
         </View>
       </View>
     </View>
@@ -77,27 +93,53 @@ function LikeItem({ like }: { like: Like }) {
 export function LikesGrid() {
   const [likes, setLikes] = useState<Like[] | null>(null);
   const [shareCode, setShareCode] = useState<string | null>(null);
+  const [category, setCategory] = useState('');
+  const [brand, setBrand] = useState('');
+  const [maxPrice, setMaxPrice] = useState('');
 
-  const load = useCallback(async () => {
-    const list = await api.likes().catch(() => [] as Like[]);
+  const filters = useMemo<LikeFilters>(() => ({
+    category: category || undefined,
+    brand: brand.trim() || undefined,
+    max_price: maxPrice ? Number(maxPrice) : undefined,
+  }), [category, brand, maxPrice]);
+  const load = useCallback(async (query: LikeFilters = {}) => {
+    const list = await api.likes(query).catch(() => [] as Like[]);
     setLikes(list);
     return list;
   }, []);
 
   useFocusEffect(
     useCallback(() => {
-      load();
-    }, [load]),
+      load(filters);
+    }, [load, filters]),
   );
 
   const simulateDrop = async () => {
     try {
       const drops = await api.simulatePriceDrop();
-      await load();
+      await load(filters);
       await notifyPriceDrops(drops);
     } catch (e) {
       Alert.alert(STRINGS.simulateDrop, e instanceof Error ? e.message : undefined);
     }
+  };
+
+  const removeLike = (like: Like) => {
+    Alert.alert('Retirer des favoris ?', like.title, [
+      { text: 'Garder', style: 'cancel' },
+      {
+        text: 'Retirer',
+        style: 'destructive',
+        onPress: async () => {
+          try {
+            await api.removeLike(like.id);
+            await load(filters);
+          } catch (e) {
+            Alert.alert('Suppression impossible', e instanceof Error ? e.message : undefined);
+          }
+        },
+      },
+    ]);
   };
 
   const share = async () => {
@@ -154,20 +196,59 @@ export function LikesGrid() {
           </View>
         )}
       </View>
+      <View style={styles.filters}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.categoryFilters}>
+          {CATEGORY_FILTERS.map((item) => (
+            <Pressable
+              key={item.value || 'all'}
+              style={[styles.filterChip, category === item.value && styles.filterChipSelected]}
+              onPress={() => setCategory(item.value)}
+              accessibilityRole="button"
+              accessibilityState={{ selected: category === item.value }}>
+              <Text style={[styles.filterText, category === item.value && styles.filterTextSelected]}>{item.label}</Text>
+            </Pressable>
+          ))}
+        </ScrollView>
+        <View style={styles.filterInputs}>
+          <View style={styles.brandSearch}>
+            <Search size={15} color={COLORS.textMuted} strokeWidth={2} />
+            <TextInput
+              value={brand}
+              onChangeText={setBrand}
+              placeholder="Marque"
+              placeholderTextColor={COLORS.textMuted}
+              style={styles.brandInput}
+              accessibilityLabel="Filtrer par marque"
+              returnKeyType="search"
+            />
+          </View>
+          <TextInput
+            value={maxPrice}
+            onChangeText={(value) => setMaxPrice(value.replace(',', '.').replace(/[^\d.]/g, ''))}
+            placeholder="Prix max €"
+            placeholderTextColor={COLORS.textMuted}
+            style={styles.priceInput}
+            keyboardType="decimal-pad"
+            accessibilityLabel="Filtrer par prix maximum"
+          />
+        </View>
+      </View>
       <FlatList
         data={likes ?? []}
         keyExtractor={(p) => String(p.id)}
         numColumns={2}
         columnWrapperStyle={styles.row}
         contentContainerStyle={styles.list}
-        renderItem={({ item }) => <LikeItem like={item} />}
+        renderItem={({ item }) => <LikeItem like={item} onRemove={() => removeLike(item)} />}
         ListEmptyComponent={
           likes ? (
             <Pressable style={styles.empty} onPress={() => router.navigate('/')} accessibilityRole="button">
               <View style={styles.emptyIcon}>
                 <Plus size={22} color={COLORS.text} strokeWidth={2.4} />
               </View>
-              <Text style={styles.emptyText}>{STRINGS.likesEmpty}</Text>
+              <Text style={styles.emptyText}>
+                {category || brand || maxPrice ? 'Aucun article ne correspond à ces filtres.' : STRINGS.likesEmpty}
+              </Text>
             </Pressable>
           ) : undefined
         }
@@ -194,6 +275,16 @@ const styles = StyleSheet.create({
   shareText: { color: COLORS.text, fontFamily: FONTS.bold, fontSize: 14 },
   votesButton: { flexDirection: 'row', alignItems: 'center', gap: 5 },
   votesText: { color: COLORS.accent, fontFamily: FONTS.bold, fontSize: 13 },
+  filters: { gap: 9, paddingTop: 12 },
+  categoryFilters: { gap: 8, paddingHorizontal: 20 },
+  filterChip: { minHeight: 34, justifyContent: 'center', paddingHorizontal: 13, borderRadius: RADIUS.pill, backgroundColor: COLORS.glass },
+  filterChipSelected: { backgroundColor: COLORS.accent },
+  filterText: { color: COLORS.text, fontSize: 12, fontFamily: FONTS.semibold },
+  filterTextSelected: { color: COLORS.ink, fontFamily: FONTS.bold },
+  filterInputs: { flexDirection: 'row', gap: 8, paddingHorizontal: 20 },
+  brandSearch: { flex: 1, height: 40, flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 12, borderRadius: RADIUS.button, backgroundColor: COLORS.glass },
+  brandInput: { flex: 1, minWidth: 0, color: COLORS.text, fontSize: 13, fontFamily: FONTS.medium, paddingVertical: 0 },
+  priceInput: { width: 106, height: 40, color: COLORS.text, fontSize: 13, fontFamily: FONTS.medium, paddingHorizontal: 12, borderRadius: RADIUS.button, backgroundColor: COLORS.glass },
   subRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   count: { fontSize: 14, fontFamily: FONTS.regular, color: 'rgba(255,255,255,0.85)' },
   demo: { flexDirection: 'row', alignItems: 'center', gap: 4 },
@@ -207,7 +298,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(43,227,139,0.14)',
   },
   dropBannerText: { color: COLORS.like, fontFamily: FONTS.bold, fontSize: 14 },
-  list: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 24, gap: 14 },
+  list: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 24, gap: 14 },
   row: { gap: 14 },
   item: {
     flex: 1,
@@ -257,6 +348,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: COLORS.accent,
   },
+  removeButton: { width: 34, height: 44, alignItems: 'center', justifyContent: 'center' },
   empty: {
     alignItems: 'center',
     justifyContent: 'center',

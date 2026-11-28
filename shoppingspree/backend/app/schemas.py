@@ -19,8 +19,13 @@ class ProductOut(BaseModel):
     tags: list[str]
 
 
+class FeedProductOut(ProductOut):
+    compatibility: int = Field(ge=0, le=100, default=50)
+    reasons: list[str] = Field(default_factory=list, max_length=2)
+
+
 class FeedOut(BaseModel):
-    products: list[ProductOut]
+    products: list[FeedProductOut]
     taste: list[str]
 
 
@@ -62,6 +67,42 @@ class UndoOut(BaseModel):
 class LikeOut(ProductOut):
     superliked: bool = False
     price_at_like: float | None = None  # set when the price dropped since the like
+
+
+class StyleTagOut(BaseModel):
+    tag: str
+    kind: str
+    score: float
+    percentage: int = Field(ge=0, le=100)
+
+
+class StyleProfileOut(BaseModel):
+    swipe_count: int
+    likes_count: int
+    tags: list[StyleTagOut]
+
+
+class BusinessProductOut(BaseModel):
+    product_id: int
+    title: str
+    brand: str
+    image_url: str
+    clicks: int
+
+
+class BusinessBrandOut(BaseModel):
+    brand: str
+    likes: int
+
+
+class BusinessStatsOut(BaseModel):
+    clicks: int
+    average_product_price: float
+    conversion_rate: float
+    commission_rate: float
+    estimated_revenue: float
+    top_clicked: list[BusinessProductOut]
+    top_brands: list[BusinessBrandOut]
 
 
 class PreferencesIn(BaseModel):

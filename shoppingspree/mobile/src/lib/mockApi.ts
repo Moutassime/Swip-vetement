@@ -3,13 +3,24 @@
  * products (photos served by the Myntra CDN). Mirrors backend/app/recommender.py and
  * looks.py in simplified form.
  */
-import type { Feed, Like, Order, Preferences, Product, StylistAnswer, SwipeAction } from './api';
+import type {
+  BusinessStats,
+  Feed,
+  Like,
+  LikeFilters,
+  Order,
+  Preferences,
+  Product,
+  StyleProfile,
+  StylistAnswer,
+  SwipeAction,
+} from './api';
 import mockProducts from './mockProducts.json';
 
 type MockProduct = Product & { product_url: string };
 
 const PRODUCTS = mockProducts as MockProduct[];
-const WEIGHTS: Record<SwipeAction, number> = { like: 1, superlike: 2, dislike: -0.5 };
+const WEIGHTS: Record<SwipeAction, number> = { like: 1, superlike: 3, dislike: -0.5 };
 const DECAY = 0.97;
 const EXPLOIT_RATIO = 0.7;
 const PAIRINGS: Record<string, string[]> = {
@@ -29,6 +40,7 @@ const STYLIST_WORDS: Record<string, string[]> = {
 
 type MockSwipe = { productId: number; action: SwipeAction; dwellMs?: number; price: number };
 const swipes: MockSwipe[] = []; // newest first
+const clickHistory: number[] = [];
 let preferences: Preferences = { gender: null, budget_max: null, categories: [] };
 
 function byId(id: number): MockProduct {
@@ -49,6 +61,20 @@ function tasteProfile(): Map<string, number> {
 
 const score = (p: Product, profile: Map<string, number>) =>
   p.tags.reduce((total, tag) => total + (profile.get(tag) ?? 0), 0);
+
+function explain(product: Product, profile: Map<string, number>): Pick<Product, 'compatibility' | 'reasons'> {
+  const total = [...profile.values()].reduce((sum, value) => sum + Math.max(value, 0), 0);
+  if (!total) return { compatibility: 50, reasons: [] };
+  const matches = product.tags
+    .map((tag) => ({ tag, value: profile.get(tag) ?? 0 }))
+    .filter((match) => match.value > 0)
+    .sort((a, b) => b.value - a.value);
+  const matched = matches.reduce((sum, item) => sum + item.value, 0);
+  return {
+    compatibility: Math.min(100, Math.round((matched / total) * 100)),
+    reasons: matches.slice(0, 2).map((item) => item.tag),
+  };
+}
 
 function topTags(profile: Map<string, number>): string[] {
   return [...profile.entries()]
@@ -105,7 +131,10 @@ export const mockApi = {
       .filter((p) => !exploit.includes(p))
       .sort((a, b) => novelty(a) - novelty(b))
       .slice(0, limit - exploit.length);
-    return { products: shuffle([...exploit, ...explore]), taste: topTags(profile) };
+    return {
+      products: shuffle([...exploit, ...explore]).map((product) => ({ ...product, ...explain(product, profile) })),
+      taste: topTags(profile),
+    };
   },
   swipe: async (productId: number, action: SwipeAction, dwellMs?: number) => {
     const previous = swipes.findIndex((s) => s.productId === productId);
@@ -118,7 +147,66 @@ export const mockApi = {
     if (!last) throw new Error('Rien à annuler');
     return { product: byId(last.productId), taste: topTags(tasteProfile()) };
   },
-  likes: async () => liked().map(likeOut),
+  likes: async (filters: LikeFilters = {}) => {
+    const filtered = liked().map(likeOut).filter((like) =>
+      (!filters.category || like.category === filters.category) &&
+      (!filters.brand || like.brand.toLowerCase().includes(filters.brand.toLowerCase())) &&
+      (filters.min_price === undefined || like.price >= filters.min_price) &&
+      (filters.max_price === undefined || like.price <= filters.max_price),
+    );
+    return filtered.slice(filters.offset ?? 0, (filters.offset ?? 0) + (filters.limit ?? 50));
+  },
+  removeLike: async (productId: number) => {
+    const index = swipes.findIndex((swipe) => swipe.productId === productId && swipe.action !== 'dislike');
+    if (index < 0) throw new Error('Like introuvable');
+    swipes.splice(index, 1);
+  },
+  styleProfile: async (): Promise<StyleProfile> => {
+    const scores = tasteProfile();
+    const grouped = new Map<string, { tag: string; score: number }[]>();
+    for (const [rawTag, value] of scores) {
+      const [kind, tag] = rawTag.split(':', 2);
+      const group = ({ style: 'style', color: 'color', brand: 'brand', cat: 'category', type: 'type', price: 'price' } as Record<string, string>)[kind];
+      if (!group || !tag || value <= 0) continue;
+      grouped.set(group, [...(grouped.get(group) ?? []), { tag, score: value }]);
+    }
+    const tags = [...grouped.entries()].flatMap(([kind, values]) => {
+      const total = values.reduce((sum, item) => sum + item.score, 0);
+      return values.sort((a, b) => b.score - a.score).slice(0, 5).map((item) => ({
+        ...item,
+        kind,
+        score: Number(item.score.toFixed(2)),
+        percentage: Math.min(100, Math.round((item.score / total) * 100)),
+      }));
+    });
+    return {
+      swipe_count: swipes.length,
+      likes_count: swipes.filter((swipe) => swipe.action !== 'dislike').length,
+      tags,
+    };
+  },
+  businessStats: async (conversionRate: number, commissionRate: number): Promise<BusinessStats> => {
+    const productCounts = new Map<number, number>();
+    for (const id of clickHistory) productCounts.set(id, (productCounts.get(id) ?? 0) + 1);
+    const brandCounts = new Map<string, number>();
+    for (const like of liked()) {
+      const brand = byId(like.productId).brand;
+      brandCounts.set(brand, (brandCounts.get(brand) ?? 0) + 1);
+    }
+    const averagePrice = PRODUCTS.reduce((sum, product) => sum + product.price, 0) / PRODUCTS.length;
+    return {
+      clicks: clickHistory.length,
+      average_product_price: Number(averagePrice.toFixed(2)),
+      conversion_rate: conversionRate,
+      commission_rate: commissionRate,
+      estimated_revenue: Number((clickHistory.length * conversionRate * averagePrice * commissionRate).toFixed(2)),
+      top_clicked: [...productCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([id, count]) => {
+        const product = byId(id);
+        return { product_id: id, title: product.title, brand: product.brand, image_url: product.image_url, clicks: count };
+      }),
+      top_brands: [...brandCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([brand, likes]) => ({ brand, likes })),
+    };
+  },
   priceDrops: async () => liked().map(likeOut).filter((l) => l.price_at_like !== null),
   simulatePriceDrop: async () => {
     for (const s of liked().slice(0, 2)) {
@@ -165,5 +253,8 @@ export const mockApi = {
   shareDetail: demoOnly,
   checkout: demoOnly,
   order: async (): Promise<Order> => demoOnly(),
-  outUrl: async (id: number) => byId(id).product_url,
+  outUrl: async (id: number) => {
+    clickHistory.push(id);
+    return byId(id).product_url;
+  },
 };

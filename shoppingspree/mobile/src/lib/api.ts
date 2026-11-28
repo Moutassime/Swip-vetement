@@ -17,11 +17,38 @@ export type Product = {
   currency: string;
   image_url: string;
   tags: string[];
+  compatibility?: number;
+  reasons?: string[];
 };
 
 export type SwipeAction = 'like' | 'dislike' | 'superlike';
 
 export type Feed = { products: Product[]; taste: string[] };
+
+export type StyleProfile = {
+  swipe_count: number;
+  likes_count: number;
+  tags: { tag: string; kind: string; score: number; percentage: number }[];
+};
+
+export type BusinessStats = {
+  clicks: number;
+  average_product_price: number;
+  conversion_rate: number;
+  commission_rate: number;
+  estimated_revenue: number;
+  top_clicked: { product_id: number; title: string; brand: string; image_url: string; clicks: number }[];
+  top_brands: { brand: string; likes: number }[];
+};
+
+export type LikeFilters = {
+  category?: string;
+  brand?: string;
+  min_price?: number;
+  max_price?: number;
+  limit?: number;
+  offset?: number;
+};
 
 /** A liked product; price_at_like is set only when the price dropped since the like. */
 export type Like = Product & { superliked: boolean; price_at_like: number | null };
@@ -86,6 +113,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     const body = (await res.json().catch(() => ({}))) as { detail?: unknown };
     throw new Error(typeof body.detail === 'string' ? body.detail : `API ${res.status}`);
   }
+  if (res.status === 204) return undefined as T;
   return (await res.json()) as T;
 }
 
@@ -99,13 +127,24 @@ const backendApi = {
       json({ product_id: productId, action, dwell_ms: dwellMs }),
     ),
   undo: () => request<{ product: Product; taste: string[] }>('/swipes/last', { method: 'DELETE' }),
-  likes: () => request<Like[]>('/likes'),
+  likes: (filters: LikeFilters = {}) => {
+    const query = new URLSearchParams();
+    Object.entries(filters).forEach(([key, value]) => {
+      if (value !== undefined && value !== '') query.set(key, String(value));
+    });
+    const search = query.toString();
+    return request<Like[]>(`/likes${search ? `?${search}` : ''}`);
+  },
+  removeLike: (productId: number) => request<void>(`/likes/${productId}`, { method: 'DELETE' }),
   priceDrops: () => request<Like[]>('/likes/price-drops'),
   /** Demo only: discounts a couple of liked items so the alert can be shown live. */
   simulatePriceDrop: () => request<Like[]>('/likes/price-drops/simulate', { method: 'POST' }),
   product: (id: number) => request<Product>(`/products/${id}`),
   completeLook: (id: number) => request<Product[]>(`/products/${id}/complete-look`),
   preferences: () => request<Preferences & { onboarded: boolean }>('/users/me'),
+  styleProfile: () => request<StyleProfile>('/profile/style'),
+  businessStats: (conversionRate: number, commissionRate: number) =>
+    request<BusinessStats>(`/stats/business?conversion_rate=${conversionRate}&commission_rate=${commissionRate}`),
   savePreferences: (prefs: Preferences) =>
     request<Preferences & { onboarded: boolean }>('/users/me', {
       method: 'PUT',

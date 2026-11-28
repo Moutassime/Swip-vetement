@@ -45,6 +45,57 @@ def test_superlike_undo_and_price_drop() -> None:
         assert drops[0]["price"] < drops[0]["price_at_like"]
 
 
+def test_feed_compatibility_reasons_and_style_profile() -> None:
+    h = headers()
+    with TestClient(app) as c:
+        product = c.get("/api/v1/feed?limit=1", headers=h).json()["products"][0]
+        assert 0 <= product["compatibility"] <= 100
+        assert len(product["reasons"]) <= 2
+        c.post("/api/v1/swipes", json={"product_id": product["id"], "action": "like"}, headers=h)
+        profile = c.get("/api/v1/profile/style", headers=h).json()
+        assert profile["swipe_count"] == 1
+        assert profile["likes_count"] == 1
+        assert profile["tags"]
+        assert all(0 <= item["percentage"] <= 100 for item in profile["tags"])
+
+
+def test_like_filters_and_remove_like() -> None:
+    h = headers()
+    with TestClient(app) as c:
+        products = c.get("/api/v1/feed?limit=2", headers=h).json()["products"]
+        for product in products:
+            c.post(
+                "/api/v1/swipes", json={"product_id": product["id"], "action": "like"}, headers=h
+            )
+        category = products[0]["category"]
+        filtered = c.get(
+            f"/api/v1/likes?category={category}&max_price={products[0]['price']}", headers=h
+        )
+        assert filtered.status_code == 200
+        assert all(item["category"] == category for item in filtered.json())
+        deleted = c.delete(f"/api/v1/likes/{products[0]['id']}", headers=h)
+        assert deleted.status_code == 204
+        assert products[0]["id"] not in [
+            item["id"] for item in c.get("/api/v1/likes", headers=h).json()
+        ]
+
+
+def test_business_dashboard_exposes_simulation_assumptions() -> None:
+    h = headers()
+    with TestClient(app) as c:
+        product = c.get("/api/v1/feed?limit=1", headers=h).json()["products"][0]
+        c.get(f"/api/v1/out/{product['id']}?user_id={h['X-User-Id']}", follow_redirects=False)
+        response = c.get("/api/v1/stats/business?conversion_rate=0.1&commission_rate=0.08")
+        assert response.status_code == 200
+        stats = response.json()
+        assert stats["clicks"] > 0
+        assert stats["conversion_rate"] == 0.1
+        assert stats["commission_rate"] == 0.08
+        assert stats["estimated_revenue"] == round(
+            stats["clicks"] * 0.1 * stats["average_product_price"] * 0.08, 2
+        )
+
+
 def test_complete_look_pairs_other_categories() -> None:
     h = headers()
     with TestClient(app) as c:

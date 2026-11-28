@@ -1,5 +1,5 @@
 import { Tabs } from 'expo-router/js-tabs';
-import { Compass, Heart, MessageCircle } from 'lucide-react-native';
+import { BarChart3, Compass, Heart, MessageCircle, UserRound } from 'lucide-react-native';
 
 import { STRINGS } from '@/constants/strings';
 import { COLORS, FONTS } from '@/constants/theme';
@@ -41,6 +41,20 @@ export default function TabsLayout() {
         options={{
           title: STRINGS.tabLikes,
           tabBarIcon: ({ color }) => <Heart size={ICON_SIZE} color={color} strokeWidth={ICON_STROKE} />,
+        }}
+      />
+      <Tabs.Screen
+        name="business"
+        options={{
+          title: STRINGS.tabBusiness,
+          tabBarIcon: ({ color }) => <BarChart3 size={ICON_SIZE} color={color} strokeWidth={ICON_STROKE} />,
+        }}
+      />
+      <Tabs.Screen
+        name="profile"
+        options={{
+          title: 'Mon style',
+          tabBarIcon: ({ color }) => <UserRound size={ICON_SIZE} color={color} strokeWidth={ICON_STROKE} />,
         }}
       />
     </Tabs>

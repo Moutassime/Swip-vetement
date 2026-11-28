@@ -29,8 +29,8 @@ Après un changement de `.env` : `npx expo start -c`.
 - Achat direct via Mollie : `POST /api/v1/checkout` crée la commande (`orders`) et le paiement, l'app ouvre la page Mollie,
   le retour passe par `/api/v1/checkout/return/{id}` puis revient dans l'app (écran de confirmation).
   Pas de webhook (Mollie ne joint pas un backend local) : le statut est relu chez Mollie au retour.
-- Swipe : droite = like, gauche = je passe, **haut = coup de cœur** (poids ×2), tap = fiche produit,
-  bouton **annuler le dernier swipe**. Le temps passé sur une carte est envoyé : un rejet après 3 s compte moins.
+- Swipe : droite = like, gauche = je passe, **haut = coup de cœur** (poids ×3), tap = fiche produit,
+  boutons d'action et **annuler le dernier swipe**. Le temps passé sur une carte est envoyé : un rejet après 3 s compte moins. Les cinq prochaines images sont préchargées.
 - **Préférences** au premier lancement (pour qui, catégories, budget), modifiables via l'icône réglages : filtres durs du flux.
 - **Styliste** (onglet Styliste) : « une tenue pour un mariage, moins de 150 € » donne des articles du catalogue
   classés selon tes goûts (`POST /api/v1/stylist`, règles par mots-clés : occasion, catégorie, couleur, genre, budget).
@@ -41,6 +41,10 @@ Après un changement de `.env` : `npx expo start -c`.
   les votes s'affichent en direct dans l'app.
 - Recommandation par tags (`backend/app/recommender.py`) : like +1, dislike −0,5, décroissance 0,97 par swipe,
   70 % meilleurs scores / 30 % exploration. Le bandeau « Tes goûts : … » se met à jour à chaque swipe.
+- Compatibilité par carte (0–100 %) et explication avec les deux tags positifs les plus contributifs.
+- **Profil de style** (`GET /api/v1/profile/style`) : répartition des styles, marques, couleurs et catégories après 10 swipes ; état de progression avant.
+- **Galerie filtrable** par catégorie, marque et prix, avec pagination API et retrait d'un favori.
+- **Business** (`GET /api/v1/stats/business`) : clics, articles consultés, marques aimées et revenu d'affiliation estimé. L'estimation est explicitement une simulation ; taux de conversion et de commission sont réglables.
 - `ProductProvider` (`backend/app/providers.py`) : `KaggleProvider` aujourd'hui, un flux d'affiliation demain.
 - Tests : `make test` (backend sur une copie de la base, puis TypeScript et lint).
 
@@ -52,6 +56,6 @@ Il n'a **ni prix, ni marque, ni lien produit** : la marque est extraite du titre
 
 ## Prochaines étapes (hors hackathon)
 
-Comptes (email, Google, Sign in with Apple) et suppression de compte, i18n et multi-devises, filtres de la galerie,
+Comptes (email, Google, Sign in with Apple) et suppression de compte, i18n et multi-devises,
 recherche par photo et essayage virtuel (embeddings / génération d'images), notifications push distantes (development build), vrais flux d'affiliation (Awin, Rakuten…) avec `affiliate_url_template` par marchand,
 PostgreSQL + Alembic, development build / EAS Build, soumission aux stores.

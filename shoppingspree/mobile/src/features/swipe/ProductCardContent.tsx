@@ -1,9 +1,11 @@
 import { Image } from 'expo-image';
+import { Sparkles } from 'lucide-react-native';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { FONTS, RADIUS } from '@/constants/theme';
+import { Glass } from '@/components/Glass';
+import { COLORS, FONTS, RADIUS } from '@/constants/theme';
 import type { Product } from '@/lib/api';
-import { formatPrice } from '@/lib/format';
+import { formatPrice, tagLabel } from '@/lib/format';
 
 /** Photo-first card: full-bleed image, product info over a bottom gradient. */
 export function ProductCardContent({ product }: { product: Product }) {
@@ -18,7 +20,18 @@ export function ProductCardContent({ product }: { product: Product }) {
         cachePolicy="memory-disk"
         accessibilityLabel={product.title}
       />
+      {typeof product.compatibility === 'number' && (
+        <Glass style={styles.match}>
+          <Sparkles size={14} color={COLORS.accent} strokeWidth={2.2} />
+          <Text style={styles.matchText}>{product.compatibility} % ton style</Text>
+        </Glass>
+      )}
       <View style={styles.overlay}>
+        {product.reasons && product.reasons.length > 0 && (
+          <Text style={styles.why} numberOfLines={1}>
+            Pourquoi cet article ?  {product.reasons.map(tagLabel).join(' · ')}
+          </Text>
+        )}
         <Text style={styles.brand} numberOfLines={1}>
           {product.brand}
         </Text>
@@ -41,6 +54,19 @@ const styles = StyleSheet.create({
     backgroundColor: '#EDEDED',
     overflow: 'hidden',
   },
+  match: {
+    position: 'absolute',
+    top: 16,
+    left: 16,
+    zIndex: 2,
+    minHeight: 38,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 7,
+    paddingHorizontal: 12,
+    borderRadius: RADIUS.pill,
+  },
+  matchText: { color: COLORS.ink, fontSize: 13, fontFamily: FONTS.bold },
   overlay: {
     position: 'absolute',
     left: 0,
@@ -53,6 +79,7 @@ const styles = StyleSheet.create({
     experimental_backgroundImage:
       'linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0.5) 40%, rgba(0,0,0,0.88) 100%)',
   },
+  why: { color: 'rgba(255,255,255,0.9)', fontSize: 12, fontFamily: FONTS.semibold, marginBottom: 5 },
   brand: {
     fontSize: 13,
     fontFamily: FONTS.bold,

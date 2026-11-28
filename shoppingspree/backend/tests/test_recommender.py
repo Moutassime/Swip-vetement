@@ -39,9 +39,9 @@ def test_cold_start_returns_limit() -> None:
     assert len(set(picked)) == 20
 
 
-def test_superlike_counts_double_and_hesitation_softens_dislike() -> None:
+def test_superlike_counts_triple_and_hesitation_softens_dislike() -> None:
     profile = taste_profile([("superlike", ["a"], None), ("like", ["b"], None)])
-    assert profile["a"] == 2 * profile["b"] / 0.97
+    assert abs(profile["a"] - 3 * profile["b"] / 0.97) < 1e-9
     quick = taste_profile([("dislike", ["x"], 500)])
     slow = taste_profile([("dislike", ["x"], 5000)])
     assert quick["x"] < slow["x"] < 0

@@ -5,7 +5,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { COLORS, FONTS, GLASS_BUTTON, GRADIENTS, PAGE_TITLE, SCREEN } from '@/constants/theme';
-import { api, type Like, type Preferences } from '@/lib/api';
+import { api, type Like, type Preferences, type StyleProfile } from '@/lib/api';
 import { tagLabel } from '@/lib/format';
 
 const SWATCHES: Record<string, string> = {
@@ -25,36 +25,32 @@ const CATEGORY_NAMES: Record<string, string> = {
   Topwear: 'Hauts', Bottomwear: 'Bas', Dress: 'Robes', Shoes: 'Chaussures',
   Sandal: 'Sandales', Bags: 'Sacs', Watches: 'Montres', Eyewear: 'Lunettes', Headwear: 'Casquettes',
 };
+const KIND_NAMES: Record<string, string> = {
+  style: 'Style', color: 'Couleur', brand: 'Marque', category: 'Catégorie', type: 'Type', price: 'Budget',
+};
 
-function summarize(likes: Like[]) {
-  const styles = new Map<string, number>();
+function summarizeColors(likes: Like[]) {
   const colors = new Set<string>();
   for (const like of likes) {
-    for (const tag of like.tags) {
-      if (tag.startsWith('style:')) {
-        const name = tagLabel(tag);
-        styles.set(name, (styles.get(name) ?? 0) + 1);
-      }
-    }
     if (like.color) colors.add(like.color);
   }
-  const topStyles = [...styles.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4);
-  const maxCount = Math.max(1, ...topStyles.map(([, count]) => count));
-  return { topStyles, maxCount, colors: [...colors].slice(0, 5) };
+  return [...colors].slice(0, 5);
 }
 
 export default function ProfileScreen() {
   const [likes, setLikes] = useState<Like[] | null>(null);
   const [preferences, setPreferences] = useState<Preferences | null>(null);
+  const [styleProfile, setStyleProfile] = useState<StyleProfile | null>(null);
 
   useFocusEffect(
     useCallback(() => {
       api.likes().then(setLikes, () => setLikes([]));
+      api.styleProfile().then(setStyleProfile, () => setStyleProfile(null));
       api.preferences().then(({ onboarded: _, ...saved }) => setPreferences(saved), () => undefined);
     }, []),
   );
 
-  const summary = summarize(likes ?? []);
+  const colors = summarizeColors(likes ?? []);
   const categoryLabels = preferences?.categories.map((category) => CATEGORY_NAMES[category] ?? tagLabel(category)) ?? [];
   const audience = preferences?.gender === 'Men' ? 'Homme' : preferences?.gender === 'Women' ? 'Femme' : 'Tout';
 
@@ -62,7 +58,11 @@ export default function ProfileScreen() {
     <SafeAreaView style={styles.screen} edges={['top']}>
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.header}>
-          <Pressable style={styles.backButton} onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Retour">
+          <Pressable
+            style={styles.backButton}
+            onPress={() => (router.canGoBack() ? router.back() : router.navigate('/'))}
+            accessibilityRole="button"
+            accessibilityLabel="Retour">
             <ChevronLeft size={24} color={COLORS.text} strokeWidth={2.4} />
           </Pressable>
           <Text style={styles.headerTitle}>Profil</Text>
@@ -88,17 +88,26 @@ export default function ProfileScreen() {
             <Text style={styles.sectionTitle}>Les styles que tu gardes</Text>
             <Text style={styles.sectionNote}>d’après tes favoris</Text>
           </View>
-          {likes === null ? (
+          {styleProfile === null ? (
             <ActivityIndicator color={COLORS.accent} />
-          ) : summary.topStyles.length ? (
-            summary.topStyles.map(([name, count]) => (
-              <View key={name} style={styles.styleRow}>
+          ) : styleProfile.swipe_count < 10 ? (
+            <View style={styles.profileProgress}>
+              <Text style={styles.note}>
+                {`Encore ${10 - styleProfile.swipe_count} swipe${10 - styleProfile.swipe_count === 1 ? '' : 's'} pour révéler ton profil de style.`}
+              </Text>
+              <View style={styles.track}>
+                <View style={[styles.fill, { width: `${Math.min(100, styleProfile.swipe_count * 10)}%` }]} />
+              </View>
+            </View>
+          ) : styleProfile.tags.length ? (
+            styleProfile.tags.map((item) => (
+              <View key={`${item.kind}:${item.tag}`} style={styles.styleRow}>
                 <View style={styles.styleLabels}>
-                  <Text style={styles.styleName}>{name}</Text>
-                  <Text style={styles.styleCount}>{count}</Text>
+                  <Text style={styles.styleName}>{`${KIND_NAMES[item.kind] ?? item.kind} · ${tagLabel(item.tag)}`}</Text>
+                  <Text style={styles.styleCount}>{item.percentage} %</Text>
                 </View>
                 <View style={styles.track}>
-                  <View style={[styles.fill, { width: `${(count / summary.maxCount) * 100}%` }]} />
+                  <View style={[styles.fill, { width: `${item.percentage}%` }]} />
                 </View>
               </View>
             ))
@@ -109,9 +118,9 @@ export default function ProfileScreen() {
 
         <View style={styles.plainSection}>
           <Text style={styles.plainTitle}>Les couleurs que tu choisis</Text>
-          {summary.colors.length ? (
+          {colors.length ? (
             <View style={styles.swatches}>
-              {summary.colors.map((color) => (
+              {colors.map((color) => (
                 <View key={color} style={styles.colorChip}>
                   <View style={[styles.swatch, { backgroundColor: SWATCHES[color.toLowerCase()] ?? COLORS.accent }]} />
                   <Text style={styles.colorName}>{COLOR_NAMES[color.toLowerCase()] ?? color}</Text>
@@ -175,6 +184,7 @@ const styles = StyleSheet.create({
   plainSection: { gap: 10 },
   plainTitle: { color: COLORS.text, fontSize: 15, fontFamily: FONTS.bold },
   styleRow: { gap: 6 },
+  profileProgress: { gap: 8 },
   styleLabels: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   styleName: { color: COLORS.text, fontSize: 14, fontFamily: FONTS.semibold },
   styleCount: { color: 'rgba(255,255,255,0.8)', fontSize: 14, fontFamily: FONTS.semibold, fontVariant: ['tabular-nums'] },

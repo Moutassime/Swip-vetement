@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from app import recommender
 from app.dependencies import CurrentUserId, DbSession
 from app.models import Product, Swipe, User
-from app.schemas import FeedOut, ProductOut
+from app.schemas import FeedOut, FeedProductOut, ProductOut
 
 router = APIRouter(prefix="/feed", tags=["feed"])
 
@@ -36,6 +36,21 @@ def with_preferences(query: Select[Any], user: User | None) -> Select[Any]:
     return query
 
 
+def explain_product(tags: list[str], profile: recommender.TagScores) -> tuple[int, list[str]]:
+    """Stable fit score against the user's positive profile, with its strongest matching tags."""
+    positive_total = sum(max(value, 0.0) for value in profile.values())
+    if positive_total == 0:
+        return 50, []
+    contributions = sorted(
+        ((profile.get(tag, 0.0), tag) for tag in tags if profile.get(tag, 0.0) > 0),
+        reverse=True,
+    )
+    fit = sum(value for value, _ in contributions)
+    compatibility = min(100, max(0, round(fit / positive_total * 100)))
+    reasons = [tag for _, tag in contributions[:2]]
+    return compatibility, reasons
+
+
 @router.get("")
 def get_feed(
     db: DbSession,
@@ -58,7 +73,18 @@ def get_feed(
         random.Random(),
     )
     products = {p.id: p for p in db.scalars(select(Product).where(Product.id.in_(ids)))}
+    feed_products = []
+    for product_id in ids:
+        product = products[product_id]
+        compatibility, reasons = explain_product(product.tags, profile)
+        feed_products.append(
+            FeedProductOut(
+                **ProductOut.model_validate(product).model_dump(),
+                compatibility=compatibility,
+                reasons=reasons,
+            )
+        )
     return FeedOut(
-        products=[ProductOut.model_validate(products[i]) for i in ids],
+        products=feed_products,
         taste=recommender.top_tags(profile),
     )

@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import { Heart, Star, X, type LucideIcon } from 'lucide-react-native';
-import { useEffect } from 'react';
+import { useEffect, useImperativeHandle, type Ref } from 'react';
 import { Pressable, StyleSheet, useWindowDimensions } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, {
@@ -70,12 +70,15 @@ type Props = {
   isTop: boolean;
   onSwiped: (action: SwipeAction) => void;
   onOpen: () => void;
+  ref?: Ref<SwipeCardHandle>;
 };
+
+export type SwipeCardHandle = { swipe: (action: SwipeAction) => void };
 
 const SWIPE_VELOCITY = 800;
 const BEHIND_SCALE = 0.94;
 
-export function SwipeCard({ product, isTop, onSwiped, onOpen }: Props) {
+export function SwipeCard({ product, isTop, onSwiped, onOpen, ref }: Props) {
   const { width, height } = useWindowDimensions();
   const threshold = width * 0.28;
   const tx = useSharedValue(0);
@@ -104,6 +107,8 @@ export function SwipeCard({ product, isTop, onSwiped, onOpen }: Props) {
       tx.set(withTiming((action === 'like' ? 1 : -1) * width * 1.5, { duration: 220 }, done));
     }
   };
+
+  useImperativeHandle(ref, () => ({ swipe: flyOut }));
 
   const pan = usePanGesture({
     enabled: isTop,

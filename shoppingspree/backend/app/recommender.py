@@ -4,7 +4,7 @@ import random
 from collections import defaultdict
 from collections.abc import Iterable, Sequence
 
-WEIGHTS = {"like": 1.0, "superlike": 2.0, "dislike": -0.5}
+WEIGHTS = {"like": 1.0, "superlike": 3.0, "dislike": -0.5}
 HESITANT_DISLIKE = -0.25  # looked at it a while before passing: mild, not a hard no
 HESITATION_MS = 3000
 DECAY = 0.97  # each newer swipe makes older ones count 3% less
