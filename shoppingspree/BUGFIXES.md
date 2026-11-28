@@ -19,6 +19,18 @@ Statuts : `À faire` · `En cours` · `Corrigé` · `À vérifier` (corrigé mai
 
 ## Retours
 
+### 2. Pouvoir choisir un genre pour les vêtements (homme, femme, les deux)
+- **Statut** : À faire
+- **Signalé le** : 2026-11-28
+- **Écran** : Préférences (`mobile/src/features/onboarding/Onboarding.tsx`), ouvertes au premier lancement puis par l'icône de réglages en haut de « Découvrir »
+- **Retour** : on veut pouvoir choisir de voir les vêtements homme, femme, ou les deux.
+- **Existant** : l'écran de préférences propose déjà « Pour qui ? » avec Femme / Homme / Tout, et le serveur filtre le fil et le styliste sur ce choix (les articles unisexes passent toujours). Le retour montre que ce réglage n'est pas trouvé ou pas compris.
+- **À faire** :
+  - renommer « Tout » en « Les deux » ;
+  - rendre le réglage plus visible (l'icône de réglages seule ne suffit pas) et afficher le genre choisi sur « Découvrir » ;
+  - vérifier sur téléphone que le fil change bien après un changement de genre.
+- **À trancher** : la galerie et le partage doivent-ils aussi suivre le genre choisi, ou seulement le fil ?
+
 ### 1. La galerie reste ouverte après le partage ou son annulation
 - **Statut** : À vérifier
 - **Signalé le** : 2026-11-28
