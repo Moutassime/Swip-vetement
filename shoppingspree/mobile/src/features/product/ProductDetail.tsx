@@ -1,7 +1,17 @@
 import { Image } from 'expo-image';
+import * as Linking from 'expo-linking';
+import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Alert,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 
 import { STRINGS } from '@/constants/strings';
 import { COLORS } from '@/constants/theme';
@@ -10,6 +20,7 @@ import { formatPrice, tagLabel } from '@/lib/format';
 
 export function ProductDetail({ id }: { id: number }) {
   const [product, setProduct] = useState<Product | null>(null);
+  const [paying, setPaying] = useState(false);
 
   useEffect(() => {
     api.product(id).then(setProduct, () => undefined);
@@ -17,7 +28,22 @@ export function ProductDetail({ id }: { id: number }) {
 
   if (!product) return <ActivityIndicator style={styles.loader} color={COLORS.accent} />;
 
-  const buy = async () => WebBrowser.openBrowserAsync(await api.outUrl(product.id));
+  const buy = async () => {
+    setPaying(true);
+    try {
+      const returnUrl = Linking.createURL('checkout');
+      const { order_id, checkout_url } = await api.checkout(product.id, returnUrl);
+      const result = await WebBrowser.openAuthSessionAsync(checkout_url, returnUrl);
+      if (result.type === 'success') {
+        router.push({ pathname: '/checkout', params: { order_id: String(order_id) } });
+      }
+    } catch (e) {
+      Alert.alert(STRINGS.paymentError, e instanceof Error ? e.message : undefined);
+    } finally {
+      setPaying(false);
+    }
+  };
+  const seeAtMerchant = async () => WebBrowser.openBrowserAsync(await api.outUrl(product.id));
 
   return (
     <View style={styles.screen}>
@@ -40,8 +66,15 @@ export function ProductDetail({ id }: { id: number }) {
         </View>
       </ScrollView>
       <View style={styles.footer}>
-        <Pressable style={styles.buy} onPress={buy} accessibilityRole="link">
-          <Text style={styles.buyText}>{STRINGS.buy}</Text>
+        <Pressable style={styles.buy} onPress={buy} disabled={paying} accessibilityRole="button">
+          {paying ? (
+            <ActivityIndicator color="#FFFFFF" />
+          ) : (
+            <Text style={styles.buyText}>{STRINGS.buy}</Text>
+          )}
+        </Pressable>
+        <Pressable onPress={seeAtMerchant} accessibilityRole="link">
+          <Text style={styles.merchant}>{STRINGS.seeAtMerchant}</Text>
         </Pressable>
         <Text style={styles.notice}>{STRINGS.affiliateNotice}</Text>
       </View>
@@ -71,5 +104,12 @@ const styles = StyleSheet.create({
   footer: { padding: 20, paddingBottom: 36, gap: 8, borderTopWidth: 1, borderTopColor: COLORS.border },
   buy: { backgroundColor: COLORS.accent, borderRadius: 999, paddingVertical: 16, alignItems: 'center' },
   buyText: { color: '#FFFFFF', fontSize: 17, fontWeight: '800' },
+  merchant: {
+    textAlign: 'center',
+    fontSize: 14,
+    fontWeight: '600',
+    color: COLORS.text,
+    textDecorationLine: 'underline',
+  },
   notice: { textAlign: 'center', fontSize: 12, color: COLORS.textSecondary },
 });

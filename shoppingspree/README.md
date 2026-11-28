@@ -6,19 +6,13 @@ Prérequis : Python 3.12+, Node 22.13+, l'app **Expo Go** sur le téléphone, t�
 ## Lancer
 
 ```bash
-# 1. Backend : dépendances + import de 600 produits Kaggle (télécharge seulement les 2 CSV, ~10 s)
-cd backend && python3 -m venv .venv && .venv/bin/pip install "fastapi[standard]" sqlalchemy pydantic-settings pytest ruff
-.venv/bin/python scripts/import_kaggle.py
-
-# 2. Démarrer l'API, accessible depuis le Wi-Fi
-.venv/bin/fastapi dev --host 0.0.0.0
-
-# 3. Mobile (autre terminal) : l'IP du Mac va dans .env
-cd mobile && npm install && echo "EXPO_PUBLIC_API_URL=http://$(ipconfig getifaddr en0):8000" > .env
-
-# 4. Scanner le QR code avec Expo Go (iOS : appareil photo)
-npx expo start
+make        # installe, importe 600 produits, écrit l'IP du Mac dans mobile/.env, lance API + Expo
 ```
+
+Scanner le QR code avec Expo Go. `Ctrl+C` arrête tout. Autres cibles : `make test`, `make backend`, `make mobile`, `make clean`.
+
+**Paiement Mollie** : mettre une clé de test (`test_…`, dashboard Mollie > Developers > API keys) dans
+`backend/.env` (`MOLLIE_API_KEY=`), puis relancer `make`. Sans clé, « Acheter » affiche « Paiement indisponible ».
 
 L'adresse IP : `ipconfig getifaddr en0` sur Mac. Si le téléphone n'atteint pas l'API, ouvrir
 `http://<IP>:8000/docs` dans le navigateur du téléphone : si ça ne charge pas, c'est le pare-feu macOS
@@ -29,7 +23,10 @@ Après un changement de `.env` : `npx expo start -c`.
 
 - Utilisateur anonyme : UUID généré au premier lancement, stocké dans `expo-secure-store`, envoyé en `X-User-Id`.
 - `GET /api/v1/feed`, `POST /api/v1/swipes`, `GET /api/v1/likes`, `GET /api/v1/products/{id}`,
-  `GET /api/v1/out/{id}` (enregistre le clic dans `clicks` puis redirige : base du modèle par affiliation).
+  `GET /api/v1/out/{id}` (lien « Voir chez le marchand » : enregistre le clic dans `clicks` puis redirige, modèle par affiliation).
+- Achat direct via Mollie : `POST /api/v1/checkout` crée la commande (`orders`) et le paiement, l'app ouvre la page Mollie,
+  le retour passe par `/api/v1/checkout/return/{id}` puis revient dans l'app (écran de confirmation).
+  Pas de webhook (Mollie ne joint pas un backend local) : le statut est relu chez Mollie au retour.
 - Recommandation par tags (`backend/app/recommender.py`) : like +1, dislike −0,5, décroissance 0,97 par swipe,
   70 % meilleurs scores / 30 % exploration. Le bandeau « Tes goûts : … » se met à jour à chaque swipe.
 - `ProductProvider` (`backend/app/providers.py`) : `KaggleProvider` aujourd'hui, un flux d'affiliation demain.

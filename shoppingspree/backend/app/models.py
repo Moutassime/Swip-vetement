@@ -59,3 +59,18 @@ class Click(Base):
     user_id: Mapped[str | None] = mapped_column(ForeignKey("users.id"))
     product_id: Mapped[int] = mapped_column(ForeignKey("products.id"))
     created_at: Mapped[datetime] = mapped_column(default=_now)
+
+
+class Order(Base):
+    """Direct purchase paid through Mollie (status mirrors the Mollie payment status)."""
+
+    __tablename__ = "orders"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    product_id: Mapped[int] = mapped_column(ForeignKey("products.id"))
+    amount: Mapped[float]
+    currency: Mapped[str]
+    return_url: Mapped[str]
+    mollie_id: Mapped[str | None]
+    status: Mapped[str] = mapped_column(default="open")
+    created_at: Mapped[datetime] = mapped_column(default=_now)

@@ -31,3 +31,23 @@ class SwipeIn(BaseModel):
 
 class SwipeOut(BaseModel):
     taste: list[str]
+
+
+class CheckoutIn(BaseModel):
+    product_id: int
+    return_url: str  # app deep link the browser goes back to after payment
+
+
+class CheckoutOut(BaseModel):
+    order_id: int
+    checkout_url: str
+
+
+class OrderOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    product_id: int
+    amount: float
+    currency: str
+    status: str

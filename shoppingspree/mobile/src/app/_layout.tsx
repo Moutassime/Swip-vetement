@@ -13,6 +13,7 @@ export default function RootLayout() {
           name="product/[id]"
           options={{ headerShown: true, title: '', headerBackButtonDisplayMode: 'minimal' }}
         />
+        <Stack.Screen name="checkout" options={{ presentation: 'modal' }} />
       </Stack>
     </GestureHandlerRootView>
   );

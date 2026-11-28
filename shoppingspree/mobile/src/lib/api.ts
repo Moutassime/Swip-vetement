@@ -21,6 +21,14 @@ export type SwipeAction = 'like' | 'dislike';
 
 type Feed = { products: Product[]; taste: string[] };
 
+export type Order = {
+  id: number;
+  product_id: number;
+  amount: number;
+  currency: string;
+  status: 'open' | 'pending' | 'authorized' | 'paid' | 'canceled' | 'expired' | 'failed';
+};
+
 const USER_ID_KEY = 'anonymous_user_id';
 let userIdPromise: Promise<string> | null = null;
 
@@ -41,7 +49,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     ...init,
     headers: { 'Content-Type': 'application/json', 'X-User-Id': await getUserId() },
   });
-  if (!res.ok) throw new Error(`API ${res.status} on ${path}`);
+  if (!res.ok) {
+    const body = (await res.json().catch(() => ({}))) as { detail?: unknown };
+    throw new Error(typeof body.detail === 'string' ? body.detail : `API ${res.status}`);
+  }
   return (await res.json()) as T;
 }
 
@@ -54,6 +65,13 @@ export const api = {
     }),
   likes: () => request<Product[]>('/likes'),
   product: (id: number) => request<Product>(`/products/${id}`),
+  /** Mollie direct purchase: returns the hosted payment page to open in the browser. */
+  checkout: (productId: number, returnUrl: string) =>
+    request<{ order_id: number; checkout_url: string }>('/checkout', {
+      method: 'POST',
+      body: JSON.stringify({ product_id: productId, return_url: returnUrl }),
+    }),
+  order: (id: number) => request<Order>(`/orders/${id}`),
   /** Tracked redirect: the backend logs the click, then sends the browser to the merchant. */
   outUrl: async (id: number) => `${API_URL}/api/v1/out/${id}?user_id=${await getUserId()}`,
 };

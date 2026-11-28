@@ -15,6 +15,12 @@ export const STRINGS = {
   likesEmpty: 'Aucun like pour l’instant. Swipe à droite ce qui te plaît !',
   buy: 'Acheter',
   affiliateNotice: 'Liens affiliés : nous pouvons toucher une commission.',
+  seeAtMerchant: 'Voir chez le marchand',
+  paymentError: 'Paiement impossible',
+  orderPaid: 'Paiement confirmé ✓',
+  orderPending: 'Paiement en cours de vérification…',
+  orderFailed: 'Paiement annulé ou refusé',
+  orderBack: 'Continuer à swiper',
   stampLike: 'LIKE',
   stampNope: 'NOPE',
 } as const;

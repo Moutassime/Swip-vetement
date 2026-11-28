@@ -5,6 +5,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env")
 
     database_url: str = "sqlite:///./shoppingspree.db"
+    mollie_api_key: str = ""  # test_... key from the Mollie dashboard; never ship it in the app
 
 
 settings = Settings()
