@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { BadgePercent, ExternalLink, Share2, Shirt, ShoppingBag } from 'lucide-react-native';
+import { BadgePercent, ExternalLink, Repeat2, Share2, Shirt, ShoppingBag } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -29,7 +29,7 @@ export function ProductDetail({ id }: { id: number }) {
   const [adding, setAdding] = useState(false);
   const [look, setLook] = useState<Product[]>([]);
   const insets = useSafeAreaInsets();
-  const { tap: photoTap, burst } = useRepost(product?.id);
+  const { repost, burst } = useRepost(product?.id);
 
   useEffect(() => {
     api.product(id).then(setProduct, () => undefined);
@@ -69,7 +69,7 @@ export function ProductDetail({ id }: { id: number }) {
   return (
     <View style={styles.screen}>
       <ScrollView contentContainerStyle={styles.content}>
-        <Pressable onPress={photoTap} accessibilityHint="Touche deux fois pour republier">
+        <View>
           <Image
             source={mediaUrl(product.image_url)}
             style={styles.image}
@@ -79,13 +79,20 @@ export function ProductDetail({ id }: { id: number }) {
             accessibilityLabel={product.title}
           />
           <RepostBurst count={burst} />
-        </Pressable>
+        </View>
         <Pressable
           style={({ pressed }) => [styles.share, pressed && styles.pressed]}
           onPress={share}
           accessibilityRole="button"
           accessibilityLabel="Partager cet article">
           <Share2 size={20} color={COLORS.text} strokeWidth={2.2} />
+        </Pressable>
+        <Pressable
+          style={({ pressed }) => [styles.share, styles.repost, pressed && styles.pressed]}
+          onPress={repost}
+          accessibilityRole="button"
+          accessibilityLabel="Republier cet article">
+          <Repeat2 size={20} color={COLORS.text} strokeWidth={2.2} />
         </Pressable>
         {/* White sheet rising over the photo. */}
         <View style={styles.sheet}>
@@ -148,6 +155,7 @@ export function ProductDetail({ id }: { id: number }) {
 
 const styles = StyleSheet.create({
   share: { ...RAIL_BUTTON, position: 'absolute', top: 14, left: 14 },
+  repost: { left: 14 + RAIL_BUTTON.width + 10 },
   loader: { flex: 1 },
   screen: { flex: 1, backgroundColor: COLORS.sheet },
   content: { flexGrow: 1 },
