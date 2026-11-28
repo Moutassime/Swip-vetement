@@ -6,7 +6,7 @@ import { Alert, FlatList, Pressable, Share, StyleSheet, Text, View } from 'react
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { STRINGS } from '@/constants/strings';
-import { COLORS, RADIUS } from '@/constants/theme';
+import { COLORS, FONTS, RADIUS } from '@/constants/theme';
 import { api, type Like } from '@/lib/api';
 import { formatPrice } from '@/lib/format';
 import { notifyPriceDrops } from '@/lib/notifications';
@@ -168,12 +168,12 @@ const styles = StyleSheet.create({
   headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   headerActions: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  title: { fontSize: 28, fontWeight: '900', color: COLORS.text, letterSpacing: -0.8 },
+  title: { fontSize: 28, fontFamily: FONTS.title, color: COLORS.yellow },
   shareButton: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    backgroundColor: COLORS.text,
+    backgroundColor: COLORS.accent,
     borderRadius: RADIUS.pill,
     paddingHorizontal: 14,
     paddingVertical: 8,
@@ -191,7 +191,7 @@ const styles = StyleSheet.create({
     gap: 8,
     padding: 10,
     borderRadius: 12,
-    backgroundColor: 'rgba(113,129,106,0.12)',
+    backgroundColor: 'rgba(255,255,255,0.14)',
   },
   dropBannerText: { color: COLORS.like, fontWeight: '700', fontSize: 14 },
   list: { padding: 14, gap: 14 },

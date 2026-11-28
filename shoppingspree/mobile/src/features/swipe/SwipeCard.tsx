@@ -1,20 +1,20 @@
 import * as Haptics from 'expo-haptics';
 import { useEffect, useImperativeHandle, type Ref } from 'react';
-import { Star } from 'lucide-react-native';
-import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, {
-  Extrapolation,
   interpolate,
+  useAnimatedReaction,
   useAnimatedStyle,
   useSharedValue,
   withSpring,
   withTiming,
+  type SharedValue,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { STRINGS } from '@/constants/strings';
-import { COLORS } from '@/constants/theme';
+import { SHADOW } from '@/constants/theme';
 import type { Product, SwipeAction } from '@/lib/api';
 
 import { ProductCardContent } from './ProductCardContent';
@@ -27,13 +27,15 @@ type Props = {
   isTop: boolean;
   onSwiped: (action: SwipeAction) => void;
   onOpen: () => void;
+  /** Mirrors the top card's horizontal drag, read by the emojis behind the card. */
+  dragX?: SharedValue<number>;
   ref?: Ref<SwipeCardHandle>;
 };
 
 const SWIPE_VELOCITY = 800;
 const BEHIND_SCALE = 0.94;
 
-export function SwipeCard({ product, isTop, onSwiped, onOpen, ref }: Props) {
+export function SwipeCard({ product, isTop, onSwiped, onOpen, dragX, ref }: Props) {
   const { width, height } = useWindowDimensions();
   const threshold = width * 0.28;
   const tx = useSharedValue(0);
@@ -44,6 +46,14 @@ export function SwipeCard({ product, isTop, onSwiped, onOpen, ref }: Props) {
   useEffect(() => {
     scale.set(withSpring(isTop ? 1 : BEHIND_SCALE, { damping: 18, stiffness: 180 }));
   }, [isTop, scale]);
+
+  useAnimatedReaction(
+    () => tx.get(),
+    (x) => {
+      if (isTop && dragX) dragX.set(x);
+    },
+    [isTop, dragX],
+  );
 
   const finish = (action: SwipeAction) => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -94,15 +104,6 @@ export function SwipeCard({ product, isTop, onSwiped, onOpen, ref }: Props) {
       { scale: scale.get() },
     ],
   }));
-  const likeStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(tx.get(), [0, threshold], [0, 1], Extrapolation.CLAMP),
-  }));
-  const nopeStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(tx.get(), [-threshold, 0], [1, 0], Extrapolation.CLAMP),
-  }));
-  const superStyle = useAnimatedStyle(() => ({
-    opacity: interpolate(-ty.get(), [threshold * 0.4, threshold], [0, 1], Extrapolation.CLAMP),
-  }));
 
   return (
     <GestureDetector gesture={pan}>
@@ -117,38 +118,12 @@ export function SwipeCard({ product, isTop, onSwiped, onOpen, ref }: Props) {
           accessibilityHint={STRINGS.details}>
           <ProductCardContent product={product} />
         </Pressable>
-        <Animated.View style={[styles.stamp, styles.likeStamp, likeStyle]}>
-          <Text style={[styles.stampText, { color: COLORS.like }]}>{STRINGS.stampLike}</Text>
-        </Animated.View>
-        <Animated.View style={[styles.stamp, styles.nopeStamp, nopeStyle]}>
-          <Text style={[styles.stampText, { color: COLORS.dislike }]}>{STRINGS.stampNope}</Text>
-        </Animated.View>
-        <Animated.View style={[styles.stamp, styles.superStamp, superStyle]}>
-          <View style={styles.superRow}>
-            <Star size={26} color={COLORS.superlike} fill={COLORS.superlike} />
-            <Text style={[styles.stampText, { color: COLORS.superlike }]}>{STRINGS.stampSuper}</Text>
-          </View>
-        </Animated.View>
       </Animated.View>
     </GestureDetector>
   );
 }
 
 const styles = StyleSheet.create({
-  card: { borderRadius: 10 },
+  card: { boxShadow: SHADOW.card, borderRadius: 28 },
   fill: { flex: 1 },
-  stamp: {
-    position: 'absolute',
-    top: 36,
-    borderWidth: 1.5,
-    borderRadius: 4,
-    paddingHorizontal: 10,
-    paddingVertical: 3,
-    backgroundColor: 'rgba(255,255,255,0.92)',
-  },
-  likeStamp: { left: 24, borderColor: COLORS.like, transform: [{ rotate: '-14deg' }] },
-  nopeStamp: { right: 24, borderColor: COLORS.dislike, transform: [{ rotate: '14deg' }] },
-  superStamp: { alignSelf: 'center', top: undefined, bottom: 150, borderColor: COLORS.superlike },
-  superRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  stampText: { fontSize: 23, fontWeight: '800', letterSpacing: 2 },
 });

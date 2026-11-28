@@ -5,7 +5,7 @@ import { useCallback, useState } from 'react';
 import { FlatList, Pressable, Share, StyleSheet, Text, View } from 'react-native';
 
 import { STRINGS } from '@/constants/strings';
-import { COLORS, RADIUS } from '@/constants/theme';
+import { COLORS, FONTS, RADIUS } from '@/constants/theme';
 import { api, type ShareDetail } from '@/lib/api';
 import { formatPrice } from '@/lib/format';
 
@@ -82,7 +82,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLORS.background },
   list: { padding: 16, gap: 12 },
   header: { gap: 6, marginBottom: 8 },
-  title: { fontSize: 26, fontWeight: '900', color: COLORS.text, letterSpacing: -0.6 },
+  title: { fontSize: 26, fontFamily: FONTS.title, color: COLORS.yellow },
   hint: { fontSize: 14, color: COLORS.textMuted },
   resend: {
     flexDirection: 'row',
@@ -90,7 +90,7 @@ const styles = StyleSheet.create({
     gap: 8,
     alignSelf: 'flex-start',
     marginTop: 8,
-    backgroundColor: COLORS.text,
+    backgroundColor: COLORS.accent,
     borderRadius: RADIUS.pill,
     paddingHorizontal: 16,
     paddingVertical: 10,

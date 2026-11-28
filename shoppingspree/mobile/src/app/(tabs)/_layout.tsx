@@ -1,43 +1,15 @@
-import { Tabs } from 'expo-router/js-tabs';
-import { Compass, Heart, Sparkles } from 'lucide-react-native';
+import { Stack } from 'expo-router';
 
-import { STRINGS } from '@/constants/strings';
-import { COLORS } from '@/constants/theme';
+import { HEADER_OPTIONS } from '@/constants/theme';
 
-const ICON_SIZE = 21;
-const ICON_STROKE = 2;
-
+// No tab bar: the swipe screen opens Galerie and Styliste from its menu button.
 export default function TabsLayout() {
+  const pushed = { headerShown: true, title: '', headerBackButtonDisplayMode: 'minimal' } as const;
   return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: COLORS.accent,
-        tabBarInactiveTintColor: COLORS.textMuted,
-          tabBarStyle: { backgroundColor: COLORS.background, borderTopWidth: 0, elevation: 0 },
-          tabBarLabelStyle: { fontSize: 11, fontWeight: '600', letterSpacing: 0.2 },
-      }}>
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: STRINGS.tabSwipe,
-          tabBarIcon: ({ color }) => <Compass size={ICON_SIZE} color={color} strokeWidth={ICON_STROKE} />,
-        }}
-      />
-      <Tabs.Screen
-        name="stylist"
-        options={{
-          title: STRINGS.tabStylist,
-          tabBarIcon: ({ color }) => <Sparkles size={ICON_SIZE} color={color} strokeWidth={ICON_STROKE} />,
-        }}
-      />
-      <Tabs.Screen
-        name="likes"
-        options={{
-          title: STRINGS.tabLikes,
-          tabBarIcon: ({ color }) => <Heart size={ICON_SIZE} color={color} strokeWidth={ICON_STROKE} />,
-        }}
-      />
-    </Tabs>
+    <Stack screenOptions={{ headerShown: false, ...HEADER_OPTIONS }}>
+      <Stack.Screen name="index" />
+      <Stack.Screen name="likes" options={pushed} />
+      <Stack.Screen name="stylist" options={pushed} />
+    </Stack>
   );
 }

@@ -5,7 +5,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { STRINGS } from '@/constants/strings';
-import { COLORS, RADIUS } from '@/constants/theme';
+import { COLORS, FONTS, RADIUS } from '@/constants/theme';
 import { api, type Preferences } from '@/lib/api';
 
 const GENDERS: { value: Preferences['gender']; label: string }[] = [
@@ -119,7 +119,7 @@ export function Onboarding() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLORS.background },
   content: { padding: 24, gap: 10 },
-  title: { fontSize: 28, fontWeight: '900', color: COLORS.text, letterSpacing: -0.8 },
+  title: { fontSize: 28, fontFamily: FONTS.title, color: COLORS.yellow },
   subtitle: { fontSize: 15, color: COLORS.textMuted, marginBottom: 8 },
   section: { fontSize: 15, fontWeight: '800', color: COLORS.text, marginTop: 16 },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
@@ -130,9 +130,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 9,
     borderRadius: 8,
-    backgroundColor: '#ECEAE2',
+    backgroundColor: 'rgba(255,255,255,0.12)',
   },
-  chipSelected: { backgroundColor: COLORS.text },
+  chipSelected: { backgroundColor: COLORS.accent },
   chipText: { fontSize: 14, fontWeight: '600', color: COLORS.text },
   chipTextSelected: { color: '#FFFFFF' },
   footer: { padding: 20 },

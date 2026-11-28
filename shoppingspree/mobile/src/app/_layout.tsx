@@ -1,13 +1,18 @@
+import { BagelFatOne_400Regular, useFonts } from '@expo-google-fonts/bagel-fat-one';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { COLORS, HEADER_OPTIONS } from '@/constants/theme';
+
 export default function RootLayout() {
+  // Titles fall back to the system font until Bagel Fat One is loaded.
+  useFonts({ BagelFatOne_400Regular });
   return (
     <GestureHandlerRootView style={styles.root}>
-      <StatusBar style="dark" />
-      <Stack screenOptions={{ headerShown: false }}>
+      <StatusBar style="light" />
+      <Stack screenOptions={{ headerShown: false, ...HEADER_OPTIONS }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen
           name="product/[id]"
@@ -24,4 +29,4 @@ export default function RootLayout() {
   );
 }
 
-const styles = StyleSheet.create({ root: { flex: 1 } });
+const styles = StyleSheet.create({ root: { flex: 1, backgroundColor: COLORS.background } });

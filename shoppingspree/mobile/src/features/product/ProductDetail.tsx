@@ -158,7 +158,7 @@ const styles = StyleSheet.create({
   buy: {
     flexDirection: 'row',
     gap: 8,
-    backgroundColor: COLORS.text,
+    backgroundColor: COLORS.accent,
     borderRadius: RADIUS.pill,
     paddingVertical: 17,
     alignItems: 'center',
