@@ -4,8 +4,6 @@ export const STRINGS = {
   tabLikes: 'Favoris',
   tabWardrobe: 'Mon vestiaire',
   appName: 'ShoppingSpree',
-  tasteLabel: 'Tes goûts',
-  tasteEmpty: 'Swipe pour que l’app apprenne tes goûts',
   like: 'J’aime',
   details: 'Voir le détail',
   likesCount: (n: number) => `${n} article${n > 1 ? 's' : ''}`,

@@ -1,9 +1,7 @@
 import { Image } from 'expo-image';
-import { Sparkles } from 'lucide-react-native';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { Glass } from '@/components/Glass';
-import { COLORS, FONTS, RADIUS } from '@/constants/theme';
+import { FONTS, RADIUS } from '@/constants/theme';
 import type { Product } from '@/lib/api';
 import { formatPrice, tagLabel } from '@/lib/format';
 import { mediaUrl } from '@/lib/api';
@@ -21,12 +19,6 @@ export function ProductCardContent({ product }: { product: Product }) {
         cachePolicy="memory-disk"
         accessibilityLabel={product.title}
       />
-      {typeof product.compatibility === 'number' && (
-        <Glass style={styles.match}>
-          <Sparkles size={14} color={COLORS.accent} strokeWidth={2.2} />
-          <Text style={styles.matchText}>{product.compatibility} % ton style</Text>
-        </Glass>
-      )}
       <View style={styles.overlay}>
         {product.reasons && product.reasons.length > 0 && (
           <Text style={styles.why} numberOfLines={1}>
@@ -55,19 +47,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#EDEDED',
     overflow: 'hidden',
   },
-  match: {
-    position: 'absolute',
-    top: 16,
-    left: 16,
-    zIndex: 2,
-    minHeight: 38,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 7,
-    paddingHorizontal: 12,
-    borderRadius: RADIUS.pill,
-  },
-  matchText: { color: COLORS.ink, fontSize: 13, fontFamily: FONTS.bold },
   overlay: {
     position: 'absolute',
     left: 0,

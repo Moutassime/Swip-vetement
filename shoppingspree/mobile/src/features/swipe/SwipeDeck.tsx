@@ -15,9 +15,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Glass } from '@/components/Glass';
 import { STRINGS } from '@/constants/strings';
-import { BUTTON, COLORS, FONTS, RADIUS, SCREEN } from '@/constants/theme';
+import { BUTTON, COLORS, FONTS, SCREEN } from '@/constants/theme';
 import { api } from '@/lib/api';
-import { tagLabel } from '@/lib/format';
 
 import { SwipeCard, type SwipeCardHandle } from './SwipeCard';
 import { useFeed } from './useFeed';
@@ -46,7 +45,7 @@ function usePreferencesSync(onChange: () => void) {
 }
 
 export function SwipeDeck() {
-  const { queue, taste, status, canUndo, swipe, undo, reset, retry } = useFeed();
+  const { queue, status, canUndo, swipe, undo, reset, retry } = useFeed();
   const topCard = useRef<SwipeCardHandle>(null);
   usePreferencesSync(reset);
   const current = queue[0];
@@ -71,18 +70,6 @@ export function SwipeDeck() {
             </Pressable>
           </View>
         </View>
-      </View>
-
-      <View style={styles.tasteRow} accessibilityLiveRegion="polite">
-        <View style={styles.tasteLabel}>
-          <Sparkles size={14} color={COLORS.accent} strokeWidth={2.2} />
-          <Text style={styles.tasteLabelText}>{STRINGS.tasteLabel}</Text>
-        </View>
-        {taste.length ? (
-          taste.map((tag) => <Text key={tag} style={styles.tasteChip}>{tagLabel(tag)}</Text>)
-        ) : (
-          <Text style={styles.tasteEmpty}>{STRINGS.tasteEmpty}</Text>
-        )}
       </View>
 
       <View style={styles.deck}>
@@ -162,11 +149,6 @@ const styles = StyleSheet.create({
     textShadowOffset: { width: 3, height: 3 },
     textShadowRadius: 0,
   },
-  tasteRow: { minHeight: 32, flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 6, paddingHorizontal: 22, paddingTop: 8 },
-  tasteLabel: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  tasteLabelText: { color: COLORS.text, fontSize: 12, fontFamily: FONTS.bold },
-  tasteChip: { color: COLORS.text, fontSize: 11, fontFamily: FONTS.semibold, paddingHorizontal: 9, paddingVertical: 4, borderRadius: RADIUS.pill, backgroundColor: COLORS.glass },
-  tasteEmpty: { flexShrink: 1, color: COLORS.textMuted, fontSize: 12, fontFamily: FONTS.regular },
   deck: { flex: 1, minHeight: 0, marginHorizontal: 10, marginTop: 10, marginBottom: 7, justifyContent: 'center' },
   center: { alignItems: 'center', gap: 12, padding: 24 },
   message: { textAlign: 'center', fontSize: 15, lineHeight: 21, fontFamily: FONTS.medium, color: COLORS.textMuted },
