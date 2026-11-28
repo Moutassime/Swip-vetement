@@ -16,7 +16,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ProductTile } from '@/components/ProductTile';
 import { STRINGS } from '@/constants/strings';
-import { COLORS, FONTS, GRADIENTS, RADIUS, SCREEN } from '@/constants/theme';
+import { COLORS, FONTS, RADIUS, SCREEN } from '@/constants/theme';
 import { api, type Product } from '@/lib/api';
 
 type Message =
@@ -129,7 +129,7 @@ const styles = StyleSheet.create({
   subtitle: { fontSize: 14, fontFamily: FONTS.regular, color: COLORS.textMuted, marginTop: 2 },
   list: { padding: 16, gap: 14, flexGrow: 1 },
   bubble: { fontSize: 15, fontFamily: FONTS.regular, lineHeight: 21, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 18, overflow: 'hidden' },
-  userBubble: { alignSelf: 'flex-end', maxWidth: '80%', experimental_backgroundImage: GRADIENTS.icon, color: '#FFFFFF' },
+  userBubble: { alignSelf: 'flex-end', maxWidth: '80%', backgroundColor: COLORS.button, color: COLORS.onButton },
   stylistBlock: { gap: 8 },
   stylistRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 8 },
   avatar: {

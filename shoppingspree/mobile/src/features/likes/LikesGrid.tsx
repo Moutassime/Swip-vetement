@@ -6,7 +6,7 @@ import { Alert, FlatList, Pressable, ScrollView, Share, StyleSheet, Text, TextIn
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { STRINGS } from '@/constants/strings';
-import { COLORS, FONTS, GRADIENTS, PAGE_TITLE, RADIUS, SCREEN } from '@/constants/theme';
+import { COLORS, FONTS, PAGE_TITLE, RADIUS, SCREEN } from '@/constants/theme';
 import { api, mediaUrl, type Like, type LikeFilters } from '@/lib/api';
 import { formatPrice } from '@/lib/format';
 import { notifyPriceDrops } from '@/lib/notifications';
@@ -167,7 +167,7 @@ export function LikesGrid() {
                 </Pressable>
               )}
               <Pressable style={styles.shareButton} onPress={share} accessibilityRole="button">
-                <Share2 size={16} color={COLORS.text} strokeWidth={2.4} />
+                <Share2 size={16} color={COLORS.onButton} strokeWidth={2.4} />
                 <Text style={styles.shareText}>{STRINGS.share}</Text>
               </Pressable>
             </View>
@@ -260,13 +260,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 6,
-    experimental_backgroundImage: GRADIENTS.icon,
+    backgroundColor: COLORS.button,
     borderRadius: RADIUS.pill,
-    paddingHorizontal: 14,
-    paddingVertical: 9,
+    minHeight: 44,
+    paddingHorizontal: 18,
   },
-  shareText: { color: COLORS.text, fontFamily: FONTS.bold, fontSize: 14 },
-  votesButton: { flexDirection: 'row', alignItems: 'center', gap: 5 },
+  shareText: { color: COLORS.onButton, fontFamily: FONTS.bold, fontSize: 15 },
+  votesButton: { flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 44 },
   votesText: { color: COLORS.accent, fontFamily: FONTS.bold, fontSize: 13 },
   filters: { gap: 9, paddingTop: 12 },
   categoryFilters: { gap: 8, paddingHorizontal: 20 },
@@ -279,7 +279,7 @@ const styles = StyleSheet.create({
   brandInput: { flex: 1, minWidth: 0, color: COLORS.text, fontSize: 13, fontFamily: FONTS.medium, paddingVertical: 0 },
   priceInput: { width: 106, height: 40, color: COLORS.text, fontSize: 13, fontFamily: FONTS.medium, paddingHorizontal: 12, borderRadius: RADIUS.button, backgroundColor: COLORS.glass },
   subRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  count: { fontSize: 14, fontFamily: FONTS.regular, color: 'rgba(255,255,255,0.85)' },
+  count: { fontSize: 14, fontFamily: FONTS.regular, color: COLORS.textMuted },
   demo: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   demoText: { fontSize: 13, color: COLORS.textMuted, fontFamily: FONTS.semibold },
   dropBanner: {
@@ -291,19 +291,17 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(43,227,139,0.14)',
   },
   dropBannerText: { color: COLORS.like, fontFamily: FONTS.bold, fontSize: 14 },
-  list: { paddingHorizontal: 20, paddingTop: 12, paddingBottom: 24, gap: 14 },
-  row: { gap: 14 },
+  // Edge to edge: photos touch the screen edges, 2 px apart.
+  list: { paddingTop: 14, paddingBottom: 24, gap: 2 },
+  row: { gap: 2 },
   item: {
     flex: 1,
     maxWidth: '50%',
-    borderRadius: RADIUS.tile,
     overflow: 'hidden',
     backgroundColor: COLORS.surface,
-    borderWidth: 1,
-    borderColor: 'rgba(255,255,255,0.16)',
   },
   pressed: { opacity: 0.85 },
-  image: { width: '100%', height: 210, backgroundColor: '#EDEDED' },
+  image: { width: '100%', height: 258, backgroundColor: '#FFFFFF' },
   badge: {
     position: 'absolute',
     top: 10,
@@ -321,30 +319,31 @@ const styles = StyleSheet.create({
   itemText: { gap: 2 },
   itemTitle: { fontSize: 14, lineHeight: 17, fontFamily: FONTS.bold, color: COLORS.text },
   priceRow: { flexDirection: 'row', alignItems: 'baseline', gap: 6 },
-  price: { fontSize: 13, fontFamily: FONTS.semibold, color: COLORS.accent },
+  price: { fontSize: 16, fontFamily: FONTS.extrabold, color: COLORS.text },
   oldPrice: { fontSize: 12, fontFamily: FONTS.regular, color: COLORS.textMuted, textDecorationLine: 'line-through' },
   itemActions: { flexDirection: 'row', gap: 8 },
   buyButton: {
     flex: 1,
     height: 44,
-    borderRadius: 14,
-    experimental_backgroundImage: GRADIENTS.icon,
+    borderRadius: 22,
+    backgroundColor: COLORS.button,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  buyText: { color: COLORS.text, fontSize: 14, fontFamily: FONTS.bold },
-  removeButton: { width: 34, height: 44, alignItems: 'center', justifyContent: 'center' },
+  buyText: { color: COLORS.onButton, fontSize: 14, fontFamily: FONTS.bold },
+  removeButton: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   empty: {
     alignItems: 'center',
     justifyContent: 'center',
     gap: 10,
     marginTop: 40,
+    marginHorizontal: 20,
     padding: 24,
     minHeight: 280,
-    borderRadius: RADIUS.tile,
+    borderRadius: RADIUS.card,
     borderWidth: 2,
     borderStyle: 'dashed',
-    borderColor: 'rgba(255,255,255,0.3)',
+    borderColor: COLORS.border,
   },
   emptyIcon: {
     width: 48,
@@ -354,5 +353,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: COLORS.glass,
   },
-  emptyText: { textAlign: 'center', fontSize: 14, lineHeight: 20, fontFamily: FONTS.semibold, color: 'rgba(255,255,255,0.85)' },
+  emptyText: { textAlign: 'center', fontSize: 14, lineHeight: 20, fontFamily: FONTS.semibold, color: COLORS.textMuted },
 });

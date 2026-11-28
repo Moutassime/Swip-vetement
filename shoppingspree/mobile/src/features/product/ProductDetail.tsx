@@ -18,7 +18,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ProductTile } from '@/components/ProductTile';
 
 import { STRINGS } from '@/constants/strings';
-import { BUTTON, COLORS, FONTS, RADIUS, SCREEN } from '@/constants/theme';
+import { COLORS, FONTS, RADIUS } from '@/constants/theme';
 import { api, mediaUrl, type Product } from '@/lib/api';
 import { formatPrice, tagLabel } from '@/lib/format';
 
@@ -63,7 +63,9 @@ export function ProductDetail({ id }: { id: number }) {
           cachePolicy="memory-disk"
           accessibilityLabel={product.title}
         />
-        <View style={styles.body}>
+        {/* White sheet rising over the photo. */}
+        <View style={styles.sheet}>
+          <View style={styles.handle} />
           <Text style={styles.brand}>{product.brand}</Text>
           <Text style={styles.title}>{product.title}</Text>
           <Text style={styles.price}>{formatPrice(product.price, product.currency)}</Text>
@@ -74,11 +76,10 @@ export function ProductDetail({ id }: { id: number }) {
               </Text>
             ))}
           </View>
-        </View>
         {look.length > 0 && (
           <View style={styles.look}>
             <View style={styles.lookHeader}>
-              <Shirt size={18} color={COLORS.text} strokeWidth={2.2} />
+              <Shirt size={18} color={COLORS.onSheet} strokeWidth={2.2} />
               <Text style={styles.lookTitle}>{STRINGS.completeLook}</Text>
             </View>
             <ScrollView
@@ -86,11 +87,12 @@ export function ProductDetail({ id }: { id: number }) {
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={styles.lookRow}>
               {look.map((p) => (
-                <ProductTile key={p.id} product={p} />
+                <ProductTile key={p.id} product={p} onSheet />
               ))}
             </ScrollView>
           </View>
         )}
+        </View>
       </ScrollView>
       <View style={[styles.footer, { paddingBottom: insets.bottom + 12 }]}>
         <Pressable
@@ -102,17 +104,17 @@ export function ProductDetail({ id }: { id: number }) {
             <ActivityIndicator color="#FFFFFF" />
           ) : (
             <>
-              <ShoppingBag size={20} color={COLORS.onButton} strokeWidth={2.2} />
+              <ShoppingBag size={20} color={COLORS.sheet} strokeWidth={2.2} />
               <Text style={styles.buyText}>{STRINGS.buy}</Text>
             </>
           )}
         </Pressable>
         <Pressable style={styles.merchant} onPress={seeAtMerchant} accessibilityRole="link">
           <Text style={styles.merchantText}>{STRINGS.seeAtMerchant}</Text>
-          <ExternalLink size={14} color={COLORS.text} strokeWidth={2.2} />
+          <ExternalLink size={14} color={COLORS.onSheet} strokeWidth={2.2} />
         </Pressable>
         <View style={styles.noticeRow}>
-          <BadgePercent size={13} color={COLORS.textMuted} strokeWidth={2} />
+          <BadgePercent size={13} color={COLORS.onSheetMuted} strokeWidth={2} />
           <Text style={styles.notice}>{STRINGS.affiliateNotice}</Text>
         </View>
       </View>
@@ -122,52 +124,78 @@ export function ProductDetail({ id }: { id: number }) {
 
 const styles = StyleSheet.create({
   loader: { flex: 1 },
-  screen: SCREEN,
-  content: { paddingBottom: 24 },
-  image: { width: '100%', aspectRatio: 3 / 4, backgroundColor: '#EDEDED' },
-  body: { paddingHorizontal: 20, paddingTop: 18, gap: 6 },
-  brand: {
-    fontSize: 13,
-    fontFamily: FONTS.extrabold,
-    letterSpacing: 1.6,
-    textTransform: 'uppercase',
-    color: COLORS.accent,
+  screen: { flex: 1, backgroundColor: COLORS.sheet },
+  content: { flexGrow: 1 },
+  image: { width: '100%', aspectRatio: 3 / 4, backgroundColor: '#FFFFFF' },
+  sheet: {
+    flexGrow: 1,
+    marginTop: -RADIUS.card,
+    paddingTop: 10,
+    paddingBottom: 24,
+    gap: 4,
+    borderTopLeftRadius: RADIUS.card,
+    borderTopRightRadius: RADIUS.card,
+    backgroundColor: COLORS.sheet,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: -12 },
+    shadowOpacity: 0.22,
+    shadowRadius: 24,
+    elevation: 12,
   },
-  title: { fontSize: 24, fontFamily: FONTS.extrabold, color: COLORS.text, letterSpacing: -0.4 },
-  price: { fontSize: 22, fontFamily: FONTS.bold, color: COLORS.text, marginTop: 2 },
-  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
+  handle: { alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: '#C9C9C9', marginBottom: 14 },
+  brand: {
+    paddingHorizontal: 20,
+    fontSize: 13,
+    fontFamily: FONTS.bold,
+    letterSpacing: 1.4,
+    textTransform: 'uppercase',
+    color: COLORS.onSheetMuted,
+  },
+  title: {
+    paddingHorizontal: 20,
+    fontSize: 25,
+    lineHeight: 29,
+    fontFamily: FONTS.bold,
+    color: COLORS.onSheet,
+    letterSpacing: -0.5,
+  },
+  price: { paddingHorizontal: 20, fontSize: 26, fontFamily: FONTS.extrabold, color: COLORS.onSheet, marginTop: 2 },
+  tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10, paddingHorizontal: 20 },
   tag: {
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: RADIUS.pill,
-    backgroundColor: 'rgba(255,255,255,0.18)',
-    color: COLORS.text,
-    fontSize: 13, fontFamily: FONTS.regular,
+    backgroundColor: COLORS.sheetChip,
+    color: COLORS.onSheet,
+    fontSize: 13,
+    fontFamily: FONTS.medium,
     overflow: 'hidden',
   },
   look: { marginTop: 24, gap: 12 },
   lookHeader: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 20 },
-  lookTitle: { fontSize: 18, fontFamily: FONTS.extrabold, color: COLORS.text },
+  lookTitle: { fontSize: 18, fontFamily: FONTS.extrabold, color: COLORS.onSheet },
   lookRow: { gap: 12, paddingHorizontal: 20, paddingBottom: 6 },
   footer: {
     paddingHorizontal: 20,
-    paddingTop: 14,
+    paddingTop: 12,
     gap: 10,
+    backgroundColor: COLORS.sheet,
     borderTopWidth: 1,
-    borderTopColor: 'rgba(255,255,255,0.12)',
+    borderTopColor: COLORS.sheetChip,
   },
   buy: {
     flexDirection: 'row',
-    gap: 8,
-    ...BUTTON,
+    gap: 10,
     height: 56,
+    borderRadius: RADIUS.button,
+    backgroundColor: COLORS.onSheet,
     alignItems: 'center',
     justifyContent: 'center',
   },
   pressed: { opacity: 0.85 },
-  buyText: { color: COLORS.onButton, fontSize: 17, fontFamily: FONTS.extrabold },
-  merchant: { flexDirection: 'row', gap: 4, alignItems: 'center', justifyContent: 'center' },
-  merchantText: { fontSize: 14, fontFamily: FONTS.semibold, color: COLORS.text },
+  buyText: { color: COLORS.sheet, fontSize: 18, fontFamily: FONTS.bold },
+  merchant: { flexDirection: 'row', gap: 4, alignItems: 'center', justifyContent: 'center', minHeight: 44 },
+  merchantText: { fontSize: 15, fontFamily: FONTS.bold, color: COLORS.onSheet },
   noticeRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 5 },
-  notice: { fontSize: 12, fontFamily: FONTS.regular, color: COLORS.textMuted },
+  notice: { fontSize: 12, fontFamily: FONTS.regular, color: COLORS.onSheetMuted },
 });

@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { Heart, Star, X, type LucideIcon } from 'lucide-react-native';
 import { useEffect, useImperativeHandle, type Ref } from 'react';
-import { Pressable, StyleSheet, useWindowDimensions } from 'react-native';
+import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import Animated, {
   interpolate,
@@ -17,9 +17,8 @@ import Animated, {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { Glass } from '@/components/Glass';
 import { STRINGS } from '@/constants/strings';
-import { COLORS, RADIUS } from '@/constants/theme';
+import { COLORS, FONTS, RADIUS } from '@/constants/theme';
 import type { Product, SwipeAction } from '@/lib/api';
 
 import { ProductCardContent } from './ProductCardContent';
@@ -27,13 +26,13 @@ import { swipeProgress, swipeZone, ZONE } from './swipeMotion';
 
 type Kind = 'like' | 'nope' | 'super';
 
-const FEEDBACK: Record<Kind, { icon: LucideIcon; color: string; fill: boolean }> = {
-  like: { icon: Heart, color: COLORS.like, fill: true },
-  nope: { icon: X, color: COLORS.dislike, fill: false },
-  super: { icon: Star, color: COLORS.superlike, fill: true },
+const FEEDBACK: Record<Kind, { icon: LucideIcon; color: string; fill: boolean; label: string }> = {
+  like: { icon: Heart, color: COLORS.like, fill: true, label: STRINGS.like },
+  nope: { icon: X, color: COLORS.dislike, fill: false, label: STRINGS.dislike },
+  super: { icon: Star, color: COLORS.superlike, fill: true, label: STRINGS.superlike },
 };
 
-/** Small glass bubble with the action icon: fades and grows with the drag. */
+/** Black pill naming the action: fades and grows with the drag. */
 function ActionFeedback({
   kind,
   progress,
@@ -46,7 +45,7 @@ function ActionFeedback({
   pop: SharedValue<number>;
   reduceMotion: boolean;
 }) {
-  const { icon: Icon, color, fill } = FEEDBACK[kind];
+  const { icon: Icon, color, fill, label } = FEEDBACK[kind];
   const style = useAnimatedStyle(() => {
     const p = progress.get();
     if (reduceMotion) return { opacity: p };
@@ -57,9 +56,10 @@ function ActionFeedback({
   });
   return (
     <Animated.View style={[styles.feedback, style]} pointerEvents="none">
-      <Glass style={styles.bubble}>
-        <Icon size={34} color={color} fill={fill ? color : 'none'} strokeWidth={fill ? 2 : 3} />
-      </Glass>
+      <View style={styles.bubble}>
+        <Icon size={32} color={color} fill={fill ? color : 'none'} strokeWidth={fill ? 2 : 3} />
+        <Text style={styles.bubbleText}>{label}</Text>
+      </View>
     </Animated.View>
   );
 }
@@ -196,11 +196,21 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS.card,
     shadowColor: '#111111',
     shadowOffset: { width: 0, height: 12 },
-    shadowOpacity: 0.3,
-    shadowRadius: 16,
+    shadowOpacity: 0.5,
+    shadowRadius: 24,
     elevation: 8,
   },
   fill: { flex: 1 },
   feedback: { position: 'absolute', top: '30%', alignSelf: 'center' },
-  bubble: { width: 84, height: 84, borderRadius: 42, alignItems: 'center', justifyContent: 'center' },
+  bubble: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    height: 72,
+    paddingLeft: 20,
+    paddingRight: 26,
+    borderRadius: 36,
+    backgroundColor: COLORS.background,
+  },
+  bubbleText: { fontFamily: FONTS.extrabold, fontSize: 24, letterSpacing: -0.4, color: COLORS.text },
 });

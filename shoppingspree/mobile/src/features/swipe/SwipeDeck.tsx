@@ -13,9 +13,8 @@ import { useCallback, useRef } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { Glass } from '@/components/Glass';
 import { STRINGS } from '@/constants/strings';
-import { BUTTON, COLORS, FONTS, SCREEN } from '@/constants/theme';
+import { BUTTON, COLORS, FONTS, RAIL_BUTTON, SCREEN } from '@/constants/theme';
 import { api } from '@/lib/api';
 
 import { SwipeCard, type SwipeCardHandle } from './SwipeCard';
@@ -54,24 +53,6 @@ export function SwipeDeck() {
 
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
-      <View style={styles.header}>
-        <View style={styles.headerRow}>
-          <Text style={styles.logo}>{STRINGS.appName}</Text>
-          <View style={styles.headerActions}>
-            <Pressable
-              onPress={undo}
-              disabled={!canUndo}
-              accessibilityRole="button"
-              accessibilityLabel={STRINGS.undo}
-              style={({ pressed }) => [!canUndo && styles.disabled, pressed && styles.pressed]}>
-              <Glass style={styles.iconButton}>
-                <Undo2 size={20} color={COLORS.text} strokeWidth={2.2} />
-              </Glass>
-            </Pressable>
-          </View>
-        </View>
-      </View>
-
       <View style={styles.deck}>
         {status === 'loading' && <ActivityIndicator size="large" color={COLORS.accent} />}
         {status === 'error' && (
@@ -103,32 +84,46 @@ export function SwipeDeck() {
             />
           );
         })}
-      </View>
-      <View style={styles.voteActions}>
-        <Pressable
-          style={({ pressed }) => [styles.voteButton, styles.passButton, pressed && styles.pressed]}
-          onPress={() => topCard.current?.swipe('dislike')}
-          disabled={!current}
-          accessibilityRole="button"
-          accessibilityLabel={STRINGS.dislike}>
-          <X size={25} color={COLORS.dislike} strokeWidth={2.8} />
-        </Pressable>
-        <Pressable
-          style={({ pressed }) => [styles.voteButton, styles.superButton, pressed && styles.pressed]}
-          onPress={() => topCard.current?.swipe('superlike')}
-          disabled={!current}
-          accessibilityRole="button"
-          accessibilityLabel={STRINGS.superlike}>
-          <Star size={21} color={COLORS.accent} fill={COLORS.accent} strokeWidth={2} />
-        </Pressable>
-        <Pressable
-          style={({ pressed }) => [styles.voteButton, styles.likeButton, pressed && styles.pressed]}
-          onPress={() => topCard.current?.swipe('like')}
-          disabled={!current}
-          accessibilityRole="button"
-          accessibilityLabel={STRINGS.like}>
-          <Heart size={27} color={COLORS.ink} fill={COLORS.ink} strokeWidth={2.2} />
-        </Pressable>
+
+        <View style={styles.brand} pointerEvents="none">
+          <Text style={styles.logo}>{STRINGS.appName}</Text>
+        </View>
+
+        {/* Action rail: stays put while the card flies away. */}
+        <View style={styles.rail}>
+          <Pressable
+            style={({ pressed }) => [styles.railButton, !current && styles.disabled, pressed && styles.pressed]}
+            onPress={() => topCard.current?.swipe('like')}
+            disabled={!current}
+            accessibilityRole="button"
+            accessibilityLabel={STRINGS.like}>
+            <Heart size={24} color={COLORS.like} fill={COLORS.like} strokeWidth={2} />
+          </Pressable>
+          <Pressable
+            style={({ pressed }) => [styles.railButton, !current && styles.disabled, pressed && styles.pressed]}
+            onPress={() => topCard.current?.swipe('superlike')}
+            disabled={!current}
+            accessibilityRole="button"
+            accessibilityLabel={STRINGS.superlike}>
+            <Star size={24} color={COLORS.superlike} fill={COLORS.superlike} strokeWidth={2} />
+          </Pressable>
+          <Pressable
+            style={({ pressed }) => [styles.railButton, !current && styles.disabled, pressed && styles.pressed]}
+            onPress={() => topCard.current?.swipe('dislike')}
+            disabled={!current}
+            accessibilityRole="button"
+            accessibilityLabel={STRINGS.dislike}>
+            <X size={26} color={COLORS.dislike} strokeWidth={2.8} />
+          </Pressable>
+          <Pressable
+            style={({ pressed }) => [styles.railButton, !canUndo && styles.disabled, pressed && styles.pressed]}
+            onPress={undo}
+            disabled={!canUndo}
+            accessibilityRole="button"
+            accessibilityLabel={STRINGS.undo}>
+            <Undo2 size={22} color={COLORS.text} strokeWidth={2.2} />
+          </Pressable>
+        </View>
       </View>
     </SafeAreaView>
   );
@@ -136,20 +131,22 @@ export function SwipeDeck() {
 
 const styles = StyleSheet.create({
   screen: SCREEN,
-  header: { paddingHorizontal: 20, paddingTop: 6, gap: 4 },
-  headerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  headerActions: { flexDirection: 'row', gap: 10 },
-  iconButton: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
-  disabled: { opacity: 0.35 },
-  logo: {
-    fontFamily: FONTS.display,
-    fontSize: 28,
-    color: COLORS.accent,
-    textShadowColor: COLORS.purple,
-    textShadowOffset: { width: 3, height: 3 },
-    textShadowRadius: 0,
+  // Edge to edge: the garment owns the screen between the status bar and the tab bar.
+  deck: { flex: 1, minHeight: 0, justifyContent: 'center' },
+  brand: {
+    position: 'absolute',
+    left: 16,
+    top: 14,
+    height: 44,
+    paddingHorizontal: 16,
+    borderRadius: 22,
+    backgroundColor: COLORS.background,
+    justifyContent: 'center',
   },
-  deck: { flex: 1, minHeight: 0, marginHorizontal: 10, marginTop: 10, marginBottom: 7, justifyContent: 'center' },
+  logo: { fontFamily: FONTS.display, fontSize: 17, letterSpacing: -0.3, color: COLORS.text },
+  rail: { position: 'absolute', right: 16, bottom: 20, gap: 12 },
+  railButton: RAIL_BUTTON,
+  disabled: { opacity: 0.35 },
   center: { alignItems: 'center', gap: 12, padding: 24 },
   message: { textAlign: 'center', fontSize: 15, lineHeight: 21, fontFamily: FONTS.medium, color: COLORS.textMuted },
   retry: {
@@ -161,10 +158,5 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   retryText: { color: COLORS.onButton, fontFamily: FONTS.bold },
-  voteActions: { minHeight: 72, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 22, paddingBottom: 10 },
-  voteButton: { width: 54, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center' },
-  passButton: { backgroundColor: 'rgba(255,61,110,0.12)' },
-  superButton: { width: 48, height: 48, borderRadius: 24, backgroundColor: COLORS.glass },
-  likeButton: { width: 62, height: 62, borderRadius: 31, backgroundColor: COLORS.like },
   pressed: { opacity: 0.88, transform: [{ scale: 0.96 }] },
 });

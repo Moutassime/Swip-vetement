@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { FONTS, RADIUS } from '@/constants/theme';
+import { FONTS, RADIUS, SCRIM } from '@/constants/theme';
 import type { Product } from '@/lib/api';
 import { formatPrice, tagLabel } from '@/lib/format';
 import { mediaUrl } from '@/lib/api';
@@ -44,7 +44,7 @@ const styles = StyleSheet.create({
   card: {
     flex: 1,
     borderRadius: RADIUS.card,
-    backgroundColor: '#EDEDED',
+    backgroundColor: '#FFFFFF',
     overflow: 'hidden',
   },
   overlay: {
@@ -52,12 +52,13 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    paddingHorizontal: 22,
-    paddingTop: 110,
-    paddingBottom: 22,
+    paddingLeft: 18,
+    // Room for the action rail on the right.
+    paddingRight: 84,
+    paddingTop: 130,
+    paddingBottom: 20,
     gap: 4,
-    experimental_backgroundImage:
-      'linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0.5) 40%, rgba(0,0,0,0.88) 100%)',
+    experimental_backgroundImage: SCRIM,
   },
   why: { color: 'rgba(255,255,255,0.9)', fontSize: 12, fontFamily: FONTS.semibold, marginBottom: 5 },
   brand: {
@@ -67,9 +68,9 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
     color: 'rgba(255,255,255,0.85)',
   },
-  title: { fontSize: 22, fontFamily: FONTS.bold, color: '#FFFFFF', letterSpacing: -0.3 },
+  title: { fontSize: 23, lineHeight: 27, fontFamily: FONTS.bold, color: '#FFFFFF', letterSpacing: -0.4 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 6 },
-  price: { fontSize: 20, fontFamily: FONTS.extrabold, color: '#FFFFFF' },
+  price: { fontSize: 24, fontFamily: FONTS.extrabold, color: '#FFFFFF' },
   category: {
     fontSize: 12,
     fontFamily: FONTS.semibold,

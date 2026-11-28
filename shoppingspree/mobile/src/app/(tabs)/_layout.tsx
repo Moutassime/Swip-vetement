@@ -23,11 +23,11 @@ export default function TabsLayout() {
         headerShown: false,
         tabBarShowLabel: false,
         tabBarActiveTintColor: COLORS.text,
-        tabBarInactiveTintColor: 'rgba(255,255,255,0.55)',
+        tabBarInactiveTintColor: COLORS.textMuted,
         tabBarStyle: {
           backgroundColor: COLORS.tabBar,
           borderTopWidth: 1,
-          borderTopColor: 'rgba(255,255,255,0.12)',
+          borderTopColor: COLORS.border,
           elevation: 0,
         },
       }}>
