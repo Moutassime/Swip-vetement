@@ -25,7 +25,7 @@ def test_wardrobe_headline_brands_and_colors() -> None:
         item("H&M Man", "type:Blazer", "color:Blue"),
     ]
     w = wardrobe(liked)  # type: ignore[arg-type]
-    assert w.headline == "Tu t’habilles beaucoup streetwear"
+    assert w.headline == "Tu t’habilles beaucoup en streetwear"
     assert w.styles[0].label == "streetwear" and w.styles[0].percentage == 75
     assert [b.brand for b in w.top_brands] == ["Divided", "H&M", "H&M Man"]
     assert w.colors[0].label == "Noir" and w.colors[0].percentage == 50

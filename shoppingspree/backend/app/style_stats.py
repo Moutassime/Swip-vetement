@@ -37,7 +37,7 @@ class BrandLikes(BaseModel):
 
 
 class Wardrobe(BaseModel):
-    headline: str | None  # "Tu t'habilles beaucoup streetwear"
+    headline: str | None  # "Tu t’habilles beaucoup en streetwear"
     styles: list[Share]
     top_brands: list[BrandLikes]
     colors: list[Share]
@@ -79,7 +79,7 @@ def wardrobe(liked: Sequence[Product]) -> Wardrobe:
     if total >= MIN_LIKES:
         top = shares[0]
         if top.percentage >= 40 or len(shares) == 1:
-            headline = f"Tu t’habilles beaucoup {top.label}"
+            headline = f"Tu t’habilles beaucoup en {top.label}"
         else:
             headline = f"Ton style mélange {top.label} et {shares[1].label}"
     return Wardrobe(

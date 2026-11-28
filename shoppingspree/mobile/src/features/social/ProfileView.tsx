@@ -3,80 +3,26 @@ import * as ImagePicker from 'expo-image-picker';
 import { router, useFocusEffect } from 'expo-router';
 import { ChevronLeft, LogOut } from 'lucide-react-native';
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { COLORS, FONTS, SCREEN } from '@/constants/theme';
+import { COLORS, FONTS, PAGE_TITLE, RAIL_BUTTON, SCREEN } from '@/constants/theme';
 import { mediaUrl } from '@/lib/api';
-import { social, type Profile, type Wardrobe } from '@/lib/social';
+import { social, type Profile } from '@/lib/social';
 
 import { Avatar } from './Avatar';
 import { FollowButton } from './FollowButton';
 
 const MEDALS = ['🥇', '🥈', '🥉'];
+const PADDING = 20;
+const GAP = 4;
 
-/** "Ton vestiaire": the headline, style bars and top 3 brands, Deezer-recap style. */
-function WardrobeCard({ wardrobe, isMe }: { wardrobe: Wardrobe; isMe: boolean }) {
-  if (!wardrobe.styles.length) {
-    return (
-      <View style={styles.wardrobe}>
-        <Text style={styles.wardrobeKicker}>{isMe ? 'TON VESTIAIRE' : 'SON VESTIAIRE'}</Text>
-        <Text style={styles.wardrobeEmpty}>Like quelques pièces pour révéler {isMe ? 'ton' : 'son'} style.</Text>
-      </View>
-    );
-  }
-  return (
-    <View style={styles.wardrobe}>
-      <Text style={styles.wardrobeKicker}>{isMe ? 'TON VESTIAIRE' : 'SON VESTIAIRE'}</Text>
-      {wardrobe.headline && (
-        <Text style={styles.headline}>{isMe ? wardrobe.headline : wardrobe.headline.replace('Tu t’habilles', 'S’habille').replace('Ton style', 'Son style')}</Text>
-      )}
-      <View style={styles.bars}>
-        {wardrobe.styles.map((s) => (
-          <View key={s.label} style={styles.barRow}>
-            <View style={styles.barLabels}>
-              <Text style={styles.barName}>{s.label}</Text>
-              <Text style={styles.barValue}>{s.percentage} %</Text>
-            </View>
-            <View style={styles.track}>
-              <View style={[styles.fill, { width: `${s.percentage}%` }]} />
-            </View>
-          </View>
-        ))}
-      </View>
-      {wardrobe.top_brands.length > 0 && (
-        <View style={styles.block}>
-          <Text style={styles.blockTitle}>Marques les plus likées</Text>
-          {wardrobe.top_brands.map((b, i) => (
-            <View key={b.brand} style={styles.brandRow}>
-              <Text style={styles.medal}>{MEDALS[i]}</Text>
-              <Text style={styles.brandName} numberOfLines={1}>{b.brand}</Text>
-              <Text style={styles.brandLikes}>{b.likes} like{b.likes > 1 ? 's' : ''}</Text>
-            </View>
-          ))}
-        </View>
-      )}
-    </View>
-  );
-}
-
-function Count({ value, label }: { value: number; label: string }) {
-  return (
-    <View style={styles.count}>
-      <Text style={styles.countValue}>{value}</Text>
-      <Text style={styles.countLabel}>{label}</Text>
-    </View>
-  );
-}
-
-/** Instagram-like profile: avatar, counts, bio, actions, then the grid of liked pieces. */
+/** Profile in the layout of the former violet branch, with develop's black and white colours:
+ * header, identity, "Ton vestiaire" (dominant style + favourite brands), then the liked pieces. */
 export function ProfileView({ username }: { username?: string }) {
   const { width } = useWindowDimensions();
-  const gridCellWidth = (width - 4) / 3;
+  const cell = (width - PADDING * 2 - GAP * 2) / 3;
   const [profile, setProfile] = useState<Profile | null>(null);
-  const [editing, setEditing] = useState(false);
-  const [name, setName] = useState('');
-  const [bio, setBio] = useState('');
 
   useFocusEffect(
     useCallback(() => {
@@ -90,15 +36,10 @@ export function ProfileView({ username }: { username?: string }) {
 
   if (!profile) return <ActivityIndicator style={styles.loader} color={COLORS.text} />;
 
-  const startEdit = () => {
-    setName(profile.display_name);
-    setBio(profile.bio);
-    setEditing(true);
-  };
-  const saveEdit = async () => {
-    setProfile(await social.editProfile({ display_name: name, bio }));
-    setEditing(false);
-  };
+  const me = profile.is_me;
+  const { headline, top_brands: brands } = profile.wardrobe;
+  const pieces = `${profile.likes_count} pièce${profile.likes_count > 1 ? 's' : ''} gardée${profile.likes_count > 1 ? 's' : ''}`;
+
   const changeAvatar = async () => {
     const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: 'images', allowsEditing: true, aspect: [1, 1], quality: 0.7 });
     const uri = result.canceled ? null : result.assets[0]?.uri;
@@ -112,78 +53,78 @@ export function ProfileView({ username }: { username?: string }) {
 
   return (
     <SafeAreaView style={styles.screen} edges={['top']}>
-      <View style={styles.topBar}>
-        {!profile.is_me && (
-          <Pressable onPress={() => router.back()} style={styles.topIcon} accessibilityRole="button" accessibilityLabel="Retour">
-            <ChevronLeft size={26} color={COLORS.text} strokeWidth={2.4} />
-          </Pressable>
-        )}
-        <Text style={styles.username}>{profile.username}</Text>
-        {profile.is_me && (
-          <Pressable onPress={logout} style={styles.topIcon} accessibilityRole="button" accessibilityLabel="Se déconnecter">
-            <LogOut size={22} color={COLORS.text} strokeWidth={2.1} />
-          </Pressable>
-        )}
-      </View>
-
       <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.head}>
-          <Pressable onPress={profile.is_me ? changeAvatar : undefined} disabled={!profile.is_me} accessibilityLabel="Changer la photo de profil">
-            <Avatar person={profile} size={86} />
-          </Pressable>
-          <Count value={profile.likes_count} label="Likes" />
-          <Count value={profile.followers} label="Abonnés" />
-          <Count value={profile.following} label="Abonnements" />
-        </View>
-
-        {editing ? (
-          <View style={styles.edit}>
-            <TextInput style={styles.input} value={name} onChangeText={setName} placeholder="Nom affiché" placeholderTextColor={COLORS.textMuted} maxLength={50} />
-            <TextInput style={[styles.input, styles.bioInput]} value={bio} onChangeText={setBio} placeholder="Bio" placeholderTextColor={COLORS.textMuted} maxLength={150} multiline />
-          </View>
-        ) : (
-          <View style={styles.identity}>
-            <Text style={styles.displayName}>{profile.display_name}</Text>
-            {!!profile.bio && <Text style={styles.bio}>{profile.bio}</Text>}
-          </View>
-        )}
-
-        <View style={styles.actions}>
-          {profile.is_me ? (
-            <Pressable style={styles.secondary} onPress={editing ? saveEdit : startEdit} accessibilityRole="button">
-              <Text style={styles.secondaryText}>{editing ? 'Enregistrer' : 'Modifier le profil'}</Text>
+        <View style={styles.header}>
+          {!me && (
+            <Pressable style={styles.iconButton} onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Retour">
+              <ChevronLeft size={24} color={COLORS.text} strokeWidth={2.4} />
             </Pressable>
-          ) : (
-            <>
-              <View style={styles.flex}>
-                <FollowButton person={profile} onChange={(p) => setProfile({ ...profile, ...p, friend: p.is_following && p.follows_me })} />
-              </View>
-              {profile.friend && (
-                <Pressable style={[styles.secondary, styles.flex]} onPress={() => router.push(`/chat/${profile.username}`)} accessibilityRole="button">
-                  <Text style={styles.secondaryText}>Message</Text>
-                </Pressable>
-              )}
-            </>
+          )}
+          <Text style={styles.headerTitle} numberOfLines={1}>{me ? 'Profil' : profile.display_name}</Text>
+          {me && (
+            <Pressable style={styles.iconButton} onPress={logout} accessibilityRole="button" accessibilityLabel="Se déconnecter">
+              <LogOut size={20} color={COLORS.text} strokeWidth={2.2} />
+            </Pressable>
           )}
         </View>
 
-        <WardrobeCard wardrobe={profile.wardrobe} isMe={profile.is_me} />
-
-        <Text style={styles.gridTitle}>{profile.is_me ? 'Tes coups de cœur' : 'Ses coups de cœur'}</Text>
-        <View style={styles.grid}>
-          {profile.likes.map((p) => (
-            <Pressable key={p.id} style={[styles.cell, { width: gridCellWidth }]} onPress={() => router.push(`/product/${p.id}`)} accessibilityRole="button" accessibilityLabel={p.title}>
-              <Image source={mediaUrl(p.image_url)} style={styles.cellImage} contentFit="cover" contentPosition="top" />
-            </Pressable>
-          ))}
-        </View>
-        {profile.likes.length === 0 && <Text style={styles.empty}>Aucun like pour l’instant.</Text>}
-        {profile.is_me && (
-          <Pressable style={styles.logout} onPress={logout} accessibilityRole="button">
-            <LogOut size={18} color={COLORS.danger} strokeWidth={2.2} />
-            <Text style={styles.logoutText}>Se déconnecter</Text>
+        <View style={styles.identity}>
+          <Pressable style={styles.ring} onPress={me ? changeAvatar : undefined} disabled={!me} accessibilityLabel="Changer la photo de profil">
+            <Avatar person={profile} size={70} />
           </Pressable>
+          <View style={styles.identityCopy}>
+            <Text style={styles.identityTitle}>{me ? 'Ton vestiaire' : `Le vestiaire de ${profile.display_name}`}</Text>
+            <Text style={styles.identityMeta}>{pieces}</Text>
+          </View>
+        </View>
+
+        {!me && (
+          <View style={styles.actions}>
+            <View style={styles.flex}>
+              <FollowButton person={profile} onChange={(p) => setProfile({ ...profile, ...p, friend: p.is_following && p.follows_me })} />
+            </View>
+            {profile.friend && (
+              <Pressable style={[styles.secondary, styles.flex]} onPress={() => router.push(`/chat/${profile.username}`)} accessibilityRole="button">
+                <Text style={styles.secondaryText}>Message</Text>
+              </Pressable>
+            )}
+          </View>
         )}
+
+        <View style={styles.section}>
+          <Text style={styles.sectionTitle}>{me ? 'Ton style' : 'Son style'}</Text>
+          {headline ? (
+            <Text style={styles.headline}>{me ? headline : headline.replace('Tu t’habilles', 'S’habille').replace('Ton style', 'Son style')}</Text>
+          ) : (
+            <Text style={styles.note}>{me ? 'Like quelques pièces pour révéler ton style.' : 'Pas encore assez de likes pour révéler son style.'}</Text>
+          )}
+          {brands.length > 0 && (
+            <View style={styles.brands}>
+              <Text style={styles.sectionNote}>{me ? 'Tes marques préférées' : 'Ses marques préférées'}</Text>
+              {brands.map((b, i) => (
+                <View key={b.brand} style={styles.brandRow}>
+                  <Text style={styles.medal}>{MEDALS[i]}</Text>
+                  <Text style={styles.brandName} numberOfLines={1}>{b.brand}</Text>
+                </View>
+              ))}
+            </View>
+          )}
+        </View>
+
+        <View style={styles.plainSection}>
+          <Text style={styles.plainTitle}>{me ? 'Tes coups de cœur' : 'Ses coups de cœur'}</Text>
+          {profile.likes.length ? (
+            <View style={styles.grid}>
+              {profile.likes.map((p) => (
+                <Pressable key={p.id} style={[styles.cell, { width: cell }]} onPress={() => router.push(`/product/${p.id}`)} accessibilityRole="button" accessibilityLabel={p.title}>
+                  <Image source={mediaUrl(p.image_url)} style={styles.cellImage} contentFit="cover" contentPosition="top" />
+                </Pressable>
+              ))}
+            </View>
+          ) : (
+            <Text style={styles.note}>Aucun coup de cœur pour l’instant.</Text>
+          )}
+        </View>
       </ScrollView>
     </SafeAreaView>
   );
@@ -193,34 +134,19 @@ const styles = StyleSheet.create({
   screen: SCREEN,
   flex: { flex: 1 },
   loader: { flex: 1, backgroundColor: COLORS.background },
-  topBar: { height: 48, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 12 },
-  topIcon: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  username: { flex: 1, color: COLORS.text, fontFamily: FONTS.extrabold, fontSize: 20, paddingHorizontal: 6 },
-  content: { paddingBottom: 30 },
-  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 20, paddingTop: 6 },
-  count: { alignItems: 'center', minWidth: 62 },
-  countValue: { color: COLORS.text, fontFamily: FONTS.bold, fontSize: 18 },
-  countLabel: { color: COLORS.textMuted, fontFamily: FONTS.regular, fontSize: 13 },
-  identity: { paddingHorizontal: 20, paddingTop: 12, gap: 3 },
-  displayName: { color: COLORS.text, fontFamily: FONTS.bold, fontSize: 15 },
-  bio: { color: COLORS.text, fontFamily: FONTS.regular, fontSize: 14, lineHeight: 19 },
-  edit: { paddingHorizontal: 20, paddingTop: 12, gap: 8 },
-  input: {
-    minHeight: 44,
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    backgroundColor: COLORS.surface,
-    color: COLORS.text,
-    fontFamily: FONTS.regular,
-    fontSize: 15,
-  },
-  bioInput: { minHeight: 70, paddingTop: 10, textAlignVertical: 'top' },
-  actions: { flexDirection: 'row', gap: 8, paddingHorizontal: 20, paddingVertical: 14 },
-  secondary: { flex: 1, height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.surface },
+  content: { paddingHorizontal: PADDING, paddingTop: 22, paddingBottom: 28, gap: 22 },
+  header: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  headerTitle: { ...PAGE_TITLE, flex: 1 },
+  iconButton: { ...RAIL_BUTTON, backgroundColor: COLORS.surface },
+  identity: { flexDirection: 'row', alignItems: 'center', gap: 16 },
+  ring: { padding: 3, borderRadius: 40, borderWidth: 2, borderColor: COLORS.text },
+  identityCopy: { flex: 1, gap: 4 },
+  identityTitle: { color: COLORS.text, fontSize: 20, fontFamily: FONTS.bold },
+  identityMeta: { color: COLORS.textMuted, fontSize: 14, fontFamily: FONTS.regular },
+  actions: { flexDirection: 'row', gap: 8 },
+  secondary: { height: 34, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: COLORS.surface },
   secondaryText: { color: COLORS.text, fontFamily: FONTS.bold, fontSize: 14 },
-  wardrobe: {
-    marginHorizontal: 16,
-    marginBottom: 22,
+  section: {
     padding: 18,
     gap: 14,
     borderRadius: 24,
@@ -228,38 +154,17 @@ const styles = StyleSheet.create({
     borderColor: COLORS.border,
     backgroundColor: COLORS.surface,
   },
-  wardrobeKicker: { color: COLORS.textMuted, fontFamily: FONTS.bold, fontSize: 11, letterSpacing: 1.6 },
-  wardrobeEmpty: { color: COLORS.textMuted, fontFamily: FONTS.medium, fontSize: 14, lineHeight: 20 },
-  headline: { color: COLORS.text, fontFamily: FONTS.extrabold, fontSize: 24, lineHeight: 29, letterSpacing: -0.5 },
-  bars: { gap: 10 },
-  barRow: { gap: 5 },
-  barLabels: { flexDirection: 'row', justifyContent: 'space-between' },
-  barName: { color: COLORS.text, fontFamily: FONTS.semibold, fontSize: 14, textTransform: 'capitalize' },
-  barValue: { color: COLORS.textMuted, fontFamily: FONTS.medium, fontSize: 13 },
-  track: { height: 8, borderRadius: 4, backgroundColor: 'rgba(255,255,255,0.1)', overflow: 'hidden' },
-  fill: { height: '100%', borderRadius: 4, backgroundColor: COLORS.text },
-  block: { gap: 8, paddingTop: 4 },
-  blockTitle: { color: COLORS.textMuted, fontFamily: FONTS.semibold, fontSize: 12, letterSpacing: 0.4 },
+  sectionTitle: { color: COLORS.text, fontSize: 17, fontFamily: FONTS.bold },
+  sectionNote: { color: COLORS.textMuted, fontSize: 12, fontFamily: FONTS.semibold, letterSpacing: 0.4 },
+  headline: { color: COLORS.text, fontSize: 24, lineHeight: 29, fontFamily: FONTS.extrabold, letterSpacing: -0.5 },
+  brands: { gap: 8 },
   brandRow: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   medal: { fontSize: 20 },
-  brandName: { flex: 1, color: COLORS.text, fontFamily: FONTS.bold, fontSize: 16 },
-  brandLikes: { color: COLORS.textMuted, fontFamily: FONTS.semibold, fontSize: 13 },
-  gridTitle: { color: COLORS.text, fontFamily: FONTS.bold, fontSize: 16, paddingHorizontal: 20, paddingBottom: 10 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 2 },
-  cell: { aspectRatio: 3 / 4, backgroundColor: COLORS.surface },
+  brandName: { flex: 1, color: COLORS.text, fontSize: 16, fontFamily: FONTS.bold },
+  plainSection: { gap: 10 },
+  plainTitle: { color: COLORS.text, fontSize: 15, fontFamily: FONTS.bold },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: GAP },
+  cell: { aspectRatio: 3 / 4, borderRadius: 12, overflow: 'hidden', backgroundColor: COLORS.surface },
   cellImage: { width: '100%', height: '100%' },
-  logout: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    height: 48,
-    marginHorizontal: 20,
-    marginTop: 28,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: COLORS.border,
-  },
-  logoutText: { color: COLORS.danger, fontFamily: FONTS.bold, fontSize: 15 },
-  empty: { color: COLORS.textMuted, fontFamily: FONTS.regular, fontSize: 14, textAlign: 'center', marginTop: 30 },
+  note: { color: COLORS.textMuted, fontSize: 14, lineHeight: 20, fontFamily: FONTS.regular },
 });
