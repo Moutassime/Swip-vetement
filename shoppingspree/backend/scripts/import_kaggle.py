@@ -7,7 +7,7 @@ Downloads articles.csv first if missing, then only the photos of the sampled pro
 import sys
 from pathlib import Path
 
-from sqlalchemy import select
+from sqlalchemy import select, update
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
@@ -18,10 +18,13 @@ from scripts import fetch_kaggle  # noqa: E402
 
 
 def import_products(provider: ProductProvider) -> int:
-    """Upsert products by (source, external_id). Returns the number imported."""
+    """Upsert products by (source, external_id) and deactivate every product this import did
+    not bring (e.g. an older catalogue), so the feed only shows the current one.
+    Rows are kept, not deleted: likes, carts and chats may point to them."""
     Base.metadata.create_all(engine)
     count = 0
     with SessionLocal() as db:
+        db.execute(update(Product).values(active=False))
         for data in provider.fetch():
             existing = db.scalar(
                 select(Product).where(
@@ -31,6 +34,7 @@ def import_products(provider: ProductProvider) -> int:
             if existing:
                 for key, value in data.items():
                     setattr(existing, key, value)
+                existing.active = True
             else:
                 db.add(Product(**data))
             count += 1

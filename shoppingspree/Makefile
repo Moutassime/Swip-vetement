@@ -22,7 +22,8 @@ $(VENV):
 	python3 -m venv $(VENV)
 	$(VENV)/bin/pip install -q "fastapi[standard]" sqlalchemy pydantic-settings pytest ruff
 
-$(BACKEND)/shoppingspree.db: | $(VENV)
+# Re-imported when the catalogue code changes (e.g. after a git pull), not only when missing.
+$(BACKEND)/shoppingspree.db: $(BACKEND)/app/providers.py $(BACKEND)/scripts/import_kaggle.py | $(VENV)
 	cd $(BACKEND) && .venv/bin/python scripts/import_kaggle.py
 
 $(BACKEND)/.env:
