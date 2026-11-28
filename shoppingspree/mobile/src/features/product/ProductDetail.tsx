@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import * as Linking from 'expo-linking';
 import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { BadgePercent, ExternalLink, Shirt, ShoppingBag } from 'lucide-react-native';
+import { BadgePercent, ExternalLink, Send, Shirt, ShoppingBag } from 'lucide-react-native';
 import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
@@ -93,20 +93,29 @@ export function ProductDetail({ id }: { id: number }) {
         )}
       </ScrollView>
       <View style={[styles.footer, { paddingBottom: insets.bottom + 12 }]}>
-        <Pressable
-          style={({ pressed }) => [styles.buy, pressed && styles.pressed]}
-          onPress={buy}
-          disabled={paying}
-          accessibilityRole="button">
-          {paying ? (
-            <ActivityIndicator color="#FFFFFF" />
-          ) : (
-            <>
-              <ShoppingBag size={20} color={COLORS.onButton} strokeWidth={2.2} />
-              <Text style={styles.buyText}>{STRINGS.buy}</Text>
-            </>
-          )}
-        </Pressable>
+        <View style={styles.actions}>
+          <Pressable
+            style={({ pressed }) => [styles.buy, pressed && styles.pressed]}
+            onPress={buy}
+            disabled={paying}
+            accessibilityRole="button">
+            {paying ? (
+              <ActivityIndicator color="#FFFFFF" />
+            ) : (
+              <>
+                <ShoppingBag size={20} color={COLORS.onButton} strokeWidth={2.2} />
+                <Text style={styles.buyText}>{STRINGS.buy}</Text>
+              </>
+            )}
+          </Pressable>
+          <Pressable
+            style={({ pressed }) => [styles.sendRef, pressed && styles.pressed]}
+            onPress={() => router.push({ pathname: '/(tabs)/chat', params: { productId: String(product.id) } })}
+            accessibilityRole="button"
+            accessibilityLabel="Envoyer la référence à un ami">
+            <Send size={22} color={COLORS.ink} strokeWidth={2.4} />
+          </Pressable>
+        </View>
         <Pressable style={styles.merchant} onPress={seeAtMerchant} accessibilityRole="link">
           <Text style={styles.merchantText}>{STRINGS.seeAtMerchant}</Text>
           <ExternalLink size={14} color={COLORS.text} strokeWidth={2.2} />
@@ -156,7 +165,17 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: 'rgba(255,255,255,0.12)',
   },
+  actions: { flexDirection: 'row', gap: 10 },
+  sendRef: {
+    width: 56,
+    height: 56,
+    borderRadius: RADIUS.button,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: COLORS.accent,
+  },
   buy: {
+    flex: 1,
     flexDirection: 'row',
     gap: 8,
     ...BUTTON,

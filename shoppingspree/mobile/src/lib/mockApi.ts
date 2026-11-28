@@ -5,7 +5,10 @@
  */
 import type {
   BusinessStats,
+  ChatMessage,
+  ChatProfile,
   Feed,
+  Friend,
   Like,
   LikeFilters,
   Order,
@@ -253,6 +256,13 @@ export const mockApi = {
   shareDetail: demoOnly,
   checkout: demoOnly,
   order: async (): Promise<Order> => demoOnly(),
+  // The chat needs the server: offline it is empty and sending explains why.
+  chatMe: async (): Promise<ChatProfile> => ({ code: '------', name: null }),
+  setChatName: demoOnly,
+  friends: async (): Promise<Friend[]> => [],
+  addFriend: demoOnly,
+  messages: async (): Promise<ChatMessage[]> => [],
+  sendMessage: demoOnly,
   outUrl: async (id: number) => {
     clickHistory.push(id);
     return byId(id).product_url;

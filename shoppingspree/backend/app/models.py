@@ -101,3 +101,32 @@ class ShareVote(Base):
     product_id: Mapped[int] = mapped_column(ForeignKey("products.id"))
     voter_id: Mapped[str] = mapped_column(String(64))
     vote: Mapped[str]
+
+
+class ChatProfile(Base):
+    """Public chat identity: friends add each other by code, never by the secret X-User-Id."""
+
+    __tablename__ = "chat_profiles"
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    code: Mapped[str] = mapped_column(String(8), unique=True, index=True)
+    name: Mapped[str | None] = mapped_column(String(30))
+
+
+class Friendship(Base):
+    """Stored both ways (A->B and B->A) so listing friends is one query."""
+
+    __tablename__ = "friendships"
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.id"), primary_key=True)
+    friend_id: Mapped[str] = mapped_column(ForeignKey("users.id"), primary_key=True)
+
+
+class Message(Base):
+    """A text, a product reference, or both."""
+
+    __tablename__ = "messages"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    sender_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    recipient_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    text: Mapped[str | None] = mapped_column(String(1000))
+    product_id: Mapped[int | None] = mapped_column(ForeignKey("products.id"))
+    created_at: Mapped[datetime] = mapped_column(default=_now)

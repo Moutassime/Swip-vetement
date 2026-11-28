@@ -1,9 +1,10 @@
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { ChevronLeft, Send, Shirt } from 'lucide-react-native';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
+  Alert,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -17,49 +18,64 @@ import {
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { COLORS, FONTS, GLASS_BUTTON, GRADIENTS, SCREEN } from '@/constants/theme';
-import { api, type Product } from '@/lib/api';
+import { api, type ChatMessage } from '@/lib/api';
 import { formatPrice } from '@/lib/format';
 
-type Message = { id: number; mine: boolean; text: string };
-
-const INITIAL_MESSAGES: Message[] = [
-  { id: 1, mine: true, text: "J'ai trouvé quelques pièces, tu me dis ce que t'en penses ?" },
-  { id: 2, mine: false, text: "Celui-là est vraiment cool, tu l'as trouvé où ?" },
-  { id: 3, mine: true, text: 'Je te partage la fiche juste au-dessus.' },
-];
+const POLL_MS = 3000;
 
 export default function ConversationScreen() {
-  const params = useLocalSearchParams<{ friend?: string; productId?: string }>();
-  const friend = typeof params.friend === 'string' ? params.friend : 'Inès';
-  const [messages, setMessages] = useState(INITIAL_MESSAGES);
-  const [product, setProduct] = useState<Product | null>(null);
+  const params = useLocalSearchParams<{ code?: string; friend?: string; productId?: string }>();
+  const code = typeof params.code === 'string' ? params.code : '';
+  const friend = typeof params.friend === 'string' ? params.friend : code;
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [draft, setDraft] = useState('');
   const [loading, setLoading] = useState(true);
+  const lastId = useRef(0);
   const list = useRef<ScrollViewInstance | null>(null);
   const insets = useSafeAreaInsets();
 
+  const append = useCallback((incoming: ChatMessage[]) => {
+    const fresh = incoming.filter((m) => m.id > lastId.current);
+    if (!fresh.length) return;
+    lastId.current = fresh[fresh.length - 1].id;
+    setMessages((current) => [...current, ...fresh]);
+  }, []);
+
+  // Polling: every few seconds, fetch only what arrived after the last message we have.
   useEffect(() => {
-    const loadProduct = async () => {
-      try {
-        if (params.productId) {
-          setProduct(await api.product(Number(params.productId)));
-        } else {
-          setProduct((await api.likes())[0] ?? null);
-        }
-      } catch {
-        setProduct(null);
-      } finally {
-        setLoading(false);
-      }
-    };
-    loadProduct();
-  }, [params.productId]);
+    if (!code) return;
+    const poll = () =>
+      api
+        .messages(code, lastId.current)
+        .then(append)
+        .catch(() => undefined)
+        .finally(() => setLoading(false));
+    poll();
+    const timer = setInterval(poll, POLL_MS);
+    return () => clearInterval(timer);
+  }, [code, append]);
+
+  // Coming from "Envoyer à un ami": send the product reference once, then forget it.
+  useEffect(() => {
+    if (!code || !params.productId) return;
+    api
+      .sendMessage(code, { product_id: Number(params.productId) })
+      .then((m) => append([m]))
+      .catch((e) => Alert.alert('Envoi impossible', e instanceof Error ? e.message : String(e)));
+    router.setParams({ productId: undefined });
+  }, [code, params.productId, append]);
 
   const send = () => {
     const text = draft.trim();
     if (!text) return;
-    setMessages((current) => [...current, { id: Date.now(), mine: true, text }]);
     setDraft('');
+    api
+      .sendMessage(code, { text })
+      .then((m) => append([m]))
+      .catch((e) => {
+        setDraft(text);
+        Alert.alert('Envoi impossible', e instanceof Error ? e.message : String(e));
+      });
   };
 
   return (
@@ -78,7 +94,7 @@ export default function ConversationScreen() {
           </View>
           <View style={styles.headerCopy}>
             <Text style={styles.friendName}>{friend}</Text>
-            <Text style={styles.status}>en ligne</Text>
+            <Text style={styles.status}>code {code}</Text>
           </View>
         </View>
 
@@ -87,41 +103,47 @@ export default function ConversationScreen() {
           contentContainerStyle={styles.messages}
           keyboardShouldPersistTaps="handled"
           onContentSizeChange={() => list.current?.scrollToEnd({ animated: true })}>
-          {product ? (
-            <View style={styles.productRow}>
-              <Pressable
-                style={styles.productCard}
-                onPress={() => router.push(`/product/${product.id}`)}
-                accessibilityRole="button"
-                accessibilityLabel={`Voir ${product.title}`}>
-                <Image
-                  source={product.image_url}
-                  style={styles.productImage}
-                  contentFit="cover"
-                  contentPosition="top"
-                  accessibilityLabel={product.title}
-                />
-                <View style={styles.productInfo}>
-                  <View style={styles.productHeading}>
-                    <Text style={styles.productTitle} numberOfLines={2}>{product.title}</Text>
-                    <Text style={styles.productPrice}>{formatPrice(product.price, product.currency)}</Text>
-                  </View>
-                  <View style={styles.productLink}>
-                    <Text style={styles.productLinkText}>Voir l’article</Text>
+          {loading ? <ActivityIndicator color={COLORS.accent} style={styles.loader} /> : null}
+          {!loading && messages.length === 0 ? (
+            <Text style={styles.emptyHint}>Écris un message ou envoie un article avec le bouton t-shirt.</Text>
+          ) : null}
+          {messages.map((message) => (
+            <View key={message.id} style={styles.messageGroup}>
+              {message.product ? (
+                <View style={[styles.messageRow, message.mine ? styles.mineRow : styles.friendRow]}>
+                  <Pressable
+                    style={styles.productCard}
+                    onPress={() => router.push(`/product/${message.product!.id}`)}
+                    accessibilityRole="button"
+                    accessibilityLabel={`Voir ${message.product.title}`}>
+                    <Image
+                      source={message.product.image_url}
+                      style={styles.productImage}
+                      contentFit="cover"
+                      contentPosition="top"
+                      accessibilityLabel={message.product.title}
+                    />
+                    <View style={styles.productInfo}>
+                      <View style={styles.productHeading}>
+                        <Text style={styles.productTitle} numberOfLines={2}>{message.product.title}</Text>
+                        <Text style={styles.productPrice}>
+                          {formatPrice(message.product.price, message.product.currency)}
+                        </Text>
+                      </View>
+                      <View style={styles.productLink}>
+                        <Text style={styles.productLinkText}>Voir l’article</Text>
+                      </View>
+                    </View>
+                  </Pressable>
+                </View>
+              ) : null}
+              {message.text ? (
+                <View style={[styles.messageRow, message.mine ? styles.mineRow : styles.friendRow]}>
+                  <View style={[styles.messageBubble, message.mine ? styles.mineBubble : styles.friendBubble]}>
+                    <Text style={styles.messageText}>{message.text}</Text>
                   </View>
                 </View>
-              </Pressable>
-            </View>
-          ) : loading ? (
-            <ActivityIndicator color={COLORS.accent} style={styles.loader} />
-          ) : (
-            <Text style={styles.emptyHint}>Ajoute un article depuis tes coups de cœur pour lancer la discussion.</Text>
-          )}
-          {messages.map((message) => (
-            <View key={message.id} style={[styles.messageRow, message.mine ? styles.mineRow : styles.friendRow]}>
-              <View style={[styles.messageBubble, message.mine ? styles.mineBubble : styles.friendBubble]}>
-                <Text style={styles.messageText}>{message.text}</Text>
-              </View>
+              ) : null}
             </View>
           ))}
         </ScrollView>
@@ -131,7 +153,7 @@ export default function ConversationScreen() {
             style={styles.shareButton}
             onPress={() => router.push('/(tabs)/likes')}
             accessibilityRole="button"
-            accessibilityLabel="Choisir un article à partager">
+            accessibilityLabel="Choisir un article à envoyer">
             <Shirt size={20} color={COLORS.ink} strokeWidth={2.2} />
           </Pressable>
           <TextInput
@@ -143,7 +165,7 @@ export default function ConversationScreen() {
             accessibilityLabel="Message"
             returnKeyType="send"
             onSubmitEditing={send}
-            maxLength={500}
+            maxLength={1000}
           />
           <Pressable
             style={[styles.sendButton, !draft.trim() && styles.sendDisabled]}
@@ -188,7 +210,6 @@ const styles = StyleSheet.create({
   friendName: { color: COLORS.text, fontSize: 17, fontFamily: FONTS.bold },
   status: { color: COLORS.like, fontSize: 13, fontFamily: FONTS.regular },
   messages: { flexGrow: 1, justifyContent: 'flex-end', gap: 10, paddingHorizontal: 16, paddingVertical: 18 },
-  productRow: { alignItems: 'flex-end' },
   productCard: {
     width: 220,
     overflow: 'hidden',
@@ -214,7 +235,8 @@ const styles = StyleSheet.create({
   },
   productLinkText: { color: COLORS.text, fontSize: 14, fontFamily: FONTS.bold },
   loader: { marginVertical: 30 },
-  emptyHint: { color: COLORS.textMuted, alignSelf: 'flex-end', maxWidth: 250, textAlign: 'right', fontSize: 14, lineHeight: 20, fontFamily: FONTS.regular },
+  emptyHint: { color: COLORS.textMuted, alignSelf: 'center', maxWidth: 260, textAlign: 'center', fontSize: 14, lineHeight: 20, fontFamily: FONTS.regular },
+  messageGroup: { gap: 6 },
   messageRow: { flexDirection: 'row' },
   mineRow: { justifyContent: 'flex-end' },
   friendRow: { justifyContent: 'flex-start' },

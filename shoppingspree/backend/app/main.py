@@ -5,6 +5,7 @@ from fastapi import FastAPI
 
 from app.db import Base, engine
 from app.routers import (
+    chat,
     checkout,
     feed,
     likes,
@@ -39,6 +40,7 @@ for module in (
     stats,
     stylist,
     shares,
+    chat,
 ):
     app.include_router(module.router, prefix="/api/v1")
 app.include_router(shares.page_router)  # /s/{code}: friends' voting page

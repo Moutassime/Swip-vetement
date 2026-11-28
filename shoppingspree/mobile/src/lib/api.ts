@@ -64,6 +64,16 @@ export type StylistAnswer = { reply: string; products: Product[] };
 export type SharedItem = Product & { likes: number; dislikes: number };
 export type ShareDetail = { code: string; url: string; items: SharedItem[] };
 
+export type ChatProfile = { code: string; name: string | null };
+export type Friend = ChatProfile & { last_message: string | null; last_at: string | null };
+export type ChatMessage = {
+  id: number;
+  mine: boolean;
+  text: string | null;
+  product: Product | null;
+  created_at: string;
+};
+
 export type Order = {
   id: number;
   product_id: number;
@@ -160,6 +170,16 @@ const backendApi = {
       json({ product_id: productId, return_url: returnUrl }),
     ),
   order: (id: number) => request<Order>(`/orders/${id}`),
+  chatMe: () => request<ChatProfile>('/chat/me'),
+  setChatName: (name: string) =>
+    request<ChatProfile>('/chat/me', { method: 'PUT', body: JSON.stringify({ name }) }),
+  friends: () => request<Friend[]>('/chat/friends'),
+  addFriend: (code: string) => request<Friend>('/chat/friends', json({ code })),
+  /** Polling: only the messages after the last id the screen already has. */
+  messages: (code: string, afterId = 0) =>
+    request<ChatMessage[]>(`/chat/friends/${encodeURIComponent(code)}/messages?after_id=${afterId}`),
+  sendMessage: (code: string, body: { text?: string; product_id?: number }) =>
+    request<ChatMessage>(`/chat/friends/${encodeURIComponent(code)}/messages`, json(body)),
   /** Tracked redirect: the backend logs the click, then sends the browser to the merchant. */
   outUrl: async (id: number) => `${API_URL}/api/v1/out/${id}?user_id=${await getUserId()}`,
 };
